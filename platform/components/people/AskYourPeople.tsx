@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Check, Copy, Link2, Mail, MessageCircle, Share2 } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Link2, Share2 } from "lucide-react";
 import { useProfile } from "@/lib/profile/store";
-import { TIES, summarise, toWarmNetwork, type FormResponse } from "@/lib/ask/form";
-import { generateQuestions } from "@/lib/ask/questions";
-import { socialStats, primarySocial } from "@/lib/socials/audience";
+import { summarise, type FormResponse, type NetworkNode } from "@/lib/ask/form";
+import { NetworkSection } from "./NetworkGraph";
+import { generateQuestions, pitchFrom, reachTarget } from "@/lib/ask/questions";
 
 const POLL_MS = 5000;
 
@@ -24,15 +24,17 @@ export function AskYourPeople() {
   const responses = ask?.responses ?? [];
   const summary = summarise(responses);
   const shareUrl = ask ? `${origin}${ask.share_path}` : "";
+  const [network, setNetwork] = useState<NetworkNode[]>([]);
 
   async function create() {
+    const questions = generateQuestions(profile);
     setCreating(true);
     setError(null);
     try {
       const res = await fetch("/api/forms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ creator_name: profile.creator?.name ?? "", questions: generateQuestions(profile) }),
+        body: JSON.stringify({ creator_name: profile.creator?.name ?? "", questions, reach_target: profile.reach_target ?? null, pitch: pitchFrom(profile) }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Couldn't make the form.");
@@ -45,6 +47,7 @@ export function AskYourPeople() {
           reachable_contacts: ask?.reachable_contacts ?? null,
           responses: [],
           opens: 0,
+          has_intro: questions.some((q) => q.kind === "intro"),
         },
       });
     } catch (err) {
@@ -64,6 +67,14 @@ export function AskYourPeople() {
       if (body.responses.length !== responses.length || body.opens !== ask.opens) {
         patchProfile({ ask: { ...ask, responses: body.responses, opens: body.opens } });
       }
+      const net = await fetch(`/api/forms/${ask.form_id}/network`, { headers: { "x-form-secret": ask.secret } });
+      if (net.ok) {
+        const graph = (await net.json()) as { nodes: NetworkNode[] };
+        setNetwork(graph.nodes);
+        if (JSON.stringify(graph.nodes) !== JSON.stringify(ask.network ?? [])) {
+          patchProfile({ ask: { ...ask, responses: body.responses, opens: body.opens, network: graph.nodes } });
+        }
+      }
     } catch {
       /* offline: keep what we have */
     }
@@ -76,15 +87,20 @@ export function AskYourPeople() {
     return () => clearInterval(t);
   }, [ask, refresh]);
 
-  const typicalViews = (() => {
-    const primary = primarySocial(profile.socials ?? []);
-    return primary ? socialStats(primary).median_views : null;
-  })();
-  const warm = toWarmNetwork(responses, ask?.reachable_contacts, typicalViews);
+  const pitchKey = JSON.stringify(pitchFrom(profile));
+  useEffect(() => {
+    if (!ask || pitchKey === '{"role":null,"built":null,"offer":null,"price":null}') return;
+    void fetch(`/api/forms/${ask.form_id}/pitch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-form-secret": ask.secret },
+      body: pitchKey,
+    });
+  }, [ask?.form_id, ask?.secret, pitchKey]);
 
   if (!ask) {
     return (
       <div>
+        <ReachTarget />
         <button
           type="button"
           onClick={create}
@@ -96,6 +112,11 @@ export function AskYourPeople() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-bold">{creating ? "Making your form…" : "Make your form"}</span>
+            {reachTarget(profile) && (
+              <span className="mt-0.5 block text-[13px] font-semibold">
+                It asks each friend who they know among {reachTarget(profile)}, and if they&apos;d introduce you.
+              </span>
+            )}
             <span className="mt-0.5 block text-[13px] text-muted">
               About {generateQuestions(profile).length} multiple-choice questions written for you: how they know you, what
               they&apos;d come to you for, which of your ideas they&apos;d pay for, and at what price. All taps, about a minute.
@@ -108,6 +129,7 @@ export function AskYourPeople() {
   }
 
   return (
+    <>
     <div className="frame animate-rise">
       <div className="frame-inner">
         <div className="px-5 pt-5">
@@ -132,101 +154,50 @@ export function AskYourPeople() {
           )}
         </div>
 
-        <div className="mt-5 grid grid-cols-2 border-y border-line sm:grid-cols-4">
-          <Tile label="Opened" value={String(ask.opens ?? 0)} />
-          <Tile label="Answered" value={String(summary.n)} />
-          <Tile label="Would buy" value={summary.n ? `${summary.would_buy_yes + summary.would_buy_maybe}/${summary.n}` : "—"} />
-          <Tile label="Fair price" value={summary.median_price != null ? `$${summary.median_price}` : "—"} />
-        </div>
-
-        {summary.products.length > 0 && (
-          <div className="border-b border-line px-5 py-5">
-            <p className="eyebrow">Would pay for it</p>
-            <ul className="mt-3 space-y-2.5">
-              {summary.products.map((p) => (
-                <li key={p.name} className="flex items-center gap-3">
-                  <span className="w-[45%] min-w-0 truncate text-[13px] font-semibold" title={p.name}>
-                    {p.name}
-                  </span>
-                  <span className="flex h-2 flex-1 bg-line">
-                    <span className="h-full bg-ink" style={{ width: `${(p.yes / p.answered) * 100}%` }} />
-                    <span className="h-full bg-ink/35" style={{ width: `${(p.maybe / p.answered) * 100}%` }} />
-                  </span>
-                  <span className="w-20 shrink-0 text-right font-mono text-[11px] text-muted tabular-nums">
-                    {p.yes} yes · {p.maybe} maybe
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[12px] text-muted">
-              These answers adjust each idea&apos;s fit in step 3.
-              {summary.topics[0] ? ` Most asked about: ${summary.topics[0].label}.` : ""}
-              {summary.reviewers ? ` ${summary.reviewers} would review it free.` : ""}
+        {!ask.has_intro && (
+          <div className="mx-5 mt-4 space-y-3 bg-sidebar px-4 py-3">
+            <p className="text-[13px] leading-5">
+              <span className="font-bold">This link doesn&apos;t ask for intros yet.</span> Say who you want to reach and make a new link, so friends can name
+              people they&apos;d introduce you to.
             </p>
+            <ReachTarget compact />
+            <button type="button" onClick={create} disabled={creating || !reachTarget(profile)} className="btn btn-primary btn-sm">
+              {creating ? "Making…" : "Make a new link"}
+            </button>
           </div>
         )}
 
-        <div className="px-5 py-5">
-          <label htmlFor="reachable" className="text-[14px] font-bold">
-            How many people could you message directly about this?
-          </label>
-          <p className="mt-0.5 text-[13px] text-muted">Friends, family, coworkers, old classmates. A rough number is fine.</p>
-          <div className="mt-3 flex items-center gap-3">
-            <input
-              id="reachable"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={5000}
-              value={ask.reachable_contacts ?? ""}
-              onChange={(e) =>
-                patchProfile({
-                  ask: { ...ask, reachable_contacts: e.target.value === "" ? null : Math.max(0, Math.min(5000, Number(e.target.value))) },
-                })
-              }
-              placeholder="e.g. 40"
-              className="h-11 w-28 border-b-[1.5px] border-line bg-transparent font-mono text-[18px] font-medium outline-none placeholder:font-sans placeholder:text-[14px] placeholder:text-faint focus:border-ink focus-visible:outline-none"
-            />
-            {warm && (
-              <p className="text-[12px] leading-5 text-muted">
-                Model gets <span className="font-mono text-ink">{warm.reachable_contacts}</span> contacts
-                {warm.close_contacts ? `, ${warm.close_contacts} close` : ""}
-                {warm.acquaintance_contacts ? `, ${warm.acquaintance_contacts} acquaintances` : ""}, and{" "}
-                <span className="font-mono text-ink">{Math.round(warm.known_personally_share * 100)}%</span> of launch reach
-                who know you.
-              </p>
-            )}
-          </div>
-        </div>
-
-        {responses.length > 0 && (
-          <div className="border-t border-line px-5 py-5">
-            <p className="eyebrow">Answers · newest first</p>
-            <ul className="mt-3 space-y-3">
-              {[...responses].reverse().slice(0, 8).map((r) => (
-                <li key={r.id} className="animate-rise border-l-[3px] border-ink pl-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13px] font-bold">{r.first_name || "Someone"}</span>
-                    <span className="font-mono text-[10px] tracking-[0.08em] text-muted uppercase">
-                      {TIES.find((t) => t.value === r.tie)?.label}
-                    </span>
-                    <span
-                      className={`px-1.5 font-mono text-[10px] tracking-[0.08em] uppercase ${
-                        r.would_buy === "yes" ? "bg-ink text-white" : "shadow-[inset_0_0_0_1px_var(--color-line-strong)]"
-                      }`}
-                    >
-                      {!r.would_buy ? "Skipped" : r.would_buy === "no" ? "Wouldn't buy" : `${r.would_buy}${r.price ? ` · $${r.price}` : ""}`}
-                    </span>
-                  </div>
-                  {r.help_with && <p className="mt-1 text-[14px] leading-6 text-ink-soft">{r.help_with}</p>}
-                  {r.vouch && <p className="mt-1 text-[14px] leading-6 italic">&ldquo;{r.vouch}&rdquo;</p>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <PeopleBoard
+          summary={summary}
+          opens={ask.opens ?? 0}
+          reachable={ask.reachable_contacts ?? null}
+          onReachable={(n) => patchProfile({ ask: { ...ask, reachable_contacts: n } })}
+        />
       </div>
     </div>
+    <NetworkSection you={(profile.creator?.name ?? "You").split(/\s+/)[0] || "You"} nodes={network.length ? network : (ask.network ?? [])} />
+  </>
+  );
+}
+
+/** Who the creator wants to reach. The form asks friends to name people like this. */
+function ReachTarget({ compact }: { compact?: boolean }) {
+  const { profile, patchProfile } = useProfile();
+  const suggested = reachTarget({ ...profile, reach_target: null });
+  return (
+    <label className={`block ${compact ? "" : "mb-4"}`}>
+      {!compact && <span className="block text-[14px] font-bold">Who do you want to reach?</span>}
+      {!compact && (
+        <span className="mt-0.5 block text-[13px] text-muted">The people your product is for. Your friends will tell you who they know among them.</span>
+      )}
+      <input
+        value={profile.reach_target ?? ""}
+        onChange={(e) => patchProfile({ reach_target: e.target.value.slice(0, 80) })}
+        placeholder={suggested ? `e.g. ${suggested}` : "e.g. students going to their first hackathon"}
+        aria-label="Who you want to reach"
+        className="mt-2 h-11 w-full border-b-[1.5px] border-line bg-transparent text-[15px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
+      />
+    </label>
   );
 }
 
@@ -253,8 +224,8 @@ function ShareBar({ url, name }: { url: string; name: string }) {
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {canShare && (
+      {canShare && (
+        <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => navigator.share({ title: `Help ${name.split(" ")[0] || "me"} pick`, text, url }).catch(() => {})}
@@ -262,21 +233,99 @@ function ShareBar({ url, name }: { url: string; name: string }) {
           >
             <Share2 className="size-3.5" strokeWidth={2.25} /> Share
           </button>
-        )}
-        <a href={`sms:?&body=${encodeURIComponent(text)}`} className="btn btn-secondary btn-sm">
-          <MessageCircle className="size-3.5" strokeWidth={2.25} /> Text
-        </a>
-        <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
-          WhatsApp
-        </a>
-        <a
-          href={`mailto:?subject=${encodeURIComponent("Quick favour: one minute")}&body=${encodeURIComponent(text)}`}
-          className="btn btn-secondary btn-sm"
-        >
-          <Mail className="size-3.5" strokeWidth={2.25} /> Email
-        </a>
-      </div>
+        </div>
+      )}
     </>
+  );
+}
+
+/** Link, then People plus one tab per person who filled the form. The loop lives on their tab. */
+function PeopleBoard({
+  summary,
+  opens,
+  reachable,
+  onReachable,
+}: {
+  summary: ReturnType<typeof summarise>;
+  opens: number;
+  reachable: number | null;
+  onReachable: (n: number | null) => void;
+}) {
+  return (
+    <div className="mt-5">
+      <PeopleSummary summary={summary} opens={opens} reachable={reachable} onReachable={onReachable} />
+    </div>
+  );
+}
+
+function PeopleSummary({
+  summary,
+  opens,
+  reachable,
+  onReachable,
+}: {
+  summary: ReturnType<typeof summarise>;
+  opens: number;
+  reachable: number | null;
+  onReachable: (n: number | null) => void;
+}) {
+  return (
+    <div>
+      <div className="grid grid-cols-2 border-b border-line sm:grid-cols-5">
+        <Tile label="Opened" value={String(opens)} />
+        <Tile label="Answered" value={String(summary.n)} />
+        <Tile label="Would buy" value={summary.n ? `${summary.would_buy_yes + summary.would_buy_maybe}/${summary.n}` : "—"} />
+        <Tile label="Fair price" value={summary.median_price != null ? `$${summary.median_price}` : "—"} />
+        <Tile label="Intros" value={String(summary.intro_names)} />
+      </div>
+
+      {summary.n === 0 && <p className="px-5 py-5 text-[14px] text-muted">Answers show up here, one tab per person.</p>}
+
+      {summary.products.length > 0 && (
+        <div className="border-b border-line px-5 py-5">
+          <p className="eyebrow">Would pay for it</p>
+          <ul className="mt-3 space-y-2.5">
+            {summary.products.map((p) => (
+              <li key={p.name} className="flex items-center gap-3">
+                <span className="w-[45%] min-w-0 truncate text-[13px] font-semibold" title={p.name}>
+                  {p.name}
+                </span>
+                <span className="flex h-2 flex-1 bg-line">
+                  <span className="h-full bg-ink" style={{ width: `${(p.yes / p.answered) * 100}%` }} />
+                  <span className="h-full bg-ink/35" style={{ width: `${(p.maybe / p.answered) * 100}%` }} />
+                </span>
+                <span className="w-20 shrink-0 text-right font-mono text-[11px] text-muted tabular-nums">
+                  {p.yes} yes · {p.maybe} maybe
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[12px] text-muted">
+            These are ideas already on the profile when the link was made. They adjust each idea&apos;s fit in step 3. The model has not picked a product yet.
+            {summary.topics[0] ? ` Most asked about: ${summary.topics[0].label}.` : ""}
+            {summary.reviewers ? ` ${summary.reviewers} would review it free.` : ""}
+          </p>
+        </div>
+      )}
+
+      <div className="px-5 py-5">
+        <label htmlFor="reachable" className="text-[14px] font-bold">
+          How many people could you message directly?
+        </label>
+        <p className="mt-0.5 text-[13px] text-muted">Friends, family, coworkers, old classmates. A rough number is fine.</p>
+        <input
+          id="reachable"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={5000}
+          value={reachable ?? ""}
+          onChange={(e) => onReachable(e.target.value === "" ? null : Math.max(0, Math.min(5000, Number(e.target.value))))}
+          placeholder="e.g. 40"
+          className="mt-2 h-11 w-28 border-b-[1.5px] border-line bg-transparent font-mono text-[18px] font-medium outline-none placeholder:font-sans placeholder:text-[14px] placeholder:text-faint focus:border-ink focus-visible:outline-none"
+        />
+      </div>
+    </div>
   );
 }
 

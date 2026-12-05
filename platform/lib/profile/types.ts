@@ -5,7 +5,7 @@
  * Moves to /contracts once the ModelResult/Profile contract is agreed.
  */
 
-import type { FormResponse } from "@/lib/ask/form";
+import type { FormResponse, NetworkNode } from "@/lib/ask/form";
 import type { BuildDoc } from "@/lib/build/types";
 import type { LaunchPlan } from "@/lib/launch/plan";
 import type { ModelResult } from "@/lib/model/result";
@@ -73,6 +73,8 @@ export type ModelProfile = {
   socials?: SocialProfile[];
   /** Text read from the uploaded résumé (step 2). For the AI step to turn into `experience`. */
   resume?: { file_name: string; pages: number; text: string; uploaded_at: string } | null;
+  /** Who the creator wants to reach, in their words (step 2). The form asks friends to name people like this. */
+  reach_target?: string | null;
   /** The shareable "ask your people" form (step 2). Display and mapping only; the model reads `warm_network`. */
   ask?: {
     form_id: string;
@@ -85,6 +87,10 @@ export type ModelProfile = {
     /** Last answers fetched from the server. */
     responses?: FormResponse[];
     opens?: number;
+    /** The form asks friends for intros to the people in reach_target. */
+    has_intro?: boolean;
+    /** The referral graph, including hops past the creator's own link. */
+    network?: NetworkNode[];
   } | null;
   /** Product ideas the creator typed on step 3, when no candidates were generated. */
   product_ideas?: { name: string; type: string; price: number | null }[];

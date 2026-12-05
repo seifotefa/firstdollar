@@ -292,7 +292,7 @@ function Socials() {
 
       <Section
         title="People who know you"
-        note="Friends, family and followers are your first buyers and your first proof. Send them a 2-minute form; their answers go into the model."
+        note="Send the link. The graph below is who passed it on, and each person has a tab for what they said."
       >
         <AskYourPeople />
       </Section>

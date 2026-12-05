@@ -1,4 +1,4 @@
-import { sanitizeQuestions } from "@/lib/ask/questions";
+import { sanitizePitch, sanitizeQuestions } from "@/lib/ask/questions";
 import { createForm } from "@/lib/ask/store";
 
 export const runtime = "nodejs";
@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
  * redirects to the public form at /ask/:id. Keep `secret`: it reads the answers.
  */
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { creator_name?: unknown; questions?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { creator_name?: unknown; questions?: unknown; reach_target?: unknown; pitch?: unknown };
   const name = typeof body.creator_name === "string" ? body.creator_name : "";
-  const { form, secret } = await createForm(name, sanitizeQuestions(body.questions));
+  const target = typeof body.reach_target === "string" ? body.reach_target.trim().slice(0, 80) : null;
+  const { form, secret } = await createForm(name, sanitizeQuestions(body.questions), target || null, sanitizePitch(body.pitch));
   return Response.json({ id: form.id, secret, share_path: `/api/forms/${form.id}/go` }, { status: 201 });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
 import { Logo } from "@/components/shell/Logo";
 import { LIMITS, type Choices, type PublicForm } from "@/lib/ask/form";
 import type { Question } from "@/lib/ask/questions";
@@ -20,9 +20,11 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   const [vouch, setVouch] = useState("");
   const [vouchPublic, setVouchPublic] = useState(false);
   const [firstName, setFirstName] = useState("");
+  const [introNames, setIntroNames] = useState(["", "", ""]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [responseId, setResponseId] = useState<string | null>(null);
 
   if (!form) {
     return (
@@ -36,6 +38,9 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   const name = form.creator_first_name;
   const qs = form.questions;
   const total = qs.length + 1; // + the last, optional screen
+  const introQ = qs.find((q) => q.kind === "intro");
+  const introducing = Boolean(introQ && choices[introQ.id]?.[0] === "introduce");
+  const namedSomeone = introducing && introNames.some((n) => n.trim());
   const next = () => setStep((s) => Math.min(s + 1, total - 1));
   const back = () => setStep((s) => Math.max(s - 1, -1));
 
@@ -46,10 +51,17 @@ export function AskForm({ form }: { form: PublicForm | null }) {
       const res = await fetch(`/api/forms/${form!.id}/responses`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ choices, vouch, vouch_public: vouchPublic, first_name: firstName }),
+        body: JSON.stringify({
+          choices,
+          vouch,
+          vouch_public: vouchPublic,
+          first_name: firstName,
+          intro_names: introducing ? introNames.map((n) => n.trim()).filter(Boolean) : [],
+        }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error ?? "That didn't send. Try again.");
+      setResponseId(typeof body.id === "string" ? body.id : null);
       setDone(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't send. Try again.");
@@ -58,28 +70,22 @@ export function AskForm({ form }: { form: PublicForm | null }) {
     }
   }
 
-  if (done) {
-    return (
-      <Shell>
-        <span className="cut-sm grid size-14 place-items-center bg-ink text-white">
-          <Check className="size-6" strokeWidth={3} />
-        </span>
-        <h1 className="display mt-8 text-[40px] leading-[0.95]">Sent. Thank you.</h1>
-        <p className="mt-4 text-[16px] leading-7 text-muted">
-          {name} will see your answers. You&apos;ve helped them pick the first thing to make.
-        </p>
-      </Shell>
-    );
-  }
+  if (done) return <Thanks form={form} responseId={responseId} />;
+
+  const degree = form.degree ?? 1;
+  const from = form.referrer_name;
 
   if (step === -1) {
     return (
       <Shell>
-        <p className="eyebrow">{name} asked for your help</p>
-        <h1 className="display mt-4 text-[44px] leading-[0.92]">What should {name} make first?</h1>
+        <p className="eyebrow">{degree > 1 && from ? `${from} sent you this` : `${name} asked for your help`}</p>
+        <h1 className="display mt-4 text-[44px] leading-[0.92]">
+          {degree >= 3 ? "Last hop. Just the offer." : degree === 2 ? "Would you buy this from a stranger?" : `What should ${name} make first?`}
+        </h1>
         <p className="mt-5 text-[16px] leading-7 text-muted">
-          {name} is working out the first thing to sell online. {qs.length} quick questions, all taps, about a minute.
-          Your answers go only to {name}.
+          {degree > 1
+            ? `${qs.length} questions about the work and the price, not about who you know. About half a minute.`
+            : `${name} is working out the first thing to sell online. ${qs.length} quick questions, all taps, about a minute. Your answers go only to ${name}.`}
         </p>
         <button type="button" onClick={next} className="btn btn-primary mt-10 h-14 w-full text-[16px]">
           Start
@@ -142,7 +148,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
             ))}
           </div>
           <div className="mt-8 flex items-center justify-between">
-            {q.kind !== "tie" ? (
+            {q.kind !== "tie" && !(degree > 1 && step === 0) ? (
               <button type="button" onClick={next} className="eyebrow hover:text-ink">
                 Skip
               </button>
@@ -159,21 +165,53 @@ export function AskForm({ form }: { form: PublicForm | null }) {
         </div>
       ) : (
         <div key="vouch" className="animate-rise">
-          <Title>Last one: a line about {name}?</Title>
-          <p className="mt-3 text-[15px] text-muted">Optional. Something a stranger should hear.</p>
-          <textarea
-            value={vouch}
-            maxLength={LIMITS.vouch}
-            onChange={(e) => setVouch(e.target.value)}
-            rows={3}
-            placeholder={`e.g. ${name} is the most disciplined person I know.`}
-            className="mt-6 w-full resize-none bg-sidebar px-4 py-3.5 text-[16px] leading-7 shadow-[inset_0_0_0_1px_var(--color-line)] outline-none placeholder:text-faint focus:shadow-frame focus-visible:outline-none"
-          />
+          {introducing && (
+            <div className="mb-10">
+              <Title>{degree > 1 ? "Who else is this for?" : `Who could you introduce ${name} to?`}</Title>
+              <p className="mt-3 text-[15px] text-muted">
+                {degree > 1
+                  ? "A first name is enough. Nothing is sent to them."
+                  : `First names are enough. Nothing is sent to them: ${name} will ask you before anything goes out.`}
+              </p>
+              <div className="mt-5 space-y-2">
+                {introNames.map((n, i) => (
+                  <input
+                    key={i}
+                    value={n}
+                    maxLength={LIMITS.intro_name}
+                    onChange={(e) => setIntroNames((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
+                    placeholder={i === 0 ? "e.g. Priya" : "Another name (optional)"}
+                    aria-label={`Person ${i + 1}`}
+                    className="h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          {degree === 1 ? (
+            <>
+              <Title>Last one: a line about {name}?</Title>
+              <p className="mt-3 text-[15px] text-muted">Optional. Something a stranger should hear.</p>
+              <textarea
+                value={vouch}
+                maxLength={LIMITS.vouch}
+                onChange={(e) => setVouch(e.target.value)}
+                rows={3}
+                placeholder={`e.g. ${name} is the most disciplined person I know.`}
+                className="mt-6 w-full resize-none bg-sidebar px-4 py-3.5 text-[16px] leading-7 shadow-[inset_0_0_0_1px_var(--color-line)] outline-none placeholder:text-faint focus:shadow-frame focus-visible:outline-none"
+              />
+            </>
+          ) : (
+            <>
+              <Title>Your first name</Title>
+              <p className="mt-3 text-[15px] text-muted">Optional. So this answer has a name on the graph.</p>
+            </>
+          )}
           <input
             value={firstName}
             maxLength={LIMITS.first_name}
             onChange={(e) => setFirstName(e.target.value)}
-            placeholder="Your first name (optional)"
+            placeholder={namedSomeone ? `Your first name (so ${name} knows who's introducing)` : "Your first name (optional)"}
             autoComplete="given-name"
             className="mt-3 h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
           />
@@ -189,11 +227,89 @@ export function AskForm({ form }: { form: PublicForm | null }) {
             </label>
           )}
           {error && <p className="mt-6 text-[14px] font-medium text-danger">{error}</p>}
-          <button type="button" onClick={submit} disabled={sending} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
+          <button type="button" onClick={submit} disabled={sending || (namedSomeone && !firstName.trim())} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
             {sending ? "Sending…" : `Send to ${name}`}
           </button>
         </div>
       )}
+    </Shell>
+  );
+}
+
+function Thanks({ form, responseId }: { form: PublicForm; responseId: string | null }) {
+  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const degree = form.degree ?? 1;
+  const name = form.creator_first_name;
+  const last = degree >= 3;
+
+  async function spread() {
+    if (!responseId) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch(`/api/forms/${form.id}/pass`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ response_id: responseId }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error ?? "Couldn't make that link.");
+      setLink(`${window.location.origin}${body.share_path}`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't make that link.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Shell>
+      <span className="cut-sm grid size-14 place-items-center bg-ink text-white">
+        <Check className="size-6" strokeWidth={3} />
+      </span>
+      <h1 className="display mt-8 text-[40px] leading-[0.95]">Sent. Thank you.</h1>
+      <p className="mt-4 text-[16px] leading-7 text-muted">
+        {last
+          ? `That's as far as this chain goes. ${name} can see you, and who sent you here.`
+          : `${name} will see your answers. You can also send a different, shorter form to someone you know.`}
+      </p>
+      {!last && !link && (
+        <button type="button" onClick={spread} disabled={busy || !responseId} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
+          {busy ? "Making the link…" : degree === 1 ? "Send it to someone they don't know" : "Send it one hop further"}
+          <ArrowRight className="size-4" strokeWidth={2.5} />
+        </button>
+      )}
+      {link && (
+        <div className="mt-8">
+          <p className="eyebrow">Their form</p>
+          <p className="mt-2 text-[14px] leading-6 text-muted">
+            {degree === 1
+              ? "They won't be asked how they know you. They'll hear the work and the price, and say how that lands."
+              : "One last round of the same offer, then the chain stops. Still not about knowing anyone."}
+          </p>
+          <div className="mt-3 flex items-stretch">
+            <span className="flex min-w-0 flex-1 items-center bg-sidebar px-3 font-mono text-[13px] shadow-[inset_0_0_0_1px_var(--color-line)]">
+              <span className="truncate">{link}</span>
+            </span>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(link);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+              className="btn btn-primary btn-sm h-10 w-[96px] [clip-path:none]"
+            >
+              {copied ? <Check className="size-3.5" strokeWidth={3} /> : <Copy className="size-3.5" strokeWidth={2.25} />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </div>
+      )}
+      {err && <p className="mt-4 text-[14px] font-medium text-danger">{err}</p>}
     </Shell>
   );
 }

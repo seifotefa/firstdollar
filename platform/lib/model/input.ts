@@ -20,7 +20,7 @@ export const PRODUCT_TYPES = [
 ] as const;
 
 /** Fields the platform keeps on the profile that the model doesn't read. */
-const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch"] as const;
+const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch", "reach_target"] as const;
 
 export type InputLine = { label: string; value: string; source: string };
 
@@ -57,13 +57,14 @@ export function buildModelInput(p: ModelProfile): ModelInput {
   // Warm network: the form when there is one, else what the profile already has.
   const responses = p.ask?.responses ?? [];
   const typical = primary ? socialStats(primary).median_views : (a.avg_views_per_post ?? null);
-  const warm = p.ask ? toWarmNetwork(responses, p.ask.reachable_contacts, typical) : null;
+  const hops = p.ask?.network ?? [];
+  const warm = p.ask ? toWarmNetwork(responses, p.ask.reachable_contacts, typical, hops) : null;
   if (warm) out.warm_network = warm;
   const wn = out.warm_network as ModelProfile["warm_network"];
   if (wn) {
     lines.push({
       label: "People you can message",
-      value: `${wn.reachable_contacts}, ${Math.round(wn.known_personally_share * 100)}% of reach knows you`,
+      value: `${wn.reachable_contacts}, ${Math.round(wn.known_personally_share * 100)}% of reach knows you${hops.filter((n) => n.degree >= 2).length ? `, ${hops.filter((n) => n.degree >= 2).length} a hop out` : ""}`,
       source: warm ? (responses.length ? "Your number + the form" : "Your number") : "Your profile",
     });
   }

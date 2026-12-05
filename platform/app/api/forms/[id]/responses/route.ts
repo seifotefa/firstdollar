@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: Ctx) {
   try {
     const saved = await addResponse(id, parsed.answers);
     if (!saved) return Response.json({ error: "This link doesn't work any more." }, { status: 404 });
-    return Response.json({ ok: true }, { status: 201 });
+    return Response.json({ ok: true, id: saved.id }, { status: 201 });
   } catch (err) {
     return Response.json({ error: err instanceof Error ? err.message : "Couldn't save that." }, { status: 409 });
   }

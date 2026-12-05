@@ -15,7 +15,59 @@ export type ProductAnswer = "yes" | "maybe" | "free" | "no";
 export const TIES = TIE_OPTIONS.map((o) => ({ value: o.id as Tie, label: o.label, hint: o.hint ?? "" }));
 
 /** What a form is public about: enough to greet the person answering, and the questions. */
-export type PublicForm = { id: string; creator_first_name: string; created_at: string; questions: Question[] };
+export type PublicForm = {
+  id: string;
+  creator_first_name: string;
+  created_at: string;
+  questions: Question[];
+  /** 1 = the creator's own link. 2 and 3 are the shorter forms people pass on. */
+  degree: number;
+  /** Who sent this link. Null on the creator's own form. */
+  referrer_name: string | null;
+  reach_target: string | null;
+};
+
+/** One question they actually answered, in the words on the form. */
+export type NetworkAnswer = { question: string; answer: string };
+
+/** One person in the referral graph. `parent` is "you" or another node's id. */
+export type NetworkNode = {
+  id: string;
+  name: string;
+  degree: number;
+  tie: Tie | null;
+  would_buy: WouldBuy | null;
+  /** Dollars they named. Null when they skipped or said no. */
+  price: number | null;
+  parent: string;
+  help_with: string;
+  vouch: string;
+  products: { name: string; answer: ProductAnswer }[];
+  intros: string[];
+  intro_mode: "introduce" | "pass_on" | null;
+  /** They sent the shorter form one hop further. */
+  passed_on: boolean;
+  /** Every answer, question first, so the creator can see why. */
+  said: NetworkAnswer[];
+};
+
+/** How this person changes the model's warm network. Later hops are acquaintances, never close. */
+export function hopWeight(n: Pick<NetworkNode, "degree" | "tie">): { label: string; rate: string; why: string } {
+  if (n.degree >= 2) {
+    return {
+      label: "Acquaintance",
+      rate: "0.5×",
+      why: "They heard about it through someone else. The model counts them as an acquaintance, at half the rate of a person you can message yourself.",
+    };
+  }
+  if (n.tie === "close") return { label: "Close", rate: "2×", why: "A close friend or family. The model counts them at twice the rate." };
+  if (n.tie === "acquaintance") return { label: "Acquaintance", rate: "0.5×", why: "You've met. The model counts them at half the rate." };
+  if (n.tie === "follower") {
+    return { label: "Follower", rate: "not counted", why: "They follow you online. They don't add to the people you can message." };
+  }
+  if (n.tie === "friend") return { label: "Friend", rate: "1×", why: "Someone you know. The model counts them at the normal rate." };
+  return { label: "Answered", rate: "1×", why: "The model counts them at the normal rate." };
+}
 
 /** Option ids picked, per question id. */
 export type Choices = Record<string, string[]>;
@@ -38,8 +90,10 @@ export type FormAnswers = {
   choices?: Choices;
   /** Product name → their answer. */
   product_interest?: Record<string, ProductAnswer>;
-  /** How many people they know who'd want it too. */
+  /** How many people they know who'd want it too (forms without an intro question). */
   would_share?: number | null;
+  /** People they know whom the creator wants to reach. Null when they said no or skipped. */
+  intro?: { mode: "introduce" | "pass_on"; names: string[] } | null;
   review?: WouldBuy | null;
   /** Labels of the traits they picked. */
   traits?: string[];
@@ -47,7 +101,7 @@ export type FormAnswers = {
 
 export type FormResponse = FormAnswers & { id: string; form_id: string; created_at: string };
 
-export const LIMITS = { vouch: 400, first_name: 40 };
+export const LIMITS = { vouch: 400, first_name: 40, intro_name: 40, intro_names: 3 };
 
 /** Validates a submission against the form's questions. Returns the clean answers or an error. */
 export function parseAnswers(
@@ -80,7 +134,8 @@ export function parseAnswers(
       .filter((o) => o.id !== "none")
       .map((o) => o.label);
 
-  const tie = first("tie")?.opt.id as Tie | undefined;
+  const asksTie = questions.some((q) => q.kind === "tie");
+  const tie = (first("tie")?.opt.id as Tie | undefined) ?? (asksTie ? undefined : "acquaintance");
   if (!tie) return { ok: false, error: "Pick how you know them." };
 
   const product_interest: Record<string, ProductAnswer> = {};
@@ -97,6 +152,14 @@ export function parseAnswers(
   const price = first("price")?.opt.value ?? null;
   const share = first("share")?.opt.value ?? null;
   const review = (first("review")?.opt.id as WouldBuy | undefined) ?? null;
+  const introMode = first("intro")?.opt.id;
+  const introNames =
+    introMode === "introduce"
+      ? [...new Set((Array.isArray(r.intro_names) ? r.intro_names : []).map((n) => text(n, LIMITS.intro_name)).filter(Boolean))].slice(0, LIMITS.intro_names)
+      : [];
+  const intro = introMode === "introduce" || introMode === "pass_on" ? { mode: introMode as "introduce" | "pass_on", names: introNames } : null;
+  const firstName = text(r.first_name, LIMITS.first_name).split(/\s+/)[0] ?? "";
+  if (introNames.length && !firstName) return { ok: false, error: "Add your first name, so they know who's introducing them." };
 
   return {
     ok: true,
@@ -107,10 +170,11 @@ export function parseAnswers(
       price: best === "no" ? null : price,
       vouch: text(r.vouch, LIMITS.vouch),
       vouch_public: r.vouch_public === true,
-      first_name: text(r.first_name, LIMITS.first_name).split(/\s+/)[0] ?? "",
+      first_name: firstName,
       choices,
       product_interest,
       would_share: share,
+      intro,
       review,
       traits: labels("traits").slice(0, 3),
     },
@@ -138,8 +202,12 @@ export type AskSummary = {
   traits: Count[];
   /** People who'd review it if given it free. */
   reviewers: number;
-  /** Sum of "people I know who'd want it too". */
+  /** Sum of "people I know who'd want it too", plus named intros. */
   referrals: number;
+  /** Friends who can introduce the creator to people they want to reach, with who. */
+  connectors: { id: string; first_name: string; tie: Tie; mode: "introduce" | "pass_on"; names: string[] }[];
+  /** Named people the creator can be introduced to. */
+  intro_names: number;
 };
 
 const tally = (items: string[]): Count[] => {
@@ -180,7 +248,11 @@ export function summarise(responses: FormResponse[]): AskSummary {
     topics: tally(responses.flatMap((r) => (r.help_with ? r.help_with.split(" · ") : []))),
     traits: tally(responses.flatMap((r) => r.traits ?? [])),
     reviewers: responses.filter((r) => r.review === "yes").length,
-    referrals: responses.reduce((s, r) => s + (r.would_share ?? 0), 0),
+    referrals: responses.reduce((s, r) => s + (r.would_share ?? 0) + (r.intro?.names.length ?? 0), 0),
+    connectors: responses
+      .filter((r) => r.intro)
+      .map((r) => ({ id: r.id, first_name: r.first_name, tie: r.tie, mode: r.intro!.mode, names: r.intro!.names })),
+    intro_names: responses.reduce((s, r) => s + (r.intro?.names.length ?? 0), 0),
   };
 }
 
@@ -225,6 +297,9 @@ export type WarmNetwork = {
  *   answered and know them personally.
  * - close / acquaintance split: counted from the answers (a floor; the rest of
  *   the contacts count at the neutral 1x).
+ * - intros: people friends named and can introduce. Friends of friends, so
+ *   they go into acquaintance_contacts (0.5x) and add the same count to
+ *   reachable_contacts, as data-agent asked.
  * - known_personally_share: contacts / (contacts + typical views per post), an
  *   estimate of how much of a launch's reach already knows the creator. With no
  *   audience it is 1.0, as in the model's zero_audience example.
@@ -233,22 +308,37 @@ export function toWarmNetwork(
   responses: FormResponse[],
   reachable: number | null | undefined,
   typicalViews: number | null | undefined,
+  hops: NetworkNode[] = [],
 ): WarmNetwork | null {
   const s = summarise(responses);
-  const contacts = Math.max(Math.round(reachable ?? 0), s.know_personally);
+  const later = hops.filter((n) => n.degree >= 2);
+  const answered = new Set(later.map((n) => n.name.trim().toLowerCase()).filter((n) => n && n !== "someone"));
+  const stillNamed = responses.flatMap((r) => r.intro?.names ?? []).filter((n) => !answered.has(n.trim().toLowerCase()));
+  // A named intro who already answered a later hop is that hop, not a second person.
+  const extra = stillNamed.length + later.length;
+  const direct = Math.max(Math.round(reachable ?? 0), s.know_personally);
+  const contacts = direct + extra;
   if (contacts <= 0) return null;
+  const acquaintances = s.acquaintance + extra;
   const views = Math.max(0, typicalViews ?? 0);
   const share = Math.round((contacts / (contacts + views)) * 1000) / 1000;
+  const shown = later.slice(0, 8).map((n) => {
+    const via = n.parent === "you" ? "you" : (hops.find((p) => p.id === n.parent)?.name ?? "someone");
+    const want = n.would_buy === "yes" ? "would want it" : n.would_buy === "maybe" ? "might want it" : n.would_buy === "no" ? "said it isn't for them" : "didn't say";
+    return `${n.name} through ${via} (${want})`;
+  });
   return {
     known_personally_share: share,
     reachable_contacts: contacts,
     ...(s.close ? { close_contacts: s.close } : {}),
-    ...(s.acquaintance ? { acquaintance_contacts: s.acquaintance } : {}),
-    source: s.n ? "form" : "creator estimate",
+    ...(acquaintances ? { acquaintance_contacts: acquaintances } : {}),
+    source: s.n || later.length ? "form" : "creator estimate",
     notes:
-      `${contacts} people the creator can message directly` +
+      `${direct} people the creator can message directly` +
+      (stillNamed.length ? `, plus ${stillNamed.length} named and not heard from yet (acquaintances)` : "") +
+      (later.length ? `, plus ${later.length} who answered a hop out (acquaintances): ${shown.join("; ")}${later.length > shown.length ? `; and ${later.length - shown.length} more` : ""}` : "") +
       (s.n
-        ? `; ${s.n} answered the form (${s.close} close, ${s.acquaintance} acquaintances, ` +
+        ? `. ${s.n} answered the creator's own link (${s.close} close, ${s.acquaintance} acquaintances, ` +
           `${s.would_buy_yes} would buy, ${s.would_buy_maybe} maybe` +
           (s.median_price != null ? `, median price named $${s.median_price}` : "") +
           ")"

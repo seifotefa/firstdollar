@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Check, Copy, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { buildText, creatorContext, rankedTickets } from "@/lib/build/context";
 import { formatById } from "@/lib/build/formats";
-import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleChance, templatePlan, withLink, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
+import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleChance, maybeNames, templatePlan, withLink, type IntroTarget, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
+import { LeakChain } from "@/components/launch/Leaks";
 import type { LaunchWriteRequest, LaunchWriteResponse } from "@/lib/launch/write.server";
 import { money, pct } from "@/lib/model/format";
-import { buildModelInput } from "@/lib/model/input";
+import { nextStep } from "@/lib/pathway";
 import type { Ticket } from "@/lib/model/result";
 import { useProfile } from "@/lib/profile/store";
 
@@ -58,6 +60,7 @@ function Body() {
   const makeReq = useWriteRequest();
   const [writing, setWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [day, setDay] = useState(0);
 
   if (!ticket || !productName) {
     return (
@@ -104,7 +107,7 @@ function Body() {
         {money(price)} · seven days, timed to when the model expects sales
       </p>
 
-      <Forecast ticket={ticket} start={plan?.start ?? null} />
+      <Forecast ticket={ticket} start={plan?.start ?? null} selected={plan ? day : null} onSelect={setDay} />
 
       {!plan ? (
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
@@ -122,14 +125,14 @@ function Body() {
       ) : (
         <>
           <Settings plan={plan} setPlan={setPlan} />
+          <LeakChain plan={plan} maybes={maybeNames(profile)} />
           {writing && (
             <div className="mt-6 flex items-center gap-2 bg-hover px-4 py-3 text-[14px] font-semibold">
               <Loader2 className="size-4 animate-spin" /> Writing every message and post…
             </div>
           )}
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((d) => (
-            <Day key={d} day={d} plan={plan} ticket={ticket} setPlan={setPlan} />
-          ))}
+          <DayTabs plan={plan} day={shownDay(plan, day)} onSelect={setDay} />
+          <Day day={shownDay(plan, day)} plan={plan} ticket={ticket} setPlan={setPlan} />
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <button type="button" disabled={writing} onClick={() => writeAll(plan)} className="eyebrow inline-flex items-center gap-1.5 hover:text-ink disabled:opacity-40">
               <Sparkles className="size-3" strokeWidth={2.5} /> Rewrite every message with AI
@@ -142,7 +145,7 @@ function Body() {
               Start the plan again
             </button>
           </div>
-          <Results ticket={ticket} />
+          <Finish />
         </>
       )}
       {error && <p className="mt-4 text-[14px] text-danger">{error}</p>}
@@ -151,7 +154,17 @@ function Body() {
 }
 
 /** The model's launch curve: expected sales per day and the running chance of a first sale. */
-function Forecast({ ticket, start }: { ticket: Ticket; start: string | null }) {
+function Forecast({
+  ticket,
+  start,
+  selected,
+  onSelect,
+}: {
+  ticket: Ticket;
+  start: string | null;
+  selected: number | null;
+  onSelect: (day: number) => void;
+}) {
   const es = ticket.launch.expected_sales;
   const chance = firstSaleChance(es);
   const max = Math.max(...es, 0.01);
@@ -175,19 +188,20 @@ function Forecast({ ticket, start }: { ticket: Ticket; start: string | null }) {
         {es.map((e, i) => {
           const day = ticket.launch.days[i] ?? i + 1;
           const push = PUSH_DAYS.includes(day);
+          const on = selected === day;
           return (
-            <div key={day} className="flex flex-col">
-              <div className="flex h-28 items-end bg-sidebar">
+            <button key={day} type="button" onClick={() => onSelect(day)} className="flex flex-col text-left" aria-pressed={on}>
+              <div className={`flex h-28 items-end ${on ? "bg-hover" : "bg-sidebar"}`}>
                 <div className={`w-full ${push ? "bg-ink" : "bg-faint"}`} style={{ height: `${Math.max(4, (e / max) * 100)}%` }} title={`${e.toFixed(2)} expected sales`} />
               </div>
-              <p className={`mt-2 font-mono text-[11px] ${push ? "font-bold text-ink" : "text-muted"}`}>Day {day}</p>
+              <p className={`mt-2 font-mono text-[11px] ${on || push ? "font-bold text-ink" : "text-muted"}`}>Day {day}</p>
               <p className="font-mono text-[10px] text-faint">{dayDate(start, day) ?? `${pct(chance[i])}`}</p>
-            </div>
+            </button>
           );
         })}
       </div>
       <p className="mt-3 text-[12px] leading-5 text-faint">
-        Black bars are push days. Under each day: about the chance of at least one sale by then. From the model&apos;s run for this product.
+        Black bars are push days, when the model expects the most sales. Tap a day to open it. Under each day: about the chance of at least one sale by then.
       </p>
     </div>
   );
@@ -197,13 +211,16 @@ function Settings({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan
   return (
     <div className="mt-10 grid gap-4 border-y border-line py-5 sm:grid-cols-[1fr_200px]">
       <label className="block">
-        <span className="eyebrow">Your product link (Stan store)</span>
+        <span className="eyebrow">Checkout link</span>
         <input
           value={plan.link}
           onChange={(e) => setPlan({ ...plan, link: e.target.value })}
           placeholder="https://stan.store/you/p/…"
           className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
         />
+        <span className="mt-1.5 block text-[12px] leading-5 text-muted">
+          Paste a Stan store link when you have one. This app doesn&apos;t create the store. Until you paste a link, messages keep a blank where the link goes.
+        </span>
       </label>
       <label className="block">
         <span className="eyebrow">Day 1 is</span>
@@ -214,6 +231,48 @@ function Settings({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan
           className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none focus:border-ink focus-visible:outline-none"
         />
       </label>
+    </div>
+  );
+}
+
+function shownDay(plan: LaunchPlan, day: number) {
+  if (plan.tasks.some((t) => t.day === day)) return day;
+  return plan.tasks.find((t) => !t.done)?.day ?? plan.tasks[0]?.day ?? 0;
+}
+
+function DayTabs({ plan, day, onSelect }: { plan: LaunchPlan; day: number; onSelect: (day: number) => void }) {
+  const days = [0, 1, 2, 3, 4, 5, 6, 7].filter((d) => plan.tasks.some((t) => t.day === d));
+  return (
+    <div className="mt-8 -mx-6 overflow-x-auto px-6" role="tablist" aria-label="Launch days">
+      <div className="flex min-w-max gap-1 border-b border-line">
+        {days.map((d) => {
+          const tasks = plan.tasks.filter((t) => t.day === d);
+          const done = tasks.filter((t) => t.done).length;
+          const allDone = done === tasks.length;
+          const active = d === day;
+          const push = PUSH_DAYS.includes(d);
+          return (
+            <button
+              key={d}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onSelect(d)}
+              className={`shrink-0 px-3 pt-2.5 pb-3 text-left ${active ? "shadow-[inset_0_-2px_0_var(--color-ink)]" : "hover:bg-hover"}`}
+            >
+              <span className="flex items-center gap-1.5">
+                <span className={`eyebrow text-[10px] ${active ? "text-ink" : ""}`}>{d === 0 ? "Before" : `Day ${d}`}</span>
+                {push && <span className="eyebrow text-[10px] text-ink">Push</span>}
+                {allDone && <Check className="size-3 text-ink" strokeWidth={3} />}
+              </span>
+              <span className={`mt-1 block text-[13px] font-bold whitespace-nowrap ${allDone && !active ? "text-muted" : ""}`}>{DAY_THEMES[d].title}</span>
+              <span className="mt-0.5 block font-mono text-[10px] text-faint tabular-nums">
+                {done}/{tasks.length}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -230,7 +289,7 @@ function Day({ day, plan, ticket, setPlan }: { day: number; plan: LaunchPlan; ti
   const update = (id: string, patch: Partial<LaunchTask>) => setPlan({ ...plan, tasks: plan.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
 
   return (
-    <section className="mt-12">
+    <section className="mt-6" role="tabpanel">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className={`font-mono text-[12px] ${allDone ? "text-faint line-through" : "text-muted"}`}>{day === 0 ? "Before" : `Day ${day}`}</span>
         <h2 className={`display text-[28px] leading-none ${allDone ? "text-faint" : ""}`}>{theme.title}</h2>
@@ -255,7 +314,7 @@ function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan
   const [error, setError] = useState<string | null>(null);
   const [versions, setVersions] = useState<string[] | null>(null);
   const [picked, setPicked] = useState(0);
-  const kind = { prep: "To do", dm: "Direct message", post: "Post", story: "Story", followup: "Follow-up" }[task.kind];
+  const kind = { prep: "To do", dm: "Direct message", intro: "Intro request", post: "Post", story: "Story", followup: "Follow-up" }[task.kind];
 
   async function suggest() {
     setBusy(true);
@@ -294,6 +353,10 @@ function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan
           </p>
         </div>
       </div>
+
+      {task.kind === "intro" && task.intros && task.intros.length > 0 && (
+        <IntroTracker intros={task.intros} onChange={(intros) => onChange({ intros })} />
+      )}
 
       {task.kind !== "prep" && !task.done && (
         <div className="border-t border-line">
@@ -374,82 +437,65 @@ function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan
   );
 }
 
+/** Each person a friend named: did the intro happen, did they buy. */
+function IntroTracker({ intros, onChange }: { intros: IntroTarget[]; onChange: (intros: IntroTarget[]) => void }) {
+  const set = (i: number, patch: Partial<IntroTarget>) => onChange(intros.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  return (
+    <ul className="border-t border-line px-4 py-2">
+      {intros.map((x, i) => (
+        <li key={x.name} className="flex flex-wrap items-center gap-2 py-1.5">
+          <span className="min-w-[90px] text-[14px] font-bold">{x.name}</span>
+          <Toggle on={x.introduced} onClick={() => set(i, { introduced: !x.introduced, bought: x.introduced ? false : x.bought })}>
+            Introduced
+          </Toggle>
+          <Toggle on={x.bought} disabled={!x.introduced} onClick={() => set(i, { bought: !x.bought })}>
+            Bought
+          </Toggle>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Toggle({ on, disabled, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex h-7 items-center gap-1 px-2.5 text-[12px] font-semibold disabled:opacity-30 ${on ? "bg-ink text-white" : "shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}
+    >
+      {on && <Check className="size-3" strokeWidth={3} />} {children}
+    </button>
+  );
+}
+
 function Gaps({ text }: { text: string }) {
   const parts = text.split(/(\[ADD:[^\]]*\])/g);
   return <>{parts.map((p, i) => (p.startsWith("[ADD:") ? <span key={i} className="gap">{p}</span> : p))}</>;
 }
 
-/** Real numbers back into the model: it blends them with its prior (worth 5 sales). */
-function Results({ ticket }: { ticket: Ticket }) {
-  const { profile, patchProfile, completeStep, completed } = useProfile();
-  const [sales, setSales] = useState(String(profile.past_sales?.count ?? ""));
-  const [viewers, setViewers] = useState(String(profile.past_sales?.viewers || ""));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [after, setAfter] = useState<{ name: string; p: number; before: number; same: boolean } | null>(null);
-
-  async function update() {
-    const count = Math.max(0, Math.round(Number(sales) || 0));
-    const seen = Math.max(count, Math.round(Number(viewers) || 0));
-    const past_sales = { count, viewers: seen, avg_price: ticket.price ?? null };
-    setBusy(true);
-    setError(null);
-    try {
-      const input = buildModelInput({ ...profile, past_sales }).profile;
-      const res = await fetch("/api/model/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "The model didn't run.");
-      const top = [...body.result.tickets].sort((a: Ticket, b: Ticket) => a.rank - b.rank)[0] as Ticket;
-      patchProfile({ past_sales, model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString() } });
-      setAfter({ name: top.name, p: top.p_at_least_one_sale, before: ticket.p_at_least_one_sale, same: top.name === ticket.name });
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
+/** Closes step 5 and moves on to tracking. */
+function Finish() {
+  const { completeStep, completed } = useProfile();
+  const router = useRouter();
   return (
     <div className="mt-16 cut bg-ink px-6 pt-6 pb-7 text-white sm:px-8">
-      <p className="eyebrow text-white/50">After launch week</p>
-      <h2 className="display mt-3 text-[30px] leading-none sm:text-[36px]">How did it go?</h2>
+      <p className="eyebrow text-white/50">End of launch week</p>
+      <h2 className="display mt-3 text-[30px] leading-none sm:text-[36px]">Done the week?</h2>
       <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-white/70">
-        Your real numbers go back into the model. It trusts them as much as five sales&apos; worth of its own estimate, so your next pick is based on you.
+        Next, track what came of it: your sales, the intros your friends made, and what the model picks next.
       </p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <label className="block">
-          <span className="eyebrow text-white/50">Sales</span>
-          <input value={sales} onChange={(e) => setSales(e.target.value)} inputMode="numeric" placeholder="0" className="mt-1 h-11 w-full border-b border-white/30 bg-transparent font-mono text-[20px] outline-none placeholder:text-white/30 focus:border-white" />
-        </label>
-        <label className="block">
-          <span className="eyebrow text-white/50">People who saw it (if you know)</span>
-          <input value={viewers} onChange={(e) => setViewers(e.target.value)} inputMode="numeric" placeholder="e.g. 120" className="mt-1 h-11 w-full border-b border-white/30 bg-transparent font-mono text-[20px] outline-none placeholder:text-white/30 focus:border-white" />
-        </label>
-        <button type="button" disabled={busy || sales === ""} onClick={update} className="btn h-11 bg-white px-5 text-ink hover:bg-white/90">
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" strokeWidth={2.25} />} Update the model
-        </button>
-      </div>
-      {after && (
-        <p className="mt-6 animate-rise text-[15px] leading-6">
-          {after.same ? (
-            <>
-              With your numbers: <strong>{pct(after.p)}</strong> chance of a sale in the next 30 days for {after.name} (it was {pct(after.before)}). The model now counts your own sales, not just its estimate.
-            </>
-          ) : (
-            <>
-              With your numbers, the model now ranks <strong>{after.name}</strong> first ({pct(after.p)}). See it on Your first product.
-            </>
-          )}
-        </p>
-      )}
-      {error && <p className="mt-4 text-[14px] text-[#ff8a9b]">{error}</p>}
       <button
         type="button"
-        onClick={() => completeStep("launch")}
-        disabled={completed.includes("launch")}
-        className="btn mt-6 h-11 px-5 text-white shadow-[inset_0_0_0_1.5px_white] hover:bg-white hover:text-ink disabled:opacity-60"
+        onClick={() => {
+          completeStep("launch");
+          router.push(nextStep("launch")!.href);
+        }}
+        className="btn mt-6 h-11 bg-white px-5 text-ink hover:bg-white/90"
       >
-        <Check className="size-4" strokeWidth={2.5} /> {completed.includes("launch") ? "Launch week done" : "Finish launch week"}
+        {completed.includes("launch") ? "Go to tracking" : "Finish launch week"} <ArrowRight className="size-4" strokeWidth={2.5} />
       </button>
     </div>
   );

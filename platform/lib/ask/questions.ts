@@ -18,10 +18,12 @@ export const KINDS = [
   "format", // formats they'd actually use (multi)
   "price", // fair price
   "soon", // how soon they'd want it
-  "share", // how many people they'd forward it to
+  "share", // how many people they'd forward it to (forms without a target)
+  "intro", // do they know someone the creator wants to reach → named intros
   "where", // where they see the creator (multi)
   "traits", // what the creator is like (multi)
   "review", // would they review it if given it free
+  "reaction", // a cold read of the offer, for people who don't know the creator
 ] as const;
 export type QuestionKind = (typeof KINDS)[number];
 
@@ -71,6 +73,8 @@ const PLATFORM_LABEL: Record<string, string> = {
 };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "Students going to hackathons" → "students going to hackathons", but leaves "IB analysts" alone. */
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** "I can program training that fits 4 hours a week" → "Program training that fits 4 hours a week". */
@@ -100,6 +104,16 @@ export function topicsFor(p: ModelProfile): string[] {
   for (const e of p.experience ?? []) add(e.topic);
   for (const s of p.audience?.segments ?? []) if (!/^other$/i.test(s.name)) add(s.name);
   return out.slice(0, 6);
+}
+
+/** Who the creator wants to reach: what they said on step 2, else the first named segment of their ideas or audience. */
+export function reachTarget(p: ModelProfile): string | null {
+  const own = typeof p.reach_target === "string" ? p.reach_target.trim() : "";
+  if (own) return own;
+  const seg = p.candidate_products?.map((c) => c.target_segment).find((s) => s && !/^(all|all segments|other)$/i.test(s));
+  if (seg) return seg;
+  const aud = p.audience?.segments?.find((s) => !/^other$/i.test(s.name))?.name;
+  return aud ?? null;
 }
 
 type Idea = { name: string; type: string; price?: number | null; target_segment?: string };
@@ -221,17 +235,33 @@ export function generateQuestions(p: ModelProfile): Question[] {
     ],
   });
 
-  qs.push({
-    id: "share",
-    kind: "share",
-    title: "How many people do you know who'd want it too?",
-    options: [
-      { id: "0", label: "None", value: 0 },
-      { id: "1", label: "1 or 2", value: 2 },
-      { id: "3", label: "3 to 5", value: 4 },
-      { id: "6", label: "6 or more", value: 6 },
-    ],
-  });
+  const target = reachTarget(p);
+  if (target) {
+    // The bridge: friends are how the creator reaches the people they want, not only buyers themselves.
+    qs.push({
+      id: "intro",
+      kind: "intro",
+      title: `Do you know someone who's ${lowerFirst(target)}?`,
+      hint: `${name} wants to reach people like this. You'd only pass a message along, and you'll pick who.`,
+      options: [
+        { id: "introduce", label: "Yes, I could introduce them", hint: "You'll add their first names next" },
+        { id: "pass_on", label: "Maybe, I'd pass it around", hint: "Group chats, coworkers, a club" },
+        { id: "no", label: "Not that I can think of" },
+      ],
+    });
+  } else {
+    qs.push({
+      id: "share",
+      kind: "share",
+      title: "How many people do you know who'd want it too?",
+      options: [
+        { id: "0", label: "None", value: 0 },
+        { id: "1", label: "1 or 2", value: 2 },
+        { id: "3", label: "3 to 5", value: 4 },
+        { id: "6", label: "6 or more", value: 6 },
+      ],
+    });
+  }
 
   const platforms = [...new Set([...(p.socials ?? []).map((s) => s.platform), p.audience?.platform].filter(Boolean) as string[])];
   qs.push({
@@ -281,6 +311,159 @@ export function generateQuestions(p: ModelProfile): Question[] {
 /** The set used for forms made before questions were generated. */
 export function defaultQuestions(creatorFirstName: string): Question[] {
   return generateQuestions({ creator: { name: creatorFirstName } });
+}
+
+/** Facts baked into a link, so a stranger can react to the offer without knowing the creator. */
+export type Pitch = {
+  role: string | null;
+  built: string | null;
+  offer: string | null;
+  price: string | null;
+};
+
+const sentence = (s: string | null | undefined) => {
+  const t = s?.trim().replace(/[.]+$/, "") ?? "";
+  return t || null;
+};
+
+/** "I am a software engineer at Stripe" → "a software engineer at Stripe". */
+function rolePhrase(raw: string | null): string | null {
+  if (!raw) return null;
+  let s = raw.trim().replace(/[.]+$/, "");
+  s = s.replace(/^i(?:'m| am| work as)\s+(?:an?\s+)?/i, "").replace(/^an?\s+/i, "");
+  if (!s || /^i\b/i.test(s)) return null;
+  return clip(s, 80);
+}
+
+/** One line a stranger can judge: role, what they've built, the thing, the price. */
+export function pitchLine(pitch: Pitch | null, target: string | null): string {
+  const role = rolePhrase(pitch?.role ?? null);
+  const built = sentence(pitch?.built);
+  const offer = sentence(pitch?.offer);
+  const price = sentence(pitch?.price);
+  const shown = role && /^[A-Z][a-z]/.test(role) ? `${role.charAt(0).toLowerCase()}${role.slice(1)}` : role;
+  const who = shown ? `${/^[aeiou]/i.test(shown) ? "An" : "A"} ${shown}` : "Someone";
+  const did = built ? `, who's built ${built},` : "";
+  const thing = offer ? `“${clip(offer, 70)}”` : target ? `something for ${lowerFirst(target)}` : "this";
+  const cost = price ? ` for ${price}` : "";
+  return `${who}${did} sold you ${thing}${cost}.`;
+}
+
+export function pitchFrom(p: ModelProfile): Pitch {
+  const builtBits: string[] = [];
+  for (const e of p.experience ?? []) {
+    const outcome = e.outcomes?.find((o) => (typeof o === "string" ? o.trim() : o?.text?.trim()));
+    const text = typeof outcome === "string" ? outcome : outcome && typeof outcome === "object" ? outcome.text : "";
+    const bit = sentence(text) ?? sentence(e.topic);
+    if (bit) builtBits.push(bit);
+    if (builtBits.length === 2) break;
+  }
+  if (!builtBits.length) {
+    const cred = sentence(p.interview?.credibility?.split(/[.!?]/)[0]);
+    if (cred && cred.length <= 120) builtBits.push(cred);
+  }
+  const ideas = p.candidate_products?.length ? p.candidate_products : (p.product_ideas ?? []);
+  const idea = ideas.find((i) => i.name?.trim());
+  const price = idea?.price && idea.price > 0 ? `$${Math.round(idea.price)}` : null;
+  return {
+    role: rolePhrase(p.creator?.occupation ?? null),
+    built: builtBits.length ? clip(builtBits.slice(0, 2).join(" and "), 120) : null,
+    offer: idea?.name?.trim() ? clip(idea.name.trim(), 80) : null,
+    price,
+  };
+}
+
+export function sanitizePitch(raw: unknown): Pitch | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const s = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
+  const pitch: Pitch = { role: s(r.role, 80), built: s(r.built, 120), offer: s(r.offer, 80), price: s(r.price, 16) };
+  return pitch.role || pitch.built || pitch.offer || pitch.price ? pitch : null;
+}
+
+/**
+ * The form a person sends onward. These people usually don't know the creator,
+ * so the questions are the offer: who sells it, what they've built, the price,
+ * and how that lands. Degree 3 is the last hop.
+ */
+export function forwardQuestions(degree: number, pitch: Pitch | null, target: string | null): Question[] {
+  const line = pitchLine(pitch, target);
+  const offer = pitch?.offer ?? undefined;
+  if (degree >= 3) {
+    return [
+      {
+        id: "p0",
+        kind: "product",
+        ...(offer ? { product: offer } : {}),
+        title: `${line} What's your reaction?`,
+        hint: "You don't have to know them.",
+        options: [
+          { id: "yes", label: "I'd pay that" },
+          { id: "maybe", label: "I'd look, not buy yet" },
+          { id: "free", label: "Only if it were cheaper" },
+          { id: "no", label: "Not for me" },
+        ],
+      },
+      {
+        id: "react",
+        kind: "reaction",
+        title: "What would you need to believe first?",
+        options: [
+          { id: "work", label: "That the work is real" },
+          { id: "price", label: "That the price is fair" },
+          { id: "fit", label: "That it's actually for me" },
+          { id: "no", label: "Nothing would get me there" },
+        ],
+      },
+      {
+        id: "intro",
+        kind: "intro",
+        title: "Anyone this offer is obviously for?",
+        hint: "The chain stops here. A first name is enough, and nothing is sent.",
+        options: [
+          { id: "introduce", label: "Yes, one person", hint: "You'll add their first name" },
+          { id: "pass_on", label: "I'll mention it myself" },
+          { id: "no", label: "No, this is the end" },
+        ],
+      },
+    ];
+  }
+  return [
+    {
+      id: "p0",
+      kind: "product",
+      ...(offer ? { product: offer } : {}),
+      title: `${line} How would you feel?`,
+      options: [
+        { id: "yes", label: "I'd buy it" },
+        { id: "maybe", label: "I'd want to see it" },
+        { id: "free", label: "Only if it cost less" },
+        { id: "no", label: "Not for me" },
+      ],
+    },
+    {
+      id: "react",
+      kind: "reaction",
+      title: "What would actually decide it?",
+      options: [
+        { id: "work", label: "What they've already built" },
+        { id: "price", label: "The price" },
+        { id: "fit", label: "That it's for someone like me" },
+        { id: "no", label: "Nothing here would" },
+      ],
+    },
+    {
+      id: "intro",
+      kind: "intro",
+      title: "Who else should hear this offer?",
+      hint: "Not about who you know the seller through. Just who this price and this thing is for.",
+      options: [
+        { id: "introduce", label: "I know someone", hint: "You'll add their first name" },
+        { id: "pass_on", label: "I'll pass it on" },
+        { id: "no", label: "Not right now" },
+      ],
+    },
+  ];
 }
 
 // ---------- server-side check of a question set sent by the creator ----------

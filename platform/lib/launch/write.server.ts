@@ -27,6 +27,7 @@ Hard rules:
 - Sound like a real person texting friends, not a marketer. Plain words, short lines. No hype, no "game-changer", "unlock", "level up", "don't miss out", no hashtags, at most one emoji and usually none. No em dashes.
 - Use only facts from the creator's material and the product summary. Never invent results, numbers, testimonials or buyers. If a message needs a fact you don't have, put a gap like [ADD: what the first buyer said].
 - Keep {link} exactly where the product link goes. In direct messages, start with [name] so the creator personalises each one.
+- Intro requests go to a friend who said they know people the creator wants to reach. Thank them, name the people they mentioned, and include a short message in quotes they can forward as is, written as the friend talking about the creator ("My friend X just made..."). Keep the friend's names exactly as given.
 - Direct messages: under 60 words, one ask, easy to say no to. Posts: under 90 words, with a first line that makes someone stop.
 - Plain text only. Line breaks are fine. No markdown.`;
 
