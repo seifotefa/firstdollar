@@ -51,7 +51,7 @@ function nextStep(state: InterviewState, after: StepKey): StepKey | null {
   return null;
 }
 
-async function documentText(att: Attachment): Promise<string | null> {
+export async function documentText(att: Attachment): Promise<string | null> {
   if (att.text?.trim()) return att.text;
   if (!att.bytesBase64) return null;
   const isPdf = att.mime === "application/pdf" || att.name.toLowerCase().endsWith(".pdf");

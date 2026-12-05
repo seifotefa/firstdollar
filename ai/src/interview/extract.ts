@@ -61,7 +61,7 @@ function amount(raw: string): number | null {
 }
 
 function heuristic(a: Record<string, string>): Extracted {
-  const time = a.time ?? "";
+  const time = a.time ?? [a.hours_per_week, a.calls].filter(Boolean).join(" ");
   const net = a.network ?? "";
   const sales = a.past_sales ?? "";
   const plat = a.platforms ?? "";

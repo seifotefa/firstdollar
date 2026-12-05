@@ -8,7 +8,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "check": "tsx scripts/check.ts",
-    "chat": "tsx scripts/chat.ts"
+    "chat": "tsx scripts/chat.ts",
+    "voice:sync": "tsx voice/agent/sync.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -19,5 +20,8 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15"
+  },
+  "peerDependencies": {
+    "react": ">=18"
   }
 }
