@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ChatGPT-style voice mode for FirstDollar: a calm white overlay centred on the dollar orb.
+ * ChatGPT-style voice mode for FirstDollar: a calm white overlay centred on the spinning dollar coin.
  * Desktop: covers the step content (not a new page). Mobile: full screen.
  * Opens by morphing out of the composer's voice button and closes back into it (~250 ms).
  */
