@@ -93,8 +93,8 @@ export function AskForm({ form }: { form: PublicForm | null }) {
         </h1>
         <p className="mt-5 text-[16px] leading-7 text-muted">
           {degree > 1
-            ? `${qs.length} questions about the work and the price, not about who you know. About half a minute.`
-            : `${name} is working out the first thing to sell online. ${qs.length} quick questions, all taps, about a minute. Your answers go only to ${name}.`}
+            ? `${qs.length} taps, about 30 seconds.`
+            : `${qs.length} taps, about a minute.`}
         </p>
         <button type="button" onClick={next} className="btn btn-primary mt-10 h-14 w-full text-[16px]">
           Start
@@ -180,8 +180,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
               <p className="mt-3 text-[15px] text-muted">
                 {degree > 1
                   ? "A first name is enough. Nothing is sent to them."
-                  : `First names are enough. Nothing is sent to them: ${name} will ask you before anything goes out.`}
-                {` Add a phone or email if they'd be happy to hear from ${name} directly. Only ${name} sees it.`}
+                  : "First names are enough. Nothing is sent to them."}
               </p>
               <div className="mt-5 space-y-3">
                 {introNames.map((n, i) => (
@@ -214,7 +213,6 @@ export function AskForm({ form }: { form: PublicForm | null }) {
           {degree === 1 ? (
             <>
               <Title>Last one: a line about {name}?</Title>
-              <p className="mt-3 text-[15px] text-muted">Optional. Something a stranger should hear.</p>
               <textarea
                 value={vouch}
                 maxLength={LIMITS.vouch}
@@ -227,7 +225,6 @@ export function AskForm({ form }: { form: PublicForm | null }) {
           ) : (
             <>
               <Title>Your first name</Title>
-              <p className="mt-3 text-[15px] text-muted">Optional. So this answer has a name on the graph.</p>
             </>
           )}
           <input
@@ -251,7 +248,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
           )}
           <div className="mt-10">
             <p className="text-[15px] font-bold">Want to hear when it&apos;s out?</p>
-            <p className="mt-1 text-[14px] text-muted">Optional. Leave a phone or email and {name} can tell you on launch day. Only {name} sees it.</p>
+            <p className="mt-1 text-[14px] text-muted">{name} will tell you on launch day.</p>
             <input
               value={contact}
               maxLength={LIMITS.contact}
@@ -310,8 +307,8 @@ function Thanks({ form, responseId }: { form: PublicForm; responseId: string | n
       <h1 className="display mt-8 text-[40px] leading-[0.95]">Sent. Thank you.</h1>
       <p className="mt-4 text-[16px] leading-7 text-muted">
         {last
-          ? `That's as far as this chain goes. ${name} can see you, and who sent you here.`
-          : `${name} will see your answers. You can also send a different, shorter form to someone you know.`}
+          ? "That's the end of the chain."
+          : "Know someone this is for? Send them a shorter version."}
       </p>
       {!last && !link && (
         <button type="button" onClick={spread} disabled={busy || !responseId} className="btn btn-primary mt-8 h-14 w-full text-[16px]">

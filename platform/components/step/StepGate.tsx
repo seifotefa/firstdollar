@@ -16,7 +16,6 @@ export function StepGate({ step, children }: { step: StepId; children: ReactNode
     <div className="grid h-full place-items-center px-6">
       <div className="max-w-sm text-center">
         <p className="text-[24px] font-semibold tracking-[-0.03em]">Finish {open.title.toLowerCase()} first</p>
-        <p className="mt-2 text-[14px] leading-6 text-muted">Each step uses what you told us in the one before it.</p>
         <Link href={open.href} className="btn btn-primary mt-6">
           Go to {open.title.toLowerCase()}
         </Link>

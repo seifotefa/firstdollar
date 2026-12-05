@@ -53,7 +53,6 @@ function Body() {
       <p className="eyebrow">Tracking</p>
       <h1 className="display mt-3 text-[40px] leading-[0.95] sm:text-[52px]">{profile.build?.cover.title || plan.product}</h1>
       <LeakChain plan={plan} maybes={maybeNames(profile)} />
-      <p className="mt-3 text-[13px] leading-5 text-muted">Mark what actually happened below. The leak above follows those ticks.</p>
       <Intros plan={plan} setPlan={setPlan} />
       <Progress plan={plan} ticket={ticket} />
       <Results ticket={ticket} />
@@ -136,7 +135,6 @@ function Intros({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan) 
           {stats.asked}/{stats.rows.length} friends asked · {stats.introduced}/{stats.named} introduced · {stats.bought} bought
         </p>
       </div>
-      <p className="mt-2 text-[14px] text-muted">Friends of friends: the people you want to reach, through someone they trust.</p>
       <ul className="mt-4 space-y-3">
         {intros.map((t) => (
           <li key={t.id} className="shadow-[inset_0_0_0_1px_var(--color-line)]">
@@ -253,7 +251,7 @@ function Results({ ticket }: { ticket: Ticket }) {
         same: top.name === ticket.name,
         chain:
           ref?.observed?.reshare_p && observed
-            ? `From your launch, about ${pct(ref.observed.reshare_p.mean)} of people who open it pass it on (the model started from 10%), so each person reached brings ${(ref.r ?? 0).toFixed(2)} more.`
+            ? `About ${pct(ref.observed.reshare_p.mean)} of people who open it pass it on (the model guessed 10%).`
             : null,
       });
     } catch (e) {
@@ -268,7 +266,7 @@ function Results({ ticket }: { ticket: Ticket }) {
       <p className="eyebrow text-white/50">After launch week</p>
       <h2 className="display mt-3 text-[30px] leading-none sm:text-[36px]">How did it go?</h2>
       <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-white/70">
-        Your real numbers go back into the model. It trusts them as much as five sales&apos; worth of its own estimate, so your next pick is based on you.
+        Your numbers replace the model&apos;s guesses.
       </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:items-end">
         <label className="block">
@@ -283,7 +281,7 @@ function Results({ ticket }: { ticket: Ticket }) {
       <div className="mt-8">
         <p className="eyebrow text-white/50">Through your people, hop by hop</p>
         <p className="mt-2 max-w-[560px] text-[13px] leading-5 text-white/60">
-          Hop 1 is the people you messaged yourself. Hop 2 is who they passed it to, and so on. Filled in from your plan where we know it; fix anything that&apos;s off. The model uses it to learn how often your people pass it on.
+          Hop 1: people you messaged. Hop 2: who they sent it to.
         </p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-left">
@@ -324,11 +322,11 @@ function Results({ ticket }: { ticket: Ticket }) {
         <p className="mt-6 animate-rise text-[15px] leading-6">
           {after.same ? (
             <>
-              With your numbers: <strong>{pct(after.p)}</strong> chance of a sale in the next 30 days for {after.name} (it was {pct(after.before)}). The model now counts your own sales, not just its estimate.
+              With your numbers: <strong>{pct(after.p)}</strong> chance of a sale in the next 30 days for {after.name} (was {pct(after.before)}).
             </>
           ) : (
             <>
-              With your numbers, the model now ranks <strong>{after.name}</strong> first ({pct(after.p)}). See it on Your first product.
+              With your numbers, <strong>{after.name}</strong> is now first ({pct(after.p)}).
             </>
           )}
           {after.chain && <span className="mt-2 block text-white/70">{after.chain}</span>}

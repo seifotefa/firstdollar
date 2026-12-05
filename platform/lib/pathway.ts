@@ -4,7 +4,7 @@ import { CalendarDays, LineChart, MessageCircle, PenLine, Sparkles, Users } from
 /** The six steps of the First Dollar pathway, in order. */
 export const STEPS = [
   { id: "about", href: "/about", title: "About you", hint: "A short chat", icon: MessageCircle },
-  { id: "people", href: "/people", title: "Your people", hint: "Socials, friends & family", icon: Users },
+  { id: "people", href: "/people", title: "Your people", hint: "Friends, and who they know", icon: Users },
   { id: "product", href: "/product", title: "Your first product", hint: "What the model picks", icon: Sparkles },
   { id: "build", href: "/build", title: "Build it", hint: "Write it with AI", icon: PenLine },
   { id: "launch", href: "/launch", title: "Launch week", hint: "Seven days, step by step", icon: CalendarDays },

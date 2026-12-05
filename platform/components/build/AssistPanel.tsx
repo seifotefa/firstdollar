@@ -288,10 +288,6 @@ function Assistant({ editor, state, setState, run, accept, section, sectionPos, 
         </form>
       </div>
 
-      <p className="mt-6 text-[12px] leading-5 text-faint">
-        The assistant only uses what you&apos;ve told First Dollar and what&apos;s on the page. Where it needs a fact from you, it leaves a{" "}
-        <span className="gap">[ADD: …]</span> instead of guessing.
-      </p>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export const maxDuration = 180; // the post read after sign-in can take a while
 
 /**
  * GET /api/connect/:platform/callback → swap the code for a token, read the account, and hand the
- * result to the page that opened the popup (postMessage), or back to /people if there's no opener.
+ * result to the page that opened the popup (postMessage), or back to /profile if there's no opener.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ platform: string }> }) {
   const p = (await params).platform as SocialPlatform;
@@ -37,7 +37,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ platform
 <script>
 const m = ${json};
 if (window.opener) { window.opener.postMessage(m, ${JSON.stringify(origin)}); window.close(); }
-else { location.replace("/people#connect=" + encodeURIComponent(JSON.stringify(m))); }
+else { location.replace("/profile#connect=" + encodeURIComponent(JSON.stringify(m))); }
 </script></body>`;
   return new Response(html, {
     headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": `fd_connect_${p}=; Path=/api/connect/${p}; Max-Age=0` },

@@ -129,21 +129,16 @@ function Chain({ referral, name }: { referral: Referral; name: string }) {
     <div className="mt-5 px-5 py-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
       <p className="eyebrow">Passed on by your people</p>
       <p className="mt-2 text-[15px] leading-6">
-        {opted} {opted === 1 ? "person" : "people"} opted in to hear at launch. If they pass it on, the model expects it to reach about{" "}
-        <strong>{Math.round(reached)}</strong> more people and bring <strong>{referral.extra_buyers.toFixed(1)}</strong> more buyers
+        {opted} want it at launch. Passed on, it reaches about <strong>{Math.round(reached)}</strong> more people:{" "}
+        <strong>{referral.extra_buyers.toFixed(1)}</strong> more buyers
         {t && lift >= 0.005 ? (
           <>
-            , taking the chance of a first sale from {pct(t.p_first_sale_without)} to <strong>{pct(t.p_first_sale_with)}</strong>
+            , first-sale chance {pct(t.p_first_sale_without)} → <strong>{pct(t.p_first_sale_with)}</strong>
           </>
         ) : null}
         .
       </p>
-      <p className="mt-1.5 text-[13px] leading-5 text-muted">
-        Each person who opens it brings {referral.r.toFixed(2)} more on average
-        {referral.observed ? ", learned from your launch" : ""}.{" "}
-        {referral.r < 1 ? `Below 1, so chains fade${referral.drops_off_at_hop ? ` by hop ${referral.drops_off_at_hop}` : ""}: ask people by name to pass it on.` : "Above 1: it can spread on its own."}{" "}
-        The chain doesn&apos;t change which product is picked.
-      </p>
+      {referral.r < 1 && <p className="mt-1.5 text-[13px] leading-5 text-muted">Chains fade on their own. Ask people by name to pass it on.</p>}
     </div>
   );
 }

@@ -20,7 +20,7 @@ export const PRODUCT_TYPES = [
 ] as const;
 
 /** Fields the platform keeps on the profile that the model doesn't read. */
-const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch", "reach_target", "launch_referral"] as const;
+const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch", "reach_target", "launch_referral", "facts"] as const;
 
 export type InputLine = { label: string; value: string; source: string };
 
@@ -55,10 +55,11 @@ export function buildModelInput(p: ModelProfile): ModelInput {
   if (posts) lines.push({ label: "Recent posts", value: `${posts} with views`, source: real.length ? "Pulled from your account" : "Your profile" });
 
   // Warm network: the form when there is one, else what the profile already has.
+  // The creator's own count wins; else the interview's number, so making a form never shrinks it.
   const responses = p.ask?.responses ?? [];
   const typical = primary ? socialStats(primary).median_views : (a.avg_views_per_post ?? null);
   const hops = p.ask?.network ?? [];
-  const warm = p.ask ? toWarmNetwork(responses, p.ask.reachable_contacts, typical, hops, p.launch_referral ?? null) : null;
+  const warm = p.ask ? toWarmNetwork(responses, p.ask.reachable_contacts ?? p.warm_network?.reachable_contacts, typical, hops, p.launch_referral ?? null) : null;
   if (warm) out.warm_network = warm;
   const wn = out.warm_network as ModelProfile["warm_network"];
   if (wn) {

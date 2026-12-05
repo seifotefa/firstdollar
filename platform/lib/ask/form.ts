@@ -390,6 +390,30 @@ export function cleanObserved(rows: ReferralHop[] | null | undefined): ReferralH
 }
 
 /**
+ * Who is further out than the creator's own link: people who answered a later
+ * hop, and people anyone named for an intro (minus those who then answered).
+ * Those with a phone or email can be messaged; the rest are the referral chain.
+ */
+export function reachOf(responses: FormResponse[], hops: NetworkNode[]) {
+  const later = hops.filter((n) => n.degree >= 2);
+  const answered = new Set(later.map((n) => nameKey(n.name)).filter((n) => n && n !== "someone"));
+  const seen = new Set<string>();
+  const named = [
+    ...responses.flatMap((r) => (r.intro?.names ?? []).map((name, i) => ({ name, contact: r.intro?.contacts?.[i] ?? null }))),
+    ...later.flatMap((n) => n.intros.map((name, i) => ({ name, contact: n.intro_contacts?.[i] ?? null }))),
+  ].filter((x) => {
+    if (answered.has(nameKey(x.name))) return false;
+    const k = x.contact ?? `name:${nameKey(x.name)}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const laterReach = later.filter((n) => n.contact);
+  const namedReach = named.filter((x) => x.contact);
+  return { later, named, laterReach, namedReach, chain: later.length - laterReach.length + named.length - namedReach.length };
+}
+
+/**
  * The model's `warm_network` block (model/schema.md) from the creator's own
  * count of people they can message, the form answers, and the referral tree.
  *
@@ -417,22 +441,7 @@ export function toWarmNetwork(
   observed: ReferralHop[] | null = null,
 ): WarmNetwork | null {
   const s = summarise(responses);
-  const later = hops.filter((n) => n.degree >= 2);
-  const answered = new Set(later.map((n) => nameKey(n.name)).filter((n) => n && n !== "someone"));
-  // Named intros from anywhere in the tree. A named intro who already answered a later hop is that hop, not a second person.
-  const seen = new Set<string>();
-  const named = [
-    ...responses.flatMap((r) => (r.intro?.names ?? []).map((name, i) => ({ name, contact: r.intro?.contacts?.[i] ?? null }))),
-    ...later.flatMap((n) => n.intros.map((name, i) => ({ name, contact: n.intro_contacts?.[i] ?? null }))),
-  ].filter((x) => {
-    if (answered.has(nameKey(x.name))) return false;
-    const k = x.contact ?? `name:${nameKey(x.name)}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
-  const laterReach = later.filter((n) => n.contact);
-  const namedReach = named.filter((x) => x.contact);
+  const { later, named, laterReach, namedReach } = reachOf(responses, hops);
   const followersReach = responses.filter((r) => r.tie === "follower" && r.contact).length;
   const chainOnly = later.length - laterReach.length + named.length - namedReach.length;
 
