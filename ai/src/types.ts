@@ -77,7 +77,7 @@ export const GrowthSchema = z
 
 export const AudienceSchema = z
   .object({
-    platform: z.string().optional(),
+    platform: z.string().nullable().optional(), // null when no account is connected (warm network only)
     followers: z.number().min(0),
     avg_views_per_post: z.number().positive().nullable().optional(),
     std_views_per_post: z.number().min(0).nullable().optional(),
