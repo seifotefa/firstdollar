@@ -2,9 +2,22 @@
   "name": "FirstDollar",
   "language": "en",
   "llm": "claude-haiku-5-5",
-  "voice_id_default": "cjVigY5qzO86Huf0OWal",
+  "voice_id_default": "cgSgspJ2msm6clMCkdW9",
+  "turn": {
+    "turn_eagerness": "normal",
+    "turn_timeout": 7
+  },
+  "asr_keywords": [
+    "FirstDollar",
+    "résumé",
+    "Instagram",
+    "LinkedIn",
+    "Stan"
+  ],
   "dynamic_variable_placeholders": {
-    "creator_name": "there"
+    "creator_name": "there",
+    "session_context": "Nothing yet. This is a new conversation.",
+    "opening": "Hey there, I'm FirstDollar. In about five minutes we'll find the fastest thing you can sell. Ready?"
   },
   "client_events": [
     "conversation_initiation_metadata",

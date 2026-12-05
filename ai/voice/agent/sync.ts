@@ -32,6 +32,8 @@ export type AgentConfig = {
   language: string;
   llm: string; // pinned: the ElevenLabs default (deepseek flash) called tools unreliably in live tests
   voice_id_default: string;
+  turn?: { turn_eagerness?: "patient" | "normal" | "eager"; turn_timeout?: number };
+  asr_keywords?: string[];
   dynamic_variable_placeholders: Record<string, string>;
   client_events: string[];
   overrides: Record<string, unknown>;
@@ -58,6 +60,8 @@ export function agentBody(cfg: AgentConfig, toolIds: string[]) {
         dynamic_variables: { dynamic_variable_placeholders: cfg.dynamic_variable_placeholders },
       },
       tts: { voice_id: process.env.ELEVENLABS_VOICE_ID || cfg.voice_id_default },
+      ...(cfg.turn ? { turn: cfg.turn } : {}),
+      ...(cfg.asr_keywords?.length ? { asr: { keywords: cfg.asr_keywords } } : {}),
       conversation: { client_events: cfg.client_events },
     },
     platform_settings: { overrides: { conversation_config_override: cfg.overrides } },

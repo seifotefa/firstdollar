@@ -13,10 +13,15 @@ import {
   newVoiceState,
   progress,
   resumeLine,
+  sessionContext,
 } from "./state";
+import { greeting } from "./prompt";
 import { type UploadFile, type VoiceActions, type VoiceRoutes, createVoiceTools } from "./tools";
 
 const STORAGE_KEY = "firstdollar:voice:v1";
+
+/** What the voice UI should show: drives the orb and the status line. */
+export type VoicePhase = "idle" | "connecting" | "listening" | "thinking" | "speaking" | "muted" | "error";
 
 export type VoiceOnboardingOptions = {
   /** Server routes. Defaults: GET /api/voice/signed-url, POST /api/voice/state, plus the tool routes in tools.ts. */
@@ -78,6 +83,11 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
   const uploadResolve = useRef<((files: UploadFile[] | null) => void) | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTyped = useRef<{ text: string; at: number } | null>(null);
+  const pendingText = useRef<string | null>(null);
+  // Opening line already on screen (a typed answer started the session): don't show it twice.
+  const silentOpening = useRef<string | null>(null);
+  const [starting, setStarting] = useState(false); // asking for the mic / fetching the signed URL
+  const startToken = useRef(0); // only the latest start() may open a session
   const optsRef = useRef(opts);
   optsRef.current = opts;
 
@@ -144,7 +154,23 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
 
   const conversation = useConversation({
     // No contextual update on connect: one sent before the first user turn stops the agent from
-    // calling tools (reproduced live). Context goes out after every tool result instead.
+    // calling tools (reproduced live). Earlier answers travel in {{session_context}} instead.
+    onConnect: () => {
+      if (!pendingText.current) return;
+      setTimeout(() => {
+        const t = pendingText.current;
+        const c = conversationRef.current;
+        if (!t || c?.status !== "connected") return; // keep it for the next connect
+        pendingText.current = null;
+        c.sendUserMessage(t);
+      }, 400);
+    },
+    onDisconnect: (d) => {
+      console.info("[firstdollar] voice session ended", d);
+      // Surface server-side rejections (bad config, quota) instead of a silent "Tap to start".
+      const reason = "closeReason" in d ? d.closeReason : undefined;
+      if (d.reason !== "user" && reason) setError(`FirstDollar disconnected: ${reason}`);
+    },
     onMessage: ({ message, role }) => {
       const now = new Date().toISOString();
       if (role === "user") {
@@ -153,6 +179,10 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
         if (typed && typed.text === message.trim() && Date.now() - typed.at < 15_000) return;
         set(addTurn(ref.current, "user", message, now));
       } else {
+        if (silentOpening.current && message.trim() === silentOpening.current) {
+          silentOpening.current = null;
+          return;
+        }
         set(addTurn(ref.current, "agent", message, now));
       }
     },
@@ -166,34 +196,50 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     async (wanted: "voice" | "text") => {
       setError(null);
       setNotice(null);
-      let mode = wanted;
-      if (mode === "voice") {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach((t) => t.stop());
-        } catch {
-          mode = "text";
-          setNotice("Mic access wasn't allowed, so we'll type instead. You can switch any time.");
+      setStarting(true);
+      const token = ++startToken.current;
+      const stale = () => token !== startToken.current;
+      try {
+        let mode = wanted;
+        if (mode === "voice") {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach((t) => t.stop());
+          } catch {
+            mode = "text";
+            setNotice("Mic access wasn't allowed, so we'll type instead. You can switch any time.");
+          }
         }
+        if (stale()) return; // a newer start (e.g. switched to text while the mic prompt was open)
+        const r = await fetch(signedUrlRoute, { cache: "no-store" }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+        if (stale()) return;
+        if (!r?.signedUrl) {
+          setError(r?.error ?? "Couldn't start the conversation.");
+          return;
+        }
+        const s = { ...ref.current, mode };
+        set(s);
+        // A typed answer is waiting: open by re-asking the question it answers, so the agent has
+        // the right context and the screen doesn't jump to a "welcome back".
+        const answering = pendingText.current != null;
+        const prior = answering ? s.transcript.slice(0, -1) : s.transcript;
+        const asked = [...prior].reverse().find((t) => t.role === "agent" && t.text.trim())?.text.trim();
+        const opening = answering ? (asked ?? greeting(s.creatorName)) : (resumeLine(s) ?? greeting(s.creatorName));
+        silentOpening.current = answering ? opening : null;
+        conversation.startSession({
+          signedUrl: r.signedUrl,
+          textOnly: mode === "text",
+          clientTools: tools,
+          dynamicVariables: {
+            creator_name: s.creatorName ?? "there",
+            opening,
+            session_context: sessionContext(s),
+          },
+          ...(mode === "text" ? { overrides: { conversation: { textOnly: true } } } : {}),
+        });
+      } finally {
+        if (!stale()) setStarting(false);
       }
-      const r = await fetch(signedUrlRoute, { cache: "no-store" }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
-      if (!r?.signedUrl) {
-        setError(r?.error ?? "Couldn't start the conversation.");
-        return;
-      }
-      const s = { ...ref.current, mode };
-      set(s);
-      const welcome = resumeLine(s);
-      conversation.startSession({
-        signedUrl: r.signedUrl,
-        textOnly: mode === "text",
-        clientTools: tools,
-        dynamicVariables: { creator_name: s.creatorName ?? "there" },
-        overrides: {
-          ...(welcome ? { agent: { firstMessage: welcome } } : {}),
-          ...(mode === "text" ? { conversation: { textOnly: true } } : {}),
-        },
-      });
     },
     [conversation, signedUrlRoute, set, tools],
   );
@@ -201,22 +247,54 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
   const stop = useCallback(() => conversation.endSession(), [conversation]);
 
   /** Switch voice <-> text: restart the session with the same state (the agent resumes where it was). */
-  const switchMode = useCallback(async () => {
-    const next = ref.current.mode === "voice" ? "text" : "voice";
-    if (conversation.status === "connected") conversation.endSession();
-    await start(next);
-  }, [conversation, start]);
+  const switchMode = useCallback(
+    async (target?: "voice" | "text") => {
+      const next = target ?? (ref.current.mode === "voice" ? "text" : "voice");
+      if (conversation.status === "connected" || conversation.status === "connecting") conversation.endSession();
+      await new Promise((r) => setTimeout(r, 250)); // let the old session close
+      await start(next);
+    },
+    [conversation, start],
+  );
 
+  /** Send a typed message. With no session running, starts a text session and sends it on connect. */
   const sendText = useCallback(
     (text: string) => {
       const t = text.trim();
       if (!t) return;
       lastTyped.current = { text: t, at: Date.now() };
       set(addTurn({ ...ref.current, mode: "text" }, "user", t, new Date().toISOString()));
-      conversation.sendUserMessage(t);
+      if (conversation.status === "connected") conversation.sendUserMessage(t);
+      else {
+        pendingText.current = t;
+        if (conversation.status !== "connecting") void start("text");
+      }
     },
-    [conversation, set],
+    [conversation, set, start],
   );
+
+  /** Tap: if FirstDollar is talking, interrupt it; otherwise pause/resume listening. */
+  const tap = useCallback(() => {
+    if (conversation.status !== "connected") return;
+    if (conversation.isSpeaking) conversation.sendUserActivity();
+    else conversation.setMuted(!conversation.isMuted);
+  }, [conversation]);
+
+  const last = state.transcript.at(-1);
+  const phase: VoicePhase =
+    error && conversation.status !== "connected"
+      ? "error"
+      : conversation.status === "connecting" || (starting && conversation.status !== "connected")
+        ? "connecting"
+        : conversation.status !== "connected"
+          ? "idle"
+          : conversation.isMuted
+            ? "muted"
+            : conversation.isSpeaking
+              ? "speaking"
+              : last?.role === "user"
+                ? "thinking"
+                : "listening";
 
   const submitUpload = useCallback(async (files: FileList | File[] | null) => {
     const resolve = uploadResolve.current;
@@ -238,6 +316,16 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     progress: progress(state),
     status: conversation.status,
     isSpeaking: conversation.isSpeaking,
+    /** Live mic / speaker levels (0-1) for a visualizer; 0 when not connected. */
+    levels: () =>
+      conversation.status === "connected"
+        ? { input: conversation.getInputVolume(), output: conversation.getOutputVolume() }
+        : { input: 0, output: 0 },
+    phase,
+    mode: state.mode,
+    isMuted: conversation.isMuted,
+    setMuted: conversation.setMuted,
+    tap,
     uploadKind,
     error,
     notice,

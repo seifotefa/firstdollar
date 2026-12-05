@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Paperclip, X } from "lucide-react";
+import { ArrowUp, AudioLines, Paperclip, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Choice } from "@/lib/onboarding/interview";
 
@@ -13,9 +13,24 @@ type Props = {
   disabled?: boolean;
   attachment: string | null;
   onAttach: (name: string | null) => void;
+  /** Optional: shows a voice button (waveform) next to send, like ChatGPT. Gets the button for the open animation. */
+  onVoice?: (button: HTMLButtonElement) => void;
+  /** Hide the attach button (default shown). */
+  showAttach?: boolean;
 };
 
-export function Composer({ value, onChange, onSend, choices, placeholder, disabled, attachment, onAttach }: Props) {
+export function Composer({
+  value,
+  onChange,
+  onSend,
+  choices,
+  placeholder,
+  disabled,
+  attachment,
+  onAttach,
+  onVoice,
+  showAttach = true,
+}: Props) {
   const area = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
 
@@ -75,14 +90,16 @@ export function Composer({ value, onChange, onSend, choices, placeholder, disabl
         }}
         className="flex items-end gap-1.5 bg-white p-2 shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-shadow focus-within:shadow-[inset_0_0_0_2px_var(--color-ink),4px_4px_0_var(--color-ink)]"
       >
-        <button
-          type="button"
-          aria-label="Attach résumé"
-          onClick={() => file.current?.click()}
-          className="grid size-8 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-hover hover:text-ink"
-        >
-          <Paperclip className="size-4" strokeWidth={1.75} />
-        </button>
+        {showAttach && (
+          <button
+            type="button"
+            aria-label="Attach résumé"
+            onClick={() => file.current?.click()}
+            className="grid size-8 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-hover hover:text-ink"
+          >
+            <Paperclip className="size-4" strokeWidth={1.75} />
+          </button>
+        )}
         <input
           ref={file}
           type="file"
@@ -108,6 +125,17 @@ export function Composer({ value, onChange, onSend, choices, placeholder, disabl
           }}
           className="max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-[14px] leading-5 outline-none placeholder:text-faint focus-visible:shadow-none disabled:opacity-60"
         />
+        {onVoice && (
+          <button
+            type="button"
+            aria-label="Talk to FirstDollar"
+            title="Voice mode"
+            onClick={(e) => onVoice(e.currentTarget)}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-hover"
+          >
+            <AudioLines className="size-[18px]" strokeWidth={2} />
+          </button>
+        )}
         <button
           type="submit"
           aria-label="Send"
