@@ -1,5 +1,5 @@
-import { ComingNext } from "@/components/step/ComingNext";
+import { YourPeople } from "@/components/people/YourPeople";
 
 export default function Page() {
-  return <ComingNext step="people" />;
+  return <YourPeople />;
 }

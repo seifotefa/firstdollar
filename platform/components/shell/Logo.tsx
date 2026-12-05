@@ -1,16 +1,16 @@
-/** First Dollar mark: a black tile with a mono "1". */
-export function Logo({ size = 24 }: { size?: number }) {
+import Image from "next/image";
+import logo from "@/public/logo.png";
+
+/** The "1$t" mark. `height` in px; width follows the artwork (457×357). */
+export function Logo({ height = 28, className }: { height?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <rect width="24" height="24" rx="6" fill="#171717" />
-      <path
-        d="M10 8.2 13 6.5V17.5"
-        stroke="#fff"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
+    <Image
+      src={logo}
+      alt="First Dollar"
+      height={height}
+      style={{ width: "auto", height }}
+      priority
+      className={className}
+    />
   );
 }

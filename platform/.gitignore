@@ -1,0 +1,5 @@
+# Scraped social results (paid Apify runs). Delete a file to pull that account again.
+.cache/
+
+# Form answers from real people. Never commit.
+.data/

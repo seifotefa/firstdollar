@@ -199,7 +199,7 @@ function Summary({ profile }: { profile: ModelProfile }) {
   }).filter((r) => r.value);
 
   return (
-    <dl className="divide-y divide-line overflow-hidden rounded-xl bg-white shadow-border">
+    <dl className="divide-y divide-line bg-white shadow-frame">
       {rows.map((r) => (
         <div key={r.label} className="grid grid-cols-[150px_1fr] gap-4 px-4 py-3">
           <dt className="pt-px text-[13px] leading-6 text-muted">{r.label}</dt>
