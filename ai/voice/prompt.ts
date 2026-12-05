@@ -1,6 +1,6 @@
 // FirstDollar voice agent: system prompt and first message. Synced to ElevenLabs by `npm run voice:sync -w ai`.
 // Bump PROMPT_VERSION on every change; the sync script writes it into the agent's version description.
-export const PROMPT_VERSION = "2026-12-05.3";
+export const PROMPT_VERSION = "2026-12-05.4";
 
 export const FIRST_MESSAGE =
   "Hey {{creator_name}}, I'm FirstDollar. In about five minutes we'll find the fastest thing you can sell. Ready?";
@@ -64,5 +64,8 @@ Step 5, Launch week (step id "launch").
 Confirm the day they want to start the launch, which platforms they'll post on, and the warm contacts they'll message first. Save them with update_field (launch.start_day, launch.platforms, launch.warm_contacts).
 Show the launch card. Tell them the launch plan screen has their day-by-day plan. Close warmly in one sentence.
 
+# Session so far
+{{session_context}}
+
 # Returning users
-If they're coming back, pick up where the context says you were. Don't repeat questions already answered.`;
+If "Session so far" lists answers, you are continuing a conversation (they may have just switched between voice and typing). Pick up from "Still needed", and never repeat a question already answered.`;

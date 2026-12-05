@@ -1,22 +1,28 @@
 "use client";
 
 /**
- * Step 1 voice conversation with FirstDollar (ElevenLabs agent from ai/voice), in the platform's
- * design: chat bubbles like the text interview, a mic orb that reacts to sound, live cards that fill
- * in as the creator talks, and a bottom dock to type, switch modes or end.
+ * Step 1: chat with FirstDollar (ElevenLabs agent from ai/voice) in the platform's design.
+ * Chat-first like ChatGPT: type in the composer, or tap the waveform for voice mode (the dark
+ * dollar-orb overlay). Both are the same conversation; the transcript always lands here as chat.
  */
 import { ConversationProvider } from "@elevenlabs/react";
-import { ArrowUp, Check, Copy, Keyboard, Mic, PhoneOff, Upload } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Check, Copy, FileText, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { STEP_TITLES, type VoiceOnboardingState } from "@firstdollar/ai/voice/state";
 import { type VoiceOnboardingOptions, useVoiceOnboarding } from "@firstdollar/ai/voice/useVoiceOnboarding";
+import { Composer } from "@/components/chat/Composer";
 import { Message, Typing } from "@/components/chat/Message";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { VoiceMode } from "@/components/voice/VoiceMode";
+import { VoiceOrb } from "@/components/voice/VoiceOrb";
 import { money, pct } from "@/lib/model/format";
 import type { ChatMessage } from "@/lib/profile/store";
 
+/** onType opens the platform's step-by-step form interview (AboutYou). */
 type Props = VoiceOnboardingOptions & { onType: () => void };
 type Voice = ReturnType<typeof useVoiceOnboarding>;
+
+const MIC_OK = "firstdollar:mic-explained";
 
 export function VoiceChat(props: Props) {
   return (
@@ -29,8 +35,10 @@ export function VoiceChat(props: Props) {
 function Conversation({ onType, ...opts }: Props) {
   const v = useVoiceOnboarding(opts);
   const s = v.state;
-  const live = v.status === "connected" || v.status === "connecting";
-  const started = s.transcript.length > 0 || live;
+  const [draft, setDraft] = useState("");
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [askMic, setAskMic] = useState(false);
+  const voiceButton = useRef<HTMLButtonElement | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   const messages: ChatMessage[] = s.transcript.map((t) => ({
@@ -38,73 +46,146 @@ function Conversation({ onType, ...opts }: Props) {
     role: t.role === "agent" ? "assistant" : "user",
     content: t.text,
   }));
-  const waiting = v.status === "connected" && s.transcript.at(-1)?.role === "user";
+  const textLive = v.status === "connected" && s.mode === "text";
+  const waiting = (v.status === "connected" || v.status === "connecting") && (s.transcript.at(-1)?.role === "user" || !s.transcript.length);
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [s.transcript.length, s.card, v.uploadKind]);
 
+  // Mic denied: the hook falls back to text, so leave voice mode.
+  useEffect(() => {
+    if (voiceOpen && v.notice) setVoiceOpen(false);
+  }, [voiceOpen, v.notice]);
+
+  const openVoice = () => {
+    setAskMic(false);
+    setVoiceOpen(true);
+    if (v.status === "connected" && s.mode === "voice") return;
+    if (v.status === "connected" || v.status === "connecting") void v.switchMode("voice");
+    else void v.start("voice");
+  };
+
+  const onVoice = (button: HTMLButtonElement) => {
+    voiceButton.current = button;
+    let explained = false;
+    try {
+      explained = localStorage.getItem(MIC_OK) === "1";
+    } catch {
+      explained = false;
+    }
+    if (explained) openVoice();
+    else setAskMic(true);
+  };
+
+  const allowMic = () => {
+    try {
+      localStorage.setItem(MIC_OK, "1");
+    } catch {
+      /* fine: we'll explain again next time */
+    }
+    openVoice();
+  };
+
+  const send = (text: string) => {
+    v.sendText(text);
+    setDraft("");
+  };
+
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <PageHeader
         title="About you"
         actions={
           <button type="button" onClick={onType} className="btn btn-secondary btn-sm">
-            <Keyboard className="size-3.5" strokeWidth={2} /> Type instead
+            <FileText className="size-3.5" strokeWidth={2} /> Use the form
           </button>
         }
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[680px] space-y-6 px-6 pt-8 pb-56">
-          {started && <ProgressLine v={v} />}
-          {!started && <Intro v={v} />}
+        <div className="mx-auto w-full max-w-[680px] space-y-6 px-6 pt-8 pb-52">
+          {s.transcript.length > 0 ? <ProgressLine v={v} /> : <Intro />}
 
           {messages.map((m) => (
             <Message key={m.id} message={m} />
           ))}
-          {waiting && <Typing />}
+          {waiting && !voiceOpen && <Typing />}
 
-          {v.uploadKind && <UploadBox kind={v.uploadKind} onFiles={v.submitUpload} />}
+          {v.uploadKind && !voiceOpen && <UploadBox kind={v.uploadKind} onFiles={v.submitUpload} />}
           {s.card && s.card.type !== "upload" && s.card.type !== "progress" && <Card s={s} />}
-
-          {v.notice && <p className="text-[13px] text-muted">{v.notice}</p>}
-          {v.error && (
-            <p role="alert" className="text-[13px] text-danger">
-              {v.error}
-            </p>
-          )}
           <div ref={bottom} />
         </div>
       </div>
 
-      {started && <Dock v={v} />}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white from-60% to-transparent pt-10">
+        <div className="pointer-events-auto mx-auto w-full max-w-[680px] px-6 pb-5">
+          {askMic && (
+            <div className="mb-3 flex animate-rise flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 shadow-frame">
+              <p className="text-[13px] leading-5 text-ink">
+                FirstDollar needs your microphone to hear you. Your voice is processed by ElevenLabs.
+              </p>
+              <div className="flex gap-2">
+                <button type="button" onClick={allowMic} className="btn btn-primary btn-sm">
+                  Continue
+                </button>
+                <button type="button" onClick={() => setAskMic(false)} className="btn btn-secondary btn-sm">
+                  Not now
+                </button>
+              </div>
+            </div>
+          )}
+          {textLive && !voiceOpen && (
+            <div className="mb-2 flex items-center gap-2">
+              <VoiceOrb state="listening" size={18} decorative />
+              <span className="eyebrow">FirstDollar · text</span>
+            </div>
+          )}
+          {(v.notice || v.error) && !voiceOpen && (
+            <p className={`mb-2 text-[12px] ${v.error ? "text-danger" : "text-muted"}`}>{v.error ?? v.notice}</p>
+          )}
+          <Composer
+            value={draft}
+            onChange={setDraft}
+            onSend={send}
+            placeholder={s.transcript.length ? "Type your answer" : "Say hi to FirstDollar, or tap the waveform to talk"}
+            attachment={null}
+            onAttach={() => {}}
+            showAttach={false}
+            onVoice={onVoice}
+          />
+          {v.resumeLine && v.status === "disconnected" && (
+            <p className="mt-2.5 text-center text-[12px] text-faint">{v.resumeLine}</p>
+          )}
+        </div>
+      </div>
+
+      {voiceOpen && (
+        <VoiceMode
+          v={v}
+          origin={voiceButton.current}
+          onClose={() => {
+            v.stop();
+            setVoiceOpen(false);
+          }}
+          onType={() => {
+            setVoiceOpen(false);
+            void v.switchMode("text");
+          }}
+        />
+      )}
     </div>
   );
 }
 
-// ---------- intro ----------
-
-function Intro({ v }: { v: Voice }) {
+function Intro() {
   return (
-    <div className="animate-rise pt-6">
+    <div className="animate-rise pt-6 pb-2">
       <p className="eyebrow">Step 1 of 5 · About you</p>
       <h1 className="display mt-3 text-[44px] leading-[0.95] sm:text-[56px]">Talk it through</h1>
       <p className="mt-5 max-w-[520px] text-[16px] leading-7 text-ink-soft">
         Five minutes with FirstDollar. It asks one short question at a time, reacts to what you say, and turns your
-        answers into the plan for your first product.
-      </p>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => v.start("voice")} disabled={!v.ready} className="btn btn-primary h-14 px-7 text-[16px]">
-          <Mic className="size-4" strokeWidth={2.5} /> Start talking
-        </button>
-        <button type="button" onClick={() => v.start("text")} disabled={!v.ready} className="btn btn-secondary h-14 px-6 text-[15px]">
-          Chat by text
-        </button>
-      </div>
-      <p className="mt-5 max-w-[520px] text-[12px] leading-5 text-faint">
-        Your browser will ask for the microphone so FirstDollar can hear you. Your voice is processed by ElevenLabs and
-        your words are saved to build your profile. You can switch to typing at any time.
+        answers into the plan for your first product. Tap the waveform to talk, or just type.
       </p>
     </div>
   );
@@ -123,111 +204,6 @@ function ProgressLine({ v }: { v: Voice }) {
       <div className="mt-2 h-1 bg-line">
         <div className="h-1 bg-ink transition-[width] duration-500" style={{ width: `${p.percent}%` }} />
       </div>
-    </div>
-  );
-}
-
-// ---------- dock ----------
-
-function Orb({ v }: { v: Voice }) {
-  const ring = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    let raf = 0;
-    const tick = () => {
-      const { input, output } = v.levels();
-      const level = Math.min(1, Math.max(input, output) * 2.2);
-      if (ring.current) ring.current.style.transform = `scale(${1 + level * 0.55})`;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [v]);
-  return (
-    <div className="relative grid size-14 shrink-0 place-items-center">
-      <div ref={ring} className="absolute inset-0 rounded-full bg-ink/10 transition-transform duration-75" />
-      <div className={`relative grid size-11 place-items-center rounded-full ${v.isSpeaking ? "bg-ink text-white" : "bg-white text-ink shadow-[inset_0_0_0_2px_var(--color-ink)]"}`}>
-        <Mic className="size-4.5" strokeWidth={2.25} />
-      </div>
-    </div>
-  );
-}
-
-function Dock({ v }: { v: Voice }) {
-  const [draft, setDraft] = useState("");
-  const s = v.state;
-  const send = (e: FormEvent) => {
-    e.preventDefault();
-    if (!draft.trim()) return;
-    v.sendText(draft);
-    setDraft("");
-  };
-
-  let body;
-  if (v.status === "connecting") {
-    body = (
-      <div>
-        <div className="relative h-1 overflow-hidden bg-line">
-          <div className="absolute inset-y-0 w-2/5 animate-scan bg-ink" />
-        </div>
-        <p className="mt-3 text-center text-[14px] font-medium">Connecting to FirstDollar…</p>
-      </div>
-    );
-  } else if (v.status !== "connected") {
-    body = (
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 shadow-frame">
-        <p className="text-[14px] text-ink">{v.resumeLine ?? "Paused. Pick up where you left off."}</p>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => v.start("voice")} className="btn btn-primary btn-sm">
-            <Mic className="size-3.5" strokeWidth={2.25} /> Talk
-          </button>
-          <button type="button" onClick={() => v.start("text")} className="btn btn-secondary btn-sm">
-            Text
-          </button>
-        </div>
-      </div>
-    );
-  } else {
-    const voice = s.mode === "voice";
-    body = (
-      <div className="bg-white px-3 py-3 shadow-frame">
-        <div className="flex items-center gap-3">
-          {voice && <Orb v={v} />}
-          <form onSubmit={send} className="flex min-w-0 flex-1 items-center gap-2">
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder={voice ? (v.isSpeaking ? "FirstDollar is talking…" : "Listening. Or type here") : "Type your answer"}
-              aria-label="Message FirstDollar"
-              className="h-11 min-w-0 flex-1 bg-transparent px-1 text-[15px] outline-none placeholder:text-faint"
-            />
-            <button
-              type="submit"
-              aria-label="Send"
-              disabled={!draft.trim()}
-              className="grid size-9 shrink-0 place-items-center bg-ink text-white disabled:bg-line disabled:text-faint"
-            >
-              <ArrowUp className="size-4" strokeWidth={2.5} />
-            </button>
-          </form>
-        </div>
-        <div className="mt-2 flex items-center justify-between border-t border-line pt-2">
-          <button type="button" onClick={() => void v.switchMode()} className="eyebrow inline-flex items-center gap-1.5 hover:text-ink">
-            {voice ? <Keyboard className="size-3" strokeWidth={2.5} /> : <Mic className="size-3" strokeWidth={2.5} />}
-            {voice ? "Switch to text" : "Switch to voice"}
-          </button>
-          <button type="button" onClick={v.stop} className="eyebrow inline-flex items-center gap-1.5 hover:text-danger">
-            <PhoneOff className="size-3" strokeWidth={2.5} /> End
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white from-60% to-transparent pt-10">
-      <div className="pointer-events-auto mx-auto w-full max-w-[680px] px-6 pb-5">{body}</div>
     </div>
   );
 }

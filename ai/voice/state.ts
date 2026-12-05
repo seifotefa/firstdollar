@@ -249,3 +249,18 @@ export function spokenPicks(picks: PickSummary[], theses: Record<string, string 
   });
   return `Reveal these one at a time, fastest first. ${lines.join(" ")}${note ? ` Also: ${note}` : ""}`;
 }
+
+/**
+ * What's been covered so far, passed to each new session as the {{session_context}} dynamic
+ * variable, so switching voice <-> text (or coming back later) never repeats a question.
+ * Uses the agent's own short summaries and the fields it set; capped to stay small.
+ */
+export function sessionContext(s: VoiceOnboardingState): string {
+  const lines: string[] = [];
+  for (const [k, a] of Object.entries(s.answers)) if (a?.summary) lines.push(`- ${k}: ${a.summary}`);
+  for (const [path, f] of Object.entries(s.fields)) lines.push(`- ${path} = ${JSON.stringify(f.value)}`);
+  if (!lines.length) return "Nothing yet. This is a new conversation.";
+  const p = progress(s);
+  const text = `Current step: ${s.step} (${p.line}). Already answered, don't ask again:\n${lines.join("\n")}\nStill needed this step: ${p.missingThisStep.join(", ") || "nothing"}.`;
+  return text.slice(0, 3000);
+}

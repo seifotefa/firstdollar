@@ -4,7 +4,8 @@
   "llm": "claude-haiku-5-5",
   "voice_id_default": "cjVigY5qzO86Huf0OWal",
   "dynamic_variable_placeholders": {
-    "creator_name": "there"
+    "creator_name": "there",
+    "session_context": "Nothing yet. This is a new conversation."
   },
   "client_events": [
     "conversation_initiation_metadata",
