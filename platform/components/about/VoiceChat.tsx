@@ -2,19 +2,19 @@
 
 /**
  * Step 1: chat with FirstDollar (ElevenLabs agent from ai/voice) in the platform's design.
- * Chat-first like ChatGPT: type in the composer, or tap the waveform for voice mode (the dark
- * dollar-coin overlay). Both are the same conversation; the transcript always lands here as chat.
+ * Typed, it reads like Typeform: one question on screen at a time, answer and press Enter. Tap the
+ * waveform for voice mode (the dollar-coin overlay). Both are the same conversation; the full
+ * transcript is one click away.
  */
 import { ConversationProvider } from "@elevenlabs/react";
-import { Check, Copy, FileText, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowRight, AudioLines, Check, Copy, CornerDownLeft, FileText, Upload } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { greeting } from "@firstdollar/ai/voice/prompt";
 import { STEP_TITLES, type VoiceOnboardingState } from "@firstdollar/ai/voice/state";
 import { type VoiceOnboardingOptions, useVoiceOnboarding } from "@firstdollar/ai/voice/useVoiceOnboarding";
-import { Composer } from "@/components/chat/Composer";
 import { Message, Typing } from "@/components/chat/Message";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { VoiceMode } from "@/components/voice/VoiceMode";
-import { VoiceOrb } from "@/components/voice/VoiceOrb";
 import { money, pct } from "@/lib/model/format";
 import type { ChatMessage } from "@/lib/profile/store";
 
@@ -41,19 +41,22 @@ function Conversation({ onType, ...opts }: Props) {
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [askMic, setAskMic] = useState(false);
   const voiceButton = useRef<HTMLButtonElement | null>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const [showLog, setShowLog] = useState(false);
 
   const messages: ChatMessage[] = s.transcript.map((t) => ({
     id: `t${t.i}`,
     role: t.role === "agent" ? "assistant" : "user",
     content: t.text,
   }));
-  const textLive = v.status === "connected" && s.mode === "text";
-  const waiting = (v.status === "connected" || v.status === "connecting") && (s.transcript.at(-1)?.role === "user" || !s.transcript.length);
-
-  useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [s.transcript.length, s.card, v.uploadKind]);
+  // The question on screen: everything FirstDollar said since the last answer (or the opening line).
+  const lastUser = s.transcript.map((t) => t.role).lastIndexOf("user");
+  const asked = s.transcript
+    .slice(lastUser + 1)
+    .filter((t) => t.role === "agent" && t.text.trim())
+    .map((t) => t.text.trim());
+  const question = asked.length ? asked.join(" ") : !s.transcript.length ? greeting(s.creatorName) : null;
+  const waiting = !question && !v.error;
+  const number = s.transcript.filter((t) => t.role === "user").length + 1;
 
   // Mic denied: the hook falls back to text, so leave voice mode.
   useEffect(() => {
@@ -110,58 +113,78 @@ function Conversation({ onType, ...opts }: Props) {
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[680px] space-y-6 px-6 pt-8 pb-52">
-          {s.transcript.length > 0 ? <ProgressLine v={v} /> : <Intro />}
+        <div className="mx-auto flex min-h-full w-full max-w-[680px] flex-col px-6 pt-8 pb-10">
+          <ProgressLine v={v} />
 
-          {messages.map((m) => (
-            <Message key={m.id} message={m} />
-          ))}
-          {waiting && !voiceOpen && <Typing />}
-
-          {v.uploadKind && !voiceOpen && <UploadBox kind={v.uploadKind} onFiles={v.submitUpload} />}
-          {s.card && s.card.type !== "upload" && s.card.type !== "progress" && <Card s={s} />}
-          <div ref={bottom} />
-        </div>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white from-60% to-transparent pt-10">
-        <div className="pointer-events-auto mx-auto w-full max-w-[680px] px-6 pb-5">
-          {askMic && (
-            <div className="mb-3 flex animate-rise flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 shadow-frame">
-              <p className="text-[13px] leading-5 text-ink">
-                FirstDollar needs your microphone to hear you. Your voice is processed by ElevenLabs.
-              </p>
-              <div className="flex gap-2">
-                <button type="button" onClick={allowMic} className="btn btn-primary btn-sm">
-                  Continue
-                </button>
-                <button type="button" onClick={() => setAskMic(false)} className="btn btn-secondary btn-sm">
-                  Not now
-                </button>
+          <div className="flex flex-1 flex-col justify-center py-12">
+            {askMic && (
+              <div className="mb-8 flex animate-rise flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 shadow-frame">
+                <p className="text-[13px] leading-5 text-ink">
+                  FirstDollar needs your microphone to hear you. Your voice is processed by ElevenLabs.
+                </p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={allowMic} className="btn btn-primary btn-sm">
+                    Continue
+                  </button>
+                  <button type="button" onClick={() => setAskMic(false)} className="btn btn-secondary btn-sm">
+                    Not now
+                  </button>
+                </div>
               </div>
+            )}
+
+            <div key={question ?? `wait-${number}`} className="animate-rise">
+              <p className="eyebrow flex items-center gap-2">
+                <span className="text-ink">{number}</span>
+                <ArrowRight className="size-3" strokeWidth={2.5} />
+                FirstDollar
+              </p>
+              {question ? (
+                <h2 className="mt-4 text-[26px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink sm:text-[32px]">
+                  {question}
+                </h2>
+              ) : (
+                <div className="mt-5">{waiting && <Typing />}</div>
+              )}
             </div>
-          )}
-          {textLive && !voiceOpen && (
-            <div className="mb-2 flex items-center gap-2">
-              <VoiceOrb state="listening" size={18} decorative />
-              <span className="eyebrow">FirstDollar · text</span>
+
+            {v.uploadKind && !voiceOpen && (
+              <div className="mt-8">
+                <UploadBox kind={v.uploadKind} onFiles={v.submitUpload} />
+              </div>
+            )}
+            {s.card && s.card.type !== "upload" && s.card.type !== "progress" && (
+              <div className="mt-8">
+                <Card s={s} />
+              </div>
+            )}
+
+            <Answer
+              key={number}
+              value={draft}
+              onChange={setDraft}
+              onSend={send}
+              onVoice={onVoice}
+              disabled={waiting}
+            />
+            {(v.notice || v.error) && !voiceOpen && (
+              <p className={`mt-3 text-[13px] ${v.error ? "text-danger" : "text-muted"}`}>{v.error ?? v.notice}</p>
+            )}
+          </div>
+
+          {messages.length > 0 && (
+            <div>
+              <button type="button" onClick={() => setShowLog((x) => !x)} className="eyebrow hover:text-ink" aria-expanded={showLog}>
+                {showLog ? "Hide the conversation" : `See the conversation · ${messages.length}`}
+              </button>
+              {showLog && (
+                <div className="mt-5 space-y-6 border-t border-line pt-6">
+                  {messages.map((m) => (
+                    <Message key={m.id} message={m} />
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-          {(v.notice || v.error) && !voiceOpen && (
-            <p className={`mb-2 text-[12px] ${v.error ? "text-danger" : "text-muted"}`}>{v.error ?? v.notice}</p>
-          )}
-          <Composer
-            value={draft}
-            onChange={setDraft}
-            onSend={send}
-            placeholder={s.transcript.length ? "Type your answer" : "Say hi to FirstDollar, or tap the waveform to talk"}
-            attachment={null}
-            onAttach={() => {}}
-            showAttach={false}
-            onVoice={onVoice}
-          />
-          {v.resumeLine && v.status === "disconnected" && (
-            <p className="mt-2.5 text-center text-[12px] text-faint">{v.resumeLine}</p>
           )}
         </div>
       </div>
@@ -184,16 +207,75 @@ function Conversation({ onType, ...opts }: Props) {
   );
 }
 
-function Intro() {
+/** Typeform-style answer: a big field, Enter to send (Shift+Enter for a new line), or talk instead. */
+function Answer({
+  value,
+  onChange,
+  onSend,
+  onVoice,
+  disabled,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: (text: string) => void;
+  onVoice: (button: HTMLButtonElement) => void;
+  disabled: boolean;
+}) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  useEffect(() => {
+    if (!disabled) field.current?.focus({ preventScroll: true });
+  }, [disabled]);
+  const send = () => {
+    if (value.trim() && !disabled) onSend(value);
+  };
+
   return (
-    <div className="animate-rise pt-6 pb-2">
-      <p className="eyebrow">Step 1 of 5 · About you</p>
-      <h1 className="display mt-3 text-[44px] leading-[0.95] sm:text-[56px]">Talk it through</h1>
-      <p className="mt-5 max-w-[520px] text-[16px] leading-7 text-ink-soft">
-        Five minutes with FirstDollar. It asks one short question at a time, reacts to what you say, and turns your
-        answers into the plan for your first product. Tap the waveform to talk, or just type.
-      </p>
-    </div>
+    <form
+      className="mt-8"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send();
+      }}
+    >
+      <textarea
+        ref={field}
+        rows={1}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            send();
+          }
+        }}
+        placeholder="Type your answer here…"
+        aria-label="Your answer"
+        className="block max-h-[40vh] w-full resize-none border-b-2 border-line bg-transparent pb-2 text-[20px] leading-8 text-ink outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none sm:text-[22px]"
+      />
+      <div className="mt-4 flex items-center gap-3">
+        <button type="submit" disabled={disabled || !value.trim()} className="btn btn-primary btn-sm">
+          OK <Check className="size-3.5" strokeWidth={2.5} />
+        </button>
+        <span className="hidden items-center gap-1 text-[12px] text-muted sm:inline-flex">
+          press <strong className="font-semibold text-ink">Enter</strong> <CornerDownLeft className="size-3" />
+        </span>
+        <button
+          type="button"
+          onClick={(e) => onVoice(e.currentTarget)}
+          aria-label="Talk to FirstDollar"
+          title="Talk instead"
+          className="ml-auto inline-flex h-9 items-center gap-2 px-3 text-[13px] font-semibold text-muted transition-colors hover:bg-hover hover:text-ink"
+        >
+          <AudioLines className="size-[18px]" strokeWidth={2} /> Talk instead
+        </button>
+      </div>
+    </form>
   );
 }
 

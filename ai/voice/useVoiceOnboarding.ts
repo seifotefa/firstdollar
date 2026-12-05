@@ -84,6 +84,8 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTyped = useRef<{ text: string; at: number } | null>(null);
   const pendingText = useRef<string | null>(null);
+  // Opening line already on screen (a typed answer started the session): don't show it twice.
+  const silentOpening = useRef<string | null>(null);
   const [starting, setStarting] = useState(false); // asking for the mic / fetching the signed URL
   const startToken = useRef(0); // only the latest start() may open a session
   const optsRef = useRef(opts);
@@ -177,6 +179,10 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
         if (typed && typed.text === message.trim() && Date.now() - typed.at < 15_000) return;
         set(addTurn(ref.current, "user", message, now));
       } else {
+        if (silentOpening.current && message.trim() === silentOpening.current) {
+          silentOpening.current = null;
+          return;
+        }
         set(addTurn(ref.current, "agent", message, now));
       }
     },
@@ -213,14 +219,20 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
         }
         const s = { ...ref.current, mode };
         set(s);
-        const welcome = resumeLine(s);
+        // A typed answer is waiting: open by re-asking the question it answers, so the agent has
+        // the right context and the screen doesn't jump to a "welcome back".
+        const answering = pendingText.current != null;
+        const prior = answering ? s.transcript.slice(0, -1) : s.transcript;
+        const asked = [...prior].reverse().find((t) => t.role === "agent" && t.text.trim())?.text.trim();
+        const opening = answering ? (asked ?? greeting(s.creatorName)) : (resumeLine(s) ?? greeting(s.creatorName));
+        silentOpening.current = answering ? opening : null;
         conversation.startSession({
           signedUrl: r.signedUrl,
           textOnly: mode === "text",
           clientTools: tools,
           dynamicVariables: {
             creator_name: s.creatorName ?? "there",
-            opening: welcome ?? greeting(s.creatorName),
+            opening,
             session_context: sessionContext(s),
           },
           ...(mode === "text" ? { overrides: { conversation: { textOnly: true } } } : {}),
