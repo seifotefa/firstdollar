@@ -37,8 +37,8 @@ export type SocialProfile = {
   posts: SocialPost[];
   /** ISO timestamp of the pull. */
   fetched_at: string;
-  /** apify = paid scrape; api = a free public API (GitHub); demo = the fixture. */
-  source: "apify" | "api" | "demo";
+  /** apify = paid scrape; api = a free public API (GitHub); oauth = the creator signed in; demo = the fixture. */
+  source: "apify" | "api" | "oauth" | "demo";
 };
 
 export const PLATFORM_META: Record<
