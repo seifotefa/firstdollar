@@ -70,9 +70,16 @@ export function Sidebar() {
         )}
         <button
           type="button"
-          disabled={!ready || (doneCount === 0 && !demo)}
+          disabled={!ready}
           onClick={() => {
+            if (!window.confirm("Start over? This clears your answers and the conversation with FirstDollar.")) return;
             reset();
+            try {
+              // The voice conversation (ai/voice) keeps its own state; clear it too.
+              localStorage.removeItem("firstdollar:voice:v1");
+            } catch {
+              /* storage blocked: nothing to clear */
+            }
             window.location.assign("/about");
           }}
           className="eyebrow flex h-9 w-full items-center gap-2 px-2 transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-40"
