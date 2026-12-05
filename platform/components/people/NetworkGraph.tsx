@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { NetworkNode } from "@/lib/ask/form";
+import { hopWeight, type NetworkNode } from "@/lib/ask/form";
 
 const COL_W = 180;
 const ROW_H = 96;
@@ -168,6 +168,7 @@ function PersonTab({ you, node, nodes }: { you: string; node: NetworkNode; nodes
         {node.passed_on ? " Sent it further." : ""}
         {node.intros.length ? ` Named ${node.intros.join(", ")}.` : ""}
       </p>
+      <PersonReach node={node} />
       <dl className="mt-5 border-t border-line">
         {node.said.map((s) => (
           <div key={s.question} className="grid gap-1 border-b border-line py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-6">
@@ -177,6 +178,42 @@ function PersonTab({ you, node, nodes }: { you: string; node: NetworkNode; nodes
         ))}
       </dl>
       {!node.said.length && <p className="mt-4 text-[14px] text-muted">They answered, and didn&apos;t leave anything we can show.</p>}
+    </div>
+  );
+}
+
+/** Whether the creator can reach this person, and how the model counts them. */
+function PersonReach({ node }: { node: NetworkNode }) {
+  const w = hopWeight(node);
+  const named = node.intros.map((n, i) => ({ name: n, contact: node.intro_contacts?.[i] ?? null }));
+  return (
+    <div className="mt-4 bg-sidebar px-4 py-3 text-[14px] leading-6 shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <p>
+        <span className="font-bold">
+          In the model: {w.label}
+          {w.rate !== "chain" && w.rate !== "not counted" ? ` (${w.rate})` : ""}
+        </span>
+        <span className="text-muted"> · {w.why}</span>
+      </p>
+      {node.contact && (
+        <p className="mt-1">
+          Reach them: <span className="font-mono text-[13px]">{node.contact}</span>
+        </p>
+      )}
+      {named.some((x) => x.contact) && (
+        <p className="mt-1">
+          {named
+            .filter((x) => x.contact)
+            .map((x) => `${x.name}: `)
+            .map((label, i) => (
+              <span key={i} className="mr-3">
+                {label}
+                <span className="font-mono text-[13px]">{named.filter((x) => x.contact)[i].contact}</span>
+              </span>
+            ))}
+          <span className="text-muted">(given by {node.name}, so you can message them, as an acquaintance)</span>
+        </p>
+      )}
     </div>
   );
 }

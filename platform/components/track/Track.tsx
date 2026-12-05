@@ -11,6 +11,7 @@ import { LeakChain } from "@/components/launch/Leaks";
 import { pct } from "@/lib/model/format";
 import { buildModelInput } from "@/lib/model/input";
 import type { Ticket } from "@/lib/model/result";
+import { cleanObserved, type ReferralHop } from "@/lib/ask/form";
 import { useProfile } from "@/lib/profile/store";
 
 /** Step 6: what came of launch week, and the real numbers back into the model. */
@@ -177,29 +178,84 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
   );
 }
 
+type HopRow = { sent: string; opened: string; bought: string; reshared: string };
+const HOP_KEYS = ["sent", "opened", "bought", "reshared"] as const;
+const HOP_LABELS: Record<(typeof HOP_KEYS)[number], string> = { sent: "Sent", opened: "Opened", bought: "Bought", reshared: "Passed on" };
+const HOP_NAMES = ["You → your people", "Their people", "One more hop"];
+const asText = (n: number | undefined) => (n ? String(n) : "");
+const whole = (v: string) => Math.max(0, Math.round(Number(v) || 0));
+
+/** Suggested launch-week numbers per hop, from what the platform already knows. */
+function suggestedHops(profile: ReturnType<typeof useProfile>["profile"], plan: LaunchPlan | null): HopRow[] {
+  if (profile.launch_referral?.length) {
+    const rows = profile.launch_referral.map((h) => ({ sent: asText(h.sent), opened: asText(h.opened), bought: asText(h.bought), reshared: asText(h.reshared) }));
+    while (rows.length < 3) rows.push({ sent: "", opened: "", bought: "", reshared: "" });
+    return rows.slice(0, 3);
+  }
+  const wn = buildModelInput(profile).profile.warm_network as { referral?: { opted_in_contacts?: number } | null } | undefined;
+  const stats = plan ? introStats(plan) : null;
+  return [
+    { sent: asText(wn?.referral?.opted_in_contacts), opened: "", bought: "", reshared: asText(stats?.asked) },
+    { sent: asText(stats?.introduced), opened: asText(stats?.introduced), bought: asText(stats?.bought), reshared: "" },
+    { sent: "", opened: "", bought: "", reshared: "" },
+  ];
+}
+
 /** Real numbers back into the model: it blends them with its prior (worth 5 sales). */
 function Results({ ticket }: { ticket: Ticket }) {
   const { profile, patchProfile, completeStep, completed } = useProfile();
   const [sales, setSales] = useState(String(profile.past_sales?.count ?? ""));
   const [viewers, setViewers] = useState(String(profile.past_sales?.viewers || ""));
+  const [hops, setHops] = useState<HopRow[]>(() => suggestedHops(profile, profile.launch ?? null));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [after, setAfter] = useState<{ name: string; p: number; before: number; same: boolean } | null>(null);
+  const [after, setAfter] = useState<{ name: string; p: number; before: number; same: boolean; chain: string | null } | null>(null);
+
+  const setHop = (i: number, key: (typeof HOP_KEYS)[number], v: string) =>
+    setHops((all) => all.map((h, j) => (j === i ? { ...h, [key]: v.replace(/[^\d]/g, "") } : h)));
 
   async function update() {
-    const count = Math.max(0, Math.round(Number(sales) || 0));
-    const seen = Math.max(count, Math.round(Number(viewers) || 0));
-    const past_sales = { count, viewers: seen, avg_price: ticket.price ?? null };
+    const total = Math.max(0, Math.round(Number(sales) || 0));
+    const observed: ReferralHop[] | null = cleanObserved(
+      hops.map((h, i) => ({ hop: i + 1, sent: whole(h.sent), opened: whole(h.opened), bought: whole(h.bought), reshared: whole(h.reshared) })),
+    );
+    const warmBought = observed?.[0]?.bought ?? 0;
+    const chainBought = (observed ?? []).slice(1).reduce((s, h) => s + h.bought, 0);
+    if (warmBought + chainBought > total) {
+      setError(`Sales through your people (${warmBought + chainBought}) are more than your total sales (${total}).`);
+      return;
+    }
+    // Hop 2+ buyers are the referral chain's: they go in referral_observed, not in the per-view or direct-message evidence.
+    const count = total - chainBought;
+    const asked = observed?.[0]?.sent ?? 0;
+    const seen = Math.max(count - warmBought, Math.round(Number(viewers) || 0));
+    const hasWarm = !!buildModelInput(profile).profile.warm_network;
+    const past_sales = {
+      count,
+      viewers: seen,
+      avg_price: ticket.price ?? null,
+      ...(hasWarm && asked ? { warm_count: Math.min(warmBought, count), warm_asked: asked } : {}),
+    };
     setBusy(true);
     setError(null);
     try {
-      const input = buildModelInput({ ...profile, past_sales }).profile;
+      const input = buildModelInput({ ...profile, past_sales, launch_referral: observed }).profile;
       const res = await fetch("/api/model/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "The model didn't run.");
+      if (!res.ok) throw new Error(body.problems?.length ? body.problems.join(" ") : (body.error ?? "The model didn't run."));
       const top = [...body.result.tickets].sort((a: Ticket, b: Ticket) => a.rank - b.rank)[0] as Ticket;
-      patchProfile({ past_sales, model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString() } });
-      setAfter({ name: top.name, p: top.p_at_least_one_sale, before: ticket.p_at_least_one_sale, same: top.name === ticket.name });
+      const ref = body.result.referral as { r?: number; observed?: { reshare_p?: { mean: number } } | null } | null | undefined;
+      patchProfile({ past_sales, launch_referral: observed, model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString() } });
+      setAfter({
+        name: top.name,
+        p: top.p_at_least_one_sale,
+        before: ticket.p_at_least_one_sale,
+        same: top.name === ticket.name,
+        chain:
+          ref?.observed?.reshare_p && observed
+            ? `From your launch, about ${pct(ref.observed.reshare_p.mean)} of people who open it pass it on (the model started from 10%), so each person reached brings ${(ref.r ?? 0).toFixed(2)} more.`
+            : null,
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -214,7 +270,7 @@ function Results({ ticket }: { ticket: Ticket }) {
       <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-white/70">
         Your real numbers go back into the model. It trusts them as much as five sales&apos; worth of its own estimate, so your next pick is based on you.
       </p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:items-end">
         <label className="block">
           <span className="eyebrow text-white/50">Sales</span>
           <input value={sales} onChange={(e) => setSales(e.target.value)} inputMode="numeric" placeholder="0" className="mt-1 h-11 w-full border-b border-white/30 bg-transparent font-mono text-[20px] outline-none placeholder:text-white/30 focus:border-white" />
@@ -223,10 +279,47 @@ function Results({ ticket }: { ticket: Ticket }) {
           <span className="eyebrow text-white/50">People who saw it (if you know)</span>
           <input value={viewers} onChange={(e) => setViewers(e.target.value)} inputMode="numeric" placeholder="e.g. 120" className="mt-1 h-11 w-full border-b border-white/30 bg-transparent font-mono text-[20px] outline-none placeholder:text-white/30 focus:border-white" />
         </label>
-        <button type="button" disabled={busy || sales === ""} onClick={update} className="btn h-11 bg-white px-5 text-ink hover:bg-white/90">
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" strokeWidth={2.25} />} Update the model
-        </button>
       </div>
+      <div className="mt-8">
+        <p className="eyebrow text-white/50">Through your people, hop by hop</p>
+        <p className="mt-2 max-w-[560px] text-[13px] leading-5 text-white/60">
+          Hop 1 is the people you messaged yourself. Hop 2 is who they passed it to, and so on. Filled in from your plan where we know it; fix anything that&apos;s off. The model uses it to learn how often your people pass it on.
+        </p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[480px] text-left">
+            <thead>
+              <tr>
+                <th className="eyebrow pb-1 text-[10px] font-medium text-white/50">Hop</th>
+                {HOP_KEYS.map((k) => (
+                  <th key={k} className="eyebrow pb-1 text-[10px] font-medium text-white/50">{HOP_LABELS[k]}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {hops.map((h, i) => (
+                <tr key={i}>
+                  <td className="py-1 pr-3 text-[13px] whitespace-nowrap text-white/80">{HOP_NAMES[i]}</td>
+                  {HOP_KEYS.map((k) => (
+                    <td key={k} className="py-1 pr-3">
+                      <input
+                        value={h[k]}
+                        onChange={(e) => setHop(i, k, e.target.value)}
+                        inputMode="numeric"
+                        placeholder="0"
+                        aria-label={`${HOP_NAMES[i]}: ${HOP_LABELS[k]}`}
+                        className="h-9 w-full border-b border-white/30 bg-transparent font-mono text-[16px] outline-none placeholder:text-white/30 focus:border-white"
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <button type="button" disabled={busy || sales === ""} onClick={update} className="btn mt-6 h-11 bg-white px-5 text-ink hover:bg-white/90">
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" strokeWidth={2.25} />} Update the model
+      </button>
       {after && (
         <p className="mt-6 animate-rise text-[15px] leading-6">
           {after.same ? (
@@ -238,6 +331,7 @@ function Results({ ticket }: { ticket: Ticket }) {
               With your numbers, the model now ranks <strong>{after.name}</strong> first ({pct(after.p)}). See it on Your first product.
             </>
           )}
+          {after.chain && <span className="mt-2 block text-white/70">{after.chain}</span>}
         </p>
       )}
       {error && <p className="mt-4 text-[14px] text-[#ff8a9b]">{error}</p>}
