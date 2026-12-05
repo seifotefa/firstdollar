@@ -3,10 +3,11 @@
 /**
  * Step 1: chat with FirstDollar (ElevenLabs agent from ai/voice) in the platform's design.
  * Chat-first like ChatGPT: type in the composer, or tap the waveform for voice mode (the dark
- * dollar-orb overlay). Both are the same conversation; the transcript always lands here as chat.
+ * dollar-coin overlay). Both are the same conversation; the transcript always lands here as chat.
  */
 import { ConversationProvider } from "@elevenlabs/react";
-import { Check, Copy, FileText, Upload } from "lucide-react";
+import { ArrowRight, Check, Copy, FileText, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { STEP_TITLES, type VoiceOnboardingState } from "@firstdollar/ai/voice/state";
 import { type VoiceOnboardingOptions, useVoiceOnboarding } from "@firstdollar/ai/voice/useVoiceOnboarding";
@@ -33,8 +34,17 @@ export function VoiceChat(props: Props) {
 }
 
 function Conversation({ onType, ...opts }: Props) {
+  const router = useRouter();
   const v = useVoiceOnboarding(opts);
   const s = v.state;
+  // Skipping ahead is open once FirstDollar has saved anything; the rest can be filled in later.
+  const canSkip = Object.keys(s.answers).length > 0 || Object.keys(s.fields).length > 0;
+
+  const skipToPeople = () => {
+    if (v.status !== "disconnected") v.stop();
+    opts.onStep?.("people"); // marks About you as done
+    router.push("/people");
+  };
   const [draft, setDraft] = useState("");
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [askMic, setAskMic] = useState(false);
@@ -97,9 +107,16 @@ function Conversation({ onType, ...opts }: Props) {
       <PageHeader
         title="About you"
         actions={
-          <button type="button" onClick={onType} className="btn btn-secondary btn-sm">
-            <FileText className="size-3.5" strokeWidth={2} /> Use the form
-          </button>
+          <>
+            <button type="button" onClick={onType} className="btn btn-secondary btn-sm">
+              <FileText className="size-3.5" strokeWidth={2} /> Use the form
+            </button>
+            {canSkip && (
+              <button type="button" onClick={skipToPeople} className="btn btn-primary btn-sm">
+                Continue to step 2 <ArrowRight className="size-3.5" strokeWidth={2} />
+              </button>
+            )}
+          </>
         }
       />
 
