@@ -194,6 +194,9 @@ export const ProfileSchema = z
   })
   .passthrough();
 
+/** A profile before candidate products are generated (recommendOne fills them in). */
+export const ProfileInputSchema = ProfileSchema.extend({ candidate_products: z.array(CandidateProductSchema).optional() });
+
 export type Experience = z.infer<typeof ExperienceSchema>;
 export type WarmNetwork = z.infer<typeof WarmNetworkSchema>;
 export type Skill = z.infer<typeof SkillSchema>;
@@ -210,6 +213,7 @@ export type Factors = z.infer<typeof FactorsSchema>;
 export type PastSales = z.infer<typeof PastSalesSchema>;
 export type Sources = Record<string, string>;
 export type Profile = z.infer<typeof ProfileSchema>;
+export type ProfileInput = z.infer<typeof ProfileInputSchema>;
 
 // ---------- model output (POST /run) ----------
 

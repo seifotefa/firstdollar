@@ -114,6 +114,7 @@ export async function structured<T>(opts: {
   toolDescription: string;
   schema: z.ZodType<T>;
   maxTokens?: number;
+  effort?: "low" | "medium" | "high";
 }): Promise<T | null> {
   const tool: Anthropic.Beta.BetaTool = {
     name: opts.toolName,
@@ -130,7 +131,7 @@ export async function structured<T>(opts: {
       model: opts.model,
       max_tokens: opts.maxTokens ?? 4000,
       system: opts.system,
-      output_config: { effort: "low" },
+      output_config: { effort: opts.effort ?? "low" },
       tools: [tool],
       tool_choice: { type: "auto" },
       messages,
