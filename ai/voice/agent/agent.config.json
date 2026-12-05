@@ -1,0 +1,263 @@
+{
+  "name": "FirstDollar",
+  "language": "en",
+  "llm": "claude-haiku-5-5",
+  "voice_id_default": "cjVigY5qzO86Huf0OWal",
+  "dynamic_variable_placeholders": {
+    "creator_name": "there"
+  },
+  "client_events": [
+    "conversation_initiation_metadata",
+    "audio",
+    "interruption",
+    "user_transcript",
+    "agent_response",
+    "agent_response_correction",
+    "client_tool_call",
+    "agent_chat_response_part",
+    "vad_score",
+    "ping"
+  ],
+  "overrides": {
+    "agent": {
+      "first_message": true,
+      "language": false,
+      "prompt": {
+        "prompt": false
+      }
+    },
+    "tts": {
+      "voice_id": true
+    },
+    "conversation": {
+      "text_only": true
+    }
+  },
+  "tools": [
+    {
+      "name": "save_answer",
+      "description": "Store the creator's answer to an interview question. The app keeps their exact words from the transcript; pass a short summary as text.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Which question this answers.",
+            "enum": [
+              "life_story",
+              "work",
+              "skills",
+              "what_people_ask_me",
+              "challenges",
+              "platforms",
+              "credibility",
+              "goal",
+              "hours_per_week",
+              "calls",
+              "network",
+              "past_sales",
+              "audience"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "A short summary of their answer."
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ]
+      },
+      "pre_tool_speech": "off"
+    },
+    {
+      "name": "update_field",
+      "description": "Set one profile field from what the creator said, e.g. constraints.hours_per_week = 4. Never guess a value.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Field path, e.g. constraints.hours_per_week, warm_network.reachable_contacts, build.key_ideas."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value as text. Numbers as digits, yes/no as true/false, lists as a JSON array."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from, usually \"voice interview\"."
+          }
+        },
+        "required": [
+          "path",
+          "value",
+          "source"
+        ]
+      },
+      "pre_tool_speech": "off"
+    },
+    {
+      "name": "request_upload",
+      "description": "Open the upload box for a résumé, LinkedIn PDF or Instagram Insights screenshots. Waits until the creator uploads or cancels, then returns what was read.",
+      "expects_response": true,
+      "response_timeout_secs": 120,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "linkedin_pdf",
+              "insights_screenshots"
+            ],
+            "description": "What to upload."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": "connect_instagram",
+      "description": "Look up the creator's public Instagram stats. Only call after they clearly said yes to it.",
+      "expects_response": true,
+      "response_timeout_secs": 90,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "description": "Their Instagram handle, without @."
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "True only if they explicitly agreed."
+          }
+        },
+        "required": [
+          "handle",
+          "consent"
+        ]
+      }
+    },
+    {
+      "name": "share_questionnaire",
+      "description": "Get the link to the short audience questionnaire the creator can share with friends and followers. Also shows it on screen.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "get_progress",
+      "description": "Get the current step, percent complete and the missing fields in priority order.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "pre_tool_speech": "off"
+    },
+    {
+      "name": "run_recommendations",
+      "description": "Build the creator's profile, run the model and return the three fastest products to sell, fastest first. Can take a minute.",
+      "expects_response": true,
+      "response_timeout_secs": -1,
+      "pre_tool_speech": "force",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "choose_product",
+      "description": "Store which of the three picks the creator chose and move to step 4.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "description": "1, 2 or 3."
+          }
+        },
+        "required": [
+          "rank"
+        ]
+      }
+    },
+    {
+      "name": "set_step",
+      "description": "Move the app to a step: about, people, product, build or launch. Returns anything still needed, and a quick win to share.",
+      "expects_response": true,
+      "response_timeout_secs": 90,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "enum": [
+              "about",
+              "people",
+              "product",
+              "build",
+              "launch"
+            ],
+            "description": "The step to move to."
+          }
+        },
+        "required": [
+          "step"
+        ]
+      }
+    },
+    {
+      "name": "show_card",
+      "description": "Show a live card on screen: profile, progress, strength, reach, pick, questionnaire, outline or launch.",
+      "expects_response": true,
+      "response_timeout_secs": 10,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "profile",
+              "progress",
+              "strength",
+              "reach",
+              "pick",
+              "questionnaire",
+              "outline",
+              "launch"
+            ],
+            "description": "Which card."
+          },
+          "data": {
+            "type": "string",
+            "description": "Optional JSON, e.g. {\"rank\": 1} for a pick."
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "pre_tool_speech": "off"
+    }
+  ]
+}

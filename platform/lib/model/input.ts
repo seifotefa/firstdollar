@@ -100,8 +100,8 @@ export function buildModelInput(p: ModelProfile): ModelInput {
   });
   out.candidate_products = candidates;
   if (adjusted) lines.push({ label: "Idea fit", value: `${adjusted} adjusted by your people's answers`, source: "Your people" });
-  if (!candidates.length) missing.push("At least one product idea");
-  else lines.push({ label: "Product ideas", value: `${candidates.length} to compare`, source: p.candidate_products?.length ? "Your profile" : "You" });
+  // No ideas is fine: FirstDollar (ai) generates candidates on the server.
+  if (candidates.length) lines.push({ label: "Product ideas", value: `${candidates.length} to compare`, source: p.candidate_products?.length ? "Your profile" : "You" });
 
   return { profile: out, lines, missing };
 }
