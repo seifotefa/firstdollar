@@ -50,6 +50,7 @@ export function VoiceOrb({
   onTap,
   className,
   decorative = false,
+  tone = "light",
 }: {
   state: OrbState;
   inputLevel?: Level;
@@ -60,10 +61,13 @@ export function VoiceOrb({
   className?: string;
   /** Small indicator use: no button semantics. */
   decorative?: boolean;
+  /** The surface it sits on: "light" (white page, default) deepens the greys and adds a soft shadow. */
+  tone?: "light" | "dark";
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef({ state, inputLevel, outputLevel });
   live.current = { state, inputLevel, outputLevel };
+  const light = tone === "light";
   const box = Math.round(size * 1.35);
   const [reduce] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -100,9 +104,9 @@ export function VoiceOrb({
       // Base sphere: lit from the top, grey toward the bottom.
       const base = o.createRadialGradient(0, -R * 0.38, R * 0.08, 0, R * 0.05, R);
       base.addColorStop(0, "#ffffff");
-      base.addColorStop(0.5, "#f0f0f0");
-      base.addColorStop(0.82, "#d3d3d6");
-      base.addColorStop(1, "#b7b7bc");
+      base.addColorStop(0.5, light ? "#e9e9eb" : "#f0f0f0");
+      base.addColorStop(0.82, light ? "#c4c4c9" : "#d3d3d6");
+      base.addColorStop(1, light ? "#9e9ea5" : "#b7b7bc");
       o.fillStyle = base;
       o.beginPath();
       o.arc(0, 0, R, 0, Math.PI * 2);
@@ -130,7 +134,7 @@ export function VoiceOrb({
       // Bottom shade, top highlight, darker rim for depth.
       const shade = o.createLinearGradient(0, -R, 0, R);
       shade.addColorStop(0, "rgba(255,255,255,0)");
-      shade.addColorStop(1, "rgba(110,110,118,0.32)");
+      shade.addColorStop(1, light ? "rgba(90,90,98,0.42)" : "rgba(110,110,118,0.32)");
       o.fillStyle = shade;
       o.fillRect(-R, -R, R * 2, R * 2);
 
@@ -159,7 +163,7 @@ export function VoiceOrb({
 
       const rim = o.createRadialGradient(0, 0, R * 0.72, 0, 0, R);
       rim.addColorStop(0, "rgba(70,70,78,0)");
-      rim.addColorStop(1, "rgba(70,70,78,0.22)");
+      rim.addColorStop(1, light ? "rgba(60,60,68,0.38)" : "rgba(70,70,78,0.22)");
       o.fillStyle = rim;
       o.fillRect(-R, -R, R * 2, R * 2);
       o.restore();
@@ -259,7 +263,7 @@ export function VoiceOrb({
       document.removeEventListener("visibilitychange", onVisibility);
     };
     // Redraw the static orb when the state changes under reduced motion.
-  }, [size, box, reduce, reduce ? state : null]);
+  }, [size, box, light, reduce, reduce ? state : null]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === " " || e.key === "Enter") {
@@ -273,12 +277,15 @@ export function VoiceOrb({
       {...(decorative
         ? { "aria-hidden": true }
         : { role: "button", tabIndex: 0, "aria-label": LABEL[state], onClick: onTap, onKeyDown: onKey })}
-      className={`relative grid shrink-0 place-items-center rounded-full select-none outline-none ${decorative ? "" : "cursor-pointer focus-visible:ring-1 focus-visible:ring-white/30"} ${className ?? ""}`}
+      className={`relative grid shrink-0 place-items-center rounded-full select-none outline-none ${decorative ? "" : `cursor-pointer focus-visible:ring-1 ${light ? "focus-visible:ring-ink/25" : "focus-visible:ring-white/30"}`} ${className ?? ""}`}
       style={{ width: box, height: box }}
     >
-      <canvas ref={canvas} style={{ width: box, height: box }} />
+      <canvas
+        ref={canvas}
+        style={{ width: box, height: box, filter: light && !decorative ? "drop-shadow(0 18px 28px rgba(0,0,0,0.12))" : undefined }}
+      />
       {state === "muted" && !decorative && (
-        <span className="absolute grid size-8 place-items-center rounded-full bg-white text-ink" style={{ right: box * 0.2, bottom: box * 0.2 }}>
+        <span className={`absolute grid size-8 place-items-center rounded-full ${light ? "bg-ink text-white" : "bg-white text-ink"}`} style={{ right: box * 0.2, bottom: box * 0.2 }}>
           <MicOff className="size-4" strokeWidth={2.25} />
         </span>
       )}

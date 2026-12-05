@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ChatGPT-style voice mode for FirstDollar: a calm dark overlay centred on the dollar orb.
+ * ChatGPT-style voice mode for FirstDollar: a calm white overlay centred on the dollar orb.
  * Desktop: covers the step content (not a new page). Mobile: full screen.
  * Opens by morphing out of the composer's voice button and closes back into it (~250 ms).
  */
@@ -139,19 +139,19 @@ export function VoiceMode({
       role="dialog"
       aria-modal="true"
       aria-label="Voice mode with FirstDollar"
-      className={`fixed inset-0 z-50 flex flex-col bg-ink text-white outline-none transition-opacity sm:absolute ${shown ? "opacity-100" : "opacity-0"}`}
+      className={`fixed inset-0 z-50 flex flex-col bg-white text-ink outline-none transition-opacity sm:absolute ${shown ? "opacity-100" : "opacity-0"}`}
       style={{ transitionDuration: `${MS}ms` }}
     >
       {/* Top strip: progress and what FirstDollar has learned so far. */}
       <div className="mx-auto w-full max-w-[640px] px-6 pt-5">
         <div className="flex items-baseline justify-between gap-4">
-          <p className="eyebrow shrink-0 whitespace-nowrap text-white/50">
+          <p className="eyebrow shrink-0 whitespace-nowrap">
             Step {p.stepNumber} of 5 · {p.percent}%
           </p>
-          <p className="min-w-0 truncate text-[13px] text-white/70">{strip(s)}</p>
+          <p className="min-w-0 truncate text-[13px] text-muted">{strip(s)}</p>
         </div>
-        <div className="mt-2 h-0.5 bg-white/10">
-          <div className="h-0.5 bg-white/70 transition-[width] duration-500" style={{ width: `${p.percent}%` }} />
+        <div className="mt-2 h-0.5 bg-line">
+          <div className="h-0.5 bg-ink transition-[width] duration-500" style={{ width: `${p.percent}%` }} />
         </div>
       </div>
 
@@ -166,19 +166,19 @@ export function VoiceMode({
             onTap={tapOrb}
           />
         </div>
-        <p className="mt-6 text-[15px] font-medium text-white/85" aria-live="polite">
+        <p className="mt-6 text-[15px] font-medium text-ink" aria-live="polite">
           {STATUS[v.phase]}
         </p>
         <div className="mt-3 h-12 max-w-[520px] text-center">
           {last && (
-            <p key={last.i} className="line-clamp-2 animate-rise text-[14px] leading-6 text-white/55">
+            <p key={last.i} className="line-clamp-2 animate-rise text-[14px] leading-6 text-muted">
               {last.role === "user" ? `You: ${last.text}` : last.text}
             </p>
           )}
         </div>
 
         {v.uploadKind && (
-          <label className="mt-4 flex cursor-pointer items-center gap-2 bg-white/10 px-4 py-2.5 text-[13px] font-semibold hover:bg-white/15">
+          <label className="mt-4 flex cursor-pointer items-center gap-2 bg-white px-4 py-2.5 text-[13px] font-semibold shadow-frame hover:bg-hover">
             <Upload className="size-4" strokeWidth={2} />
             {v.uploadKind === "insights_screenshots" ? "Choose screenshots" : "Choose your résumé (PDF)"}
             <input
@@ -190,21 +190,21 @@ export function VoiceMode({
             />
           </label>
         )}
-        {v.error && <p className="mt-3 text-[13px] text-white/60">{v.error}</p>}
+        {v.error && <p className="mt-3 text-[13px] text-danger">{v.error}</p>}
 
         <button
           type="button"
           onClick={() => setTranscript((x) => !x)}
-          className="eyebrow mt-6 text-white/45 hover:text-white"
+          className="eyebrow mt-6 hover:text-ink"
           aria-expanded={transcript}
         >
           {transcript ? "Hide transcript" : "Show transcript"}
         </button>
         {transcript && (
-          <ol className="mt-3 max-h-[34vh] w-full max-w-[560px] space-y-2.5 overflow-y-auto bg-white/5 px-4 py-3 text-[14px] leading-6">
+          <ol className="mt-3 max-h-[34vh] w-full max-w-[560px] space-y-2.5 overflow-y-auto bg-sidebar px-4 py-3 shadow-border text-[14px] leading-6">
             {s.transcript.map((t) => (
-              <li key={t.i} className={t.role === "user" ? "text-white/55" : "text-white/85"}>
-                {t.role === "user" ? <span className="eyebrow mr-2 text-white/40">You</span> : null}
+              <li key={t.i} className={t.role === "user" ? "text-muted" : "text-ink"}>
+                {t.role === "user" ? <span className="eyebrow mr-2 text-faint">You</span> : null}
                 {t.text}
               </li>
             ))}
@@ -221,7 +221,7 @@ export function VoiceMode({
           aria-label={v.isMuted ? "Unmute microphone" : "Mute microphone"}
           title={v.isMuted ? "Unmute" : "Mute"}
           disabled={v.status !== "connected"}
-          className={`grid size-14 place-items-center rounded-full transition-colors disabled:opacity-40 ${v.isMuted ? "bg-white text-ink" : "bg-white/10 hover:bg-white/15"}`}
+          className={`grid size-14 place-items-center rounded-full transition-colors disabled:opacity-40 ${v.isMuted ? "bg-ink text-white" : "bg-hover hover:bg-line"}`}
         >
           {v.isMuted ? <MicOff className="size-5" strokeWidth={2} /> : <Mic className="size-5" strokeWidth={2} />}
         </button>
@@ -230,7 +230,7 @@ export function VoiceMode({
           onClick={() => leave(onType)}
           aria-label="Type instead"
           title="Type instead"
-          className="grid size-14 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/15"
+          className="grid size-14 place-items-center rounded-full bg-hover transition-colors hover:bg-line"
         >
           <Keyboard className="size-5" strokeWidth={2} />
         </button>
@@ -239,7 +239,7 @@ export function VoiceMode({
           onClick={() => leave(onClose)}
           aria-label="End voice mode"
           title="End"
-          className="grid size-14 place-items-center rounded-full bg-danger/25 text-[#ff9aa6] transition-colors hover:bg-danger/40"
+          className="grid size-14 place-items-center rounded-full bg-danger/10 text-danger transition-colors hover:bg-danger/20"
         >
           <X className="size-5" strokeWidth={2.25} />
         </button>
