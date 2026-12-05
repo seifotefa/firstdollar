@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
 import { Logo } from "@/components/shell/Logo";
-import { LIMITS, type Choices, type PublicForm } from "@/lib/ask/form";
+import { cleanContact, LIMITS, type Choices, type PublicForm } from "@/lib/ask/form";
 import type { Question } from "@/lib/ask/questions";
 
 const MAX_PICKS: Partial<Record<Question["kind"], number>> = { traits: 3 };
@@ -21,6 +21,8 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   const [vouchPublic, setVouchPublic] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [introNames, setIntroNames] = useState(["", "", ""]);
+  const [introContacts, setIntroContacts] = useState(["", "", ""]);
+  const [contact, setContact] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -41,6 +43,11 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   const introQ = qs.find((q) => q.kind === "intro");
   const introducing = Boolean(introQ && choices[introQ.id]?.[0] === "introduce");
   const namedSomeone = introducing && introNames.some((n) => n.trim());
+  const badContact = (v: string) => v.trim() !== "" && !cleanContact(v);
+  const contactError =
+    badContact(contact) || (introducing && introNames.some((n, i) => n.trim() && badContact(introContacts[i] ?? "")))
+      ? "That doesn't look like a phone number or an email."
+      : null;
   const next = () => setStep((s) => Math.min(s + 1, total - 1));
   const back = () => setStep((s) => Math.max(s - 1, -1));
 
@@ -57,6 +64,8 @@ export function AskForm({ form }: { form: PublicForm | null }) {
           vouch_public: vouchPublic,
           first_name: firstName,
           intro_names: introducing ? introNames.map((n) => n.trim()).filter(Boolean) : [],
+          intro_contacts: introducing ? introNames.map((n, i) => (n.trim() ? introContacts[i].trim() : null)).filter((c) => c !== null) : [],
+          contact: contact.trim(),
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -84,8 +93,8 @@ export function AskForm({ form }: { form: PublicForm | null }) {
         </h1>
         <p className="mt-5 text-[16px] leading-7 text-muted">
           {degree > 1
-            ? `${qs.length} questions about the work and the price, not about who you know. About half a minute.`
-            : `${name} is working out the first thing to sell online. ${qs.length} quick questions, all taps, about a minute. Your answers go only to ${name}.`}
+            ? `${qs.length} taps, about 30 seconds.`
+            : `${qs.length} taps, about a minute.`}
         </p>
         <button type="button" onClick={next} className="btn btn-primary mt-10 h-14 w-full text-[16px]">
           Start
@@ -171,19 +180,32 @@ export function AskForm({ form }: { form: PublicForm | null }) {
               <p className="mt-3 text-[15px] text-muted">
                 {degree > 1
                   ? "A first name is enough. Nothing is sent to them."
-                  : `First names are enough. Nothing is sent to them: ${name} will ask you before anything goes out.`}
+                  : "First names are enough. Nothing is sent to them."}
               </p>
-              <div className="mt-5 space-y-2">
+              <div className="mt-5 space-y-3">
                 {introNames.map((n, i) => (
-                  <input
-                    key={i}
-                    value={n}
-                    maxLength={LIMITS.intro_name}
-                    onChange={(e) => setIntroNames((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
-                    placeholder={i === 0 ? "e.g. Priya" : "Another name (optional)"}
-                    aria-label={`Person ${i + 1}`}
-                    className="h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
-                  />
+                  <div key={i}>
+                    <input
+                      value={n}
+                      maxLength={LIMITS.intro_name}
+                      onChange={(e) => setIntroNames((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
+                      placeholder={i === 0 ? "e.g. Priya" : "Another name (optional)"}
+                      aria-label={`Person ${i + 1}`}
+                      className="h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
+                    />
+                    {n.trim() && (
+                      <input
+                        value={introContacts[i]}
+                        maxLength={LIMITS.contact}
+                        onChange={(e) => setIntroContacts((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
+                        placeholder={`${n.trim()}'s phone or email (optional)`}
+                        aria-label={`${n.trim()}'s phone or email`}
+                        inputMode="email"
+                        autoComplete="off"
+                        className={`h-10 w-full border-b border-line bg-transparent pl-4 text-[15px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none ${badContact(introContacts[i]) ? "border-danger" : ""}`}
+                      />
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
@@ -191,7 +213,6 @@ export function AskForm({ form }: { form: PublicForm | null }) {
           {degree === 1 ? (
             <>
               <Title>Last one: a line about {name}?</Title>
-              <p className="mt-3 text-[15px] text-muted">Optional. Something a stranger should hear.</p>
               <textarea
                 value={vouch}
                 maxLength={LIMITS.vouch}
@@ -204,7 +225,6 @@ export function AskForm({ form }: { form: PublicForm | null }) {
           ) : (
             <>
               <Title>Your first name</Title>
-              <p className="mt-3 text-[15px] text-muted">Optional. So this answer has a name on the graph.</p>
             </>
           )}
           <input
@@ -226,8 +246,22 @@ export function AskForm({ form }: { form: PublicForm | null }) {
               <span>{name} can show this on their product page{firstName.trim() ? " with my first name" : ""}.</span>
             </label>
           )}
-          {error && <p className="mt-6 text-[14px] font-medium text-danger">{error}</p>}
-          <button type="button" onClick={submit} disabled={sending || (namedSomeone && !firstName.trim())} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
+          <div className="mt-10">
+            <p className="text-[15px] font-bold">Want to hear when it&apos;s out?</p>
+            <p className="mt-1 text-[14px] text-muted">{name} will tell you on launch day.</p>
+            <input
+              value={contact}
+              maxLength={LIMITS.contact}
+              onChange={(e) => setContact(e.target.value)}
+              placeholder="Phone or email"
+              aria-label="Your phone or email"
+              inputMode="email"
+              autoComplete="email"
+              className={`mt-3 h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none ${badContact(contact) ? "border-danger" : ""}`}
+            />
+          </div>
+          {(error || contactError) && <p className="mt-6 text-[14px] font-medium text-danger">{error ?? contactError}</p>}
+          <button type="button" onClick={submit} disabled={sending || !!contactError || (namedSomeone && !firstName.trim())} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
             {sending ? "Sending…" : `Send to ${name}`}
           </button>
         </div>
@@ -273,8 +307,8 @@ function Thanks({ form, responseId }: { form: PublicForm; responseId: string | n
       <h1 className="display mt-8 text-[40px] leading-[0.95]">Sent. Thank you.</h1>
       <p className="mt-4 text-[16px] leading-7 text-muted">
         {last
-          ? `That's as far as this chain goes. ${name} can see you, and who sent you here.`
-          : `${name} will see your answers. You can also send a different, shorter form to someone you know.`}
+          ? "That's the end of the chain."
+          : "Know someone this is for? Send them a shorter version."}
       </p>
       {!last && !link && (
         <button type="button" onClick={spread} disabled={busy || !responseId} className="btn btn-primary mt-8 h-14 w-full text-[16px]">

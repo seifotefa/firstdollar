@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
 import { hours, money, pct } from "@/lib/model/format";
-import type { ModelResult, Ticket } from "@/lib/model/result";
+import type { ModelResult, Referral, Ticket } from "@/lib/model/result";
 import { PRODUCT_TYPES } from "@/lib/model/input";
 import { HowItGotThere } from "./HowItGotThere";
 
@@ -74,6 +74,8 @@ export function Answer({
         {down && <Reason title={down.reason}>{down.label}</Reason>}
       </div>
 
+      {result.referral && <Chain referral={result.referral} name={top.name} />}
+
       {vouch && (
         <p className="mt-5 border-l-[3px] border-ink pl-3 text-[15px] leading-6 italic">
           &ldquo;{vouch.text}&rdquo;
@@ -114,5 +116,29 @@ function Reason({ up, title, children }: { up?: boolean; title?: string; childre
       {up ? <ArrowUp className="size-3.5" strokeWidth={2.5} /> : <ArrowDown className="size-3.5" strokeWidth={2.5} />}
       {children}
     </span>
+  );
+}
+
+/** The referral chain: the people who opted in pass it on, and what that adds. Never changes the pick. */
+function Chain({ referral, name }: { referral: Referral; name: string }) {
+  const t = referral.per_ticket.find((x) => x.name === name);
+  const opted = Math.round(referral.by_hop[0]?.recipients ?? 0);
+  const reached = referral.by_hop.slice(1).reduce((s, h) => s + h.recipients, 0);
+  const lift = t ? t.p_first_sale_with - t.p_first_sale_without : 0;
+  return (
+    <div className="mt-5 px-5 py-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <p className="eyebrow">Passed on by your people</p>
+      <p className="mt-2 text-[15px] leading-6">
+        {opted} want it at launch. Passed on, it reaches about <strong>{Math.round(reached)}</strong> more people:{" "}
+        <strong>{referral.extra_buyers.toFixed(1)}</strong> more buyers
+        {t && lift >= 0.005 ? (
+          <>
+            , first-sale chance {pct(t.p_first_sale_without)} → <strong>{pct(t.p_first_sale_with)}</strong>
+          </>
+        ) : null}
+        .
+      </p>
+      {referral.r < 1 && <p className="mt-1.5 text-[13px] leading-5 text-muted">Chains fade on their own. Ask people by name to pass it on.</p>}
+    </div>
   );
 }

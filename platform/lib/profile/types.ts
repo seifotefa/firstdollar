@@ -5,7 +5,8 @@
  * Moves to /contracts once the ModelResult/Profile contract is agreed.
  */
 
-import type { FormResponse, NetworkNode } from "@/lib/ask/form";
+import type { FormResponse, NetworkNode, ReferralHop } from "@/lib/ask/form";
+import type { Fact } from "./facts";
 import type { BuildDoc } from "@/lib/build/types";
 import type { LaunchPlan } from "@/lib/launch/plan";
 import type { ModelResult } from "@/lib/model/result";
@@ -101,7 +102,18 @@ export type ModelProfile = {
   /** The launch-week plan (step 5). */
   launch?: LaunchPlan | null;
   /** Real results; the model blends them with its prior (worth 5 sales). */
-  past_sales?: { count: number; viewers: number; avg_price: number | null };
+  past_sales?: {
+    count: number;
+    viewers: number;
+    avg_price: number | null;
+    /** Of `count`, sales from contacts messaged directly, and how many were messaged (model/schema.md). */
+    warm_count?: number;
+    warm_asked?: number;
+  };
+  /** Facts about the creator, edited on the Profile page. Absent until they edit one; then their version sticks. */
+  facts?: Fact[];
+  /** Launch week, hop by hop: sent, opened, bought, passed on. Goes to warm_network.referral_observed. */
+  launch_referral?: ReferralHop[] | null;
   [key: string]: unknown;
 };
 

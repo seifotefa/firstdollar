@@ -44,7 +44,13 @@ export type NetworkNode = {
   vouch: string;
   products: { name: string; answer: ProductAnswer }[];
   intros: string[];
+  /** Phone or email for each named intro, where the friend gave one (same order as `intros`). */
+  intro_contacts: (string | null)[];
   intro_mode: "introduce" | "pass_on" | null;
+  /** Their own phone or email, left so the creator can tell them when it launches. Creator-only. */
+  contact: string | null;
+  /** Later hops: what they'd need to believe first ("work", "price", "fit", "no"). */
+  reaction: string | null;
   /** They sent the shorter form one hop further. */
   passed_on: boolean;
   /** Every answer, question first, so the creator can see why. */
@@ -52,12 +58,19 @@ export type NetworkNode = {
 };
 
 /** How this person changes the model's warm network. Later hops are acquaintances, never close. */
-export function hopWeight(n: Pick<NetworkNode, "degree" | "tie">): { label: string; rate: string; why: string } {
-  if (n.degree >= 2) {
+export function hopWeight(n: Pick<NetworkNode, "degree" | "tie" | "contact">): { label: string; rate: string; why: string } {
+  if (n.degree >= 2 && n.contact) {
     return {
       label: "Acquaintance",
       rate: "0.5×",
-      why: "They heard about it through someone else. The model counts them as an acquaintance, at half the rate of a person you can message yourself.",
+      why: "They heard about it through someone else and left a way to reach them, so you can message them yourself. The model counts them as an acquaintance, at half the rate.",
+    };
+  }
+  if (n.degree >= 2) {
+    return {
+      label: "Referral chain",
+      rate: "chain",
+      why: "They heard about it through someone else and you can't message them. The model counts them in the referral chain: they hear about it only if someone passes it on.",
     };
   }
   if (n.tie === "close") return { label: "Close", rate: "2×", why: "A close friend or family. The model counts them at twice the rate." };
@@ -93,7 +106,9 @@ export type FormAnswers = {
   /** How many people they know who'd want it too (forms without an intro question). */
   would_share?: number | null;
   /** People they know whom the creator wants to reach. Null when they said no or skipped. */
-  intro?: { mode: "introduce" | "pass_on"; names: string[] } | null;
+  intro?: { mode: "introduce" | "pass_on"; names: string[]; contacts?: (string | null)[] } | null;
+  /** Their own phone or email: "tell me when it launches". Creator-only, never shown on the product page. */
+  contact?: string | null;
   review?: WouldBuy | null;
   /** Labels of the traits they picked. */
   traits?: string[];
@@ -101,7 +116,18 @@ export type FormAnswers = {
 
 export type FormResponse = FormAnswers & { id: string; form_id: string; created_at: string };
 
-export const LIMITS = { vouch: 400, first_name: 40, intro_name: 40, intro_names: 3 };
+export const LIMITS = { vouch: 400, first_name: 40, intro_name: 40, intro_names: 3, contact: 80 };
+
+/** A phone number (7 to 15 digits) or an email address, cleaned; null when it is neither. */
+export function cleanContact(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim().slice(0, LIMITS.contact);
+  if (!t) return null;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return t.toLowerCase();
+  const digits = t.replace(/[^\d]/g, "");
+  if (digits.length >= 7 && digits.length <= 15 && /^[+\d\s().-]+$/.test(t)) return (t.trim().startsWith("+") ? "+" : "") + digits;
+  return null;
+}
 
 /** Validates a submission against the form's questions. Returns the clean answers or an error. */
 export function parseAnswers(
@@ -153,11 +179,26 @@ export function parseAnswers(
   const share = first("share")?.opt.value ?? null;
   const review = (first("review")?.opt.id as WouldBuy | undefined) ?? null;
   const introMode = first("intro")?.opt.id;
-  const introNames =
-    introMode === "introduce"
-      ? [...new Set((Array.isArray(r.intro_names) ? r.intro_names : []).map((n) => text(n, LIMITS.intro_name)).filter(Boolean))].slice(0, LIMITS.intro_names)
-      : [];
-  const intro = introMode === "introduce" || introMode === "pass_on" ? { mode: introMode as "introduce" | "pass_on", names: introNames } : null;
+  // Names and their optional phone/email, kept in step; a repeated name keeps its first contact.
+  const rawNames = Array.isArray(r.intro_names) ? r.intro_names : [];
+  const rawContacts = Array.isArray(r.intro_contacts) ? r.intro_contacts : [];
+  const introPeople: { name: string; contact: string | null }[] = [];
+  if (introMode === "introduce") {
+    rawNames.forEach((n, i) => {
+      const name = text(n, LIMITS.intro_name);
+      if (!name || introPeople.some((p) => p.name.toLowerCase() === name.toLowerCase())) return;
+      if (introPeople.length < LIMITS.intro_names) introPeople.push({ name, contact: cleanContact(rawContacts[i]) });
+    });
+  }
+  const introNames = introPeople.map((p) => p.name);
+  const introContacts = introPeople.map((p) => p.contact);
+  const intro =
+    introMode === "introduce" || introMode === "pass_on"
+      ? { mode: introMode as "introduce" | "pass_on", names: introNames, ...(introContacts.some(Boolean) ? { contacts: introContacts } : {}) }
+      : null;
+  if (typeof r.contact === "string" && r.contact.trim() && !cleanContact(r.contact)) {
+    return { ok: false, error: "That doesn't look like a phone number or an email." };
+  }
   const firstName = text(r.first_name, LIMITS.first_name).split(/\s+/)[0] ?? "";
   if (introNames.length && !firstName) return { ok: false, error: "Add your first name, so they know who's introducing them." };
 
@@ -175,6 +216,7 @@ export function parseAnswers(
       product_interest,
       would_share: share,
       intro,
+      contact: cleanContact(r.contact),
       review,
       traits: labels("traits").slice(0, 3),
     },
@@ -257,28 +299,70 @@ export function summarise(responses: FormResponse[]): AskSummary {
 }
 
 /**
+ * How much one answer moves an idea's fit, by who gave it. Close friends and
+ * family say yes to be kind, so their answer counts for half; a friend 0.75;
+ * someone who has only met the creator, a follower, or a stranger a hop out
+ * counts in full. (Platform assumption, flagged to data-agent.)
+ */
+export const FIT_WEIGHT: Record<Tie, number> = { close: 0.5, friend: 0.75, acquaintance: 1, follower: 1 };
+const FIT_SCORE: Record<ProductAnswer, number> = { yes: 1, maybe: 0.6, free: 0.2, no: 0 };
+const nameKey = (s: string) => s.trim().toLowerCase();
+
+export type FitTally = Map<string, { weight: number; score: number; n: number; cold: number }>;
+
+/**
+ * Every "would you pay for this?" answer, per product: the creator's own link
+ * (weighted by tie) and the later hops (strangers, full weight). Later hops
+ * answer about the offer in the pitch, keyed by its name.
+ */
+export function fitTallies(responses: FormResponse[], hops: NetworkNode[] = []): FitTally {
+  const t: FitTally = new Map();
+  const add = (product: string, w: number, a: ProductAnswer, cold: boolean) => {
+    const k = nameKey(product);
+    if (!k || !(a in FIT_SCORE)) return;
+    const row = t.get(k) ?? { weight: 0, score: 0, n: 0, cold: 0 };
+    row.weight += w;
+    row.score += w * FIT_SCORE[a];
+    row.n += 1;
+    if (cold) row.cold += 1;
+    t.set(k, row);
+  };
+  for (const r of responses) {
+    for (const [name, a] of Object.entries(r.product_interest ?? {})) add(name, FIT_WEIGHT[r.tie] ?? 1, a, false);
+  }
+  for (const n of hops) {
+    if (n.degree < 2) continue;
+    for (const p of n.products) add(p.name, 1, p.answer, true);
+  }
+  return t;
+}
+
+/**
  * A product's fit from the form, blended with the fit it already has.
- * Each answer scores yes 1, maybe 0.6, free-only 0.2, no 0; the form's mean
- * gets weight n against a prior worth 5 answers, so a couple of friends
- * nudge the fit and twenty move it. Null when nobody answered for it.
+ * Each answer scores yes 1, maybe 0.6, free-only 0.2, no 0, weighted by who
+ * gave it (FIT_WEIGHT); the form's weighted mean gets the answers' total
+ * weight against a prior worth 5 answers, so a couple of friends nudge the
+ * fit and twenty strangers move it. Null when nobody answered for it.
  */
 export function formFit(
-  summary: AskSummary,
+  tally: FitTally,
   product: string,
   prior: { mean: number; sd: number },
 ): { mean: number; sd: number; source: string } | null {
-  const p = summary.products.find((x) => x.name === product);
-  if (!p || !p.answered) return null;
-  const score = (p.yes + 0.6 * p.maybe + 0.2 * p.free) / p.answered;
+  const p = tally.get(nameKey(product));
+  if (!p || !p.n || p.weight <= 0) return null;
   const k = 5;
-  const mean = (prior.mean * k + score * p.answered) / (k + p.answered);
-  const sd = Math.max(0.08, prior.sd * Math.sqrt(k / (k + p.answered)));
+  const mean = (prior.mean * k + p.score) / (k + p.weight);
+  const sd = Math.max(0.08, prior.sd * Math.sqrt(k / (k + p.weight)));
   return {
     mean: Math.round(Math.min(0.97, Math.max(0.03, mean)) * 1000) / 1000,
     sd: Math.round(sd * 1000) / 1000,
-    source: `form, ${p.answered} answer${p.answered === 1 ? "" : "s"}`,
+    source: `form, ${p.n} answer${p.n === 1 ? "" : "s"}${p.cold ? ` (${p.cold} a hop out)` : ""}, close friends at half weight`,
   };
 }
+
+/** Observed figures for one hop of the launch (model/schema.md, warm_network.referral_observed). */
+export type ReferralHop = { hop: number; sent: number; opened: number; bought: number; reshared: number };
 
 export type WarmNetwork = {
   known_personally_share: number;
@@ -287,46 +371,96 @@ export type WarmNetwork = {
   acquaintance_contacts?: number;
   source: string;
   notes: string;
+  /** The model's referral chain (model/referral.py): people who opted in, who pass it on. */
+  referral?: { enabled: boolean; opted_in_contacts: number } | null;
+  referral_observed?: ReferralHop[] | null;
 };
+
+/** Keeps the observed hops the model accepts: 1, 2, 3 in order, opened <= sent, bought and reshared <= opened. */
+export function cleanObserved(rows: ReferralHop[] | null | undefined): ReferralHop[] | null {
+  const out: ReferralHop[] = [];
+  for (const r of rows ?? []) {
+    const w = (v: number) => Math.max(0, Math.round(Number(v) || 0));
+    const sent = w(r.sent);
+    if (!sent) break;
+    const opened = Math.min(sent, w(r.opened));
+    out.push({ hop: out.length + 1, sent, opened, bought: Math.min(opened, w(r.bought)), reshared: Math.min(opened, w(r.reshared)) });
+  }
+  return out.length ? out : null;
+}
+
+/**
+ * Who is further out than the creator's own link: people who answered a later
+ * hop, and people anyone named for an intro (minus those who then answered).
+ * Those with a phone or email can be messaged; the rest are the referral chain.
+ */
+export function reachOf(responses: FormResponse[], hops: NetworkNode[]) {
+  const later = hops.filter((n) => n.degree >= 2);
+  const answered = new Set(later.map((n) => nameKey(n.name)).filter((n) => n && n !== "someone"));
+  const seen = new Set<string>();
+  const named = [
+    ...responses.flatMap((r) => (r.intro?.names ?? []).map((name, i) => ({ name, contact: r.intro?.contacts?.[i] ?? null }))),
+    ...later.flatMap((n) => n.intros.map((name, i) => ({ name, contact: n.intro_contacts?.[i] ?? null }))),
+  ].filter((x) => {
+    if (answered.has(nameKey(x.name))) return false;
+    const k = x.contact ?? `name:${nameKey(x.name)}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const laterReach = later.filter((n) => n.contact);
+  const namedReach = named.filter((x) => x.contact);
+  return { later, named, laterReach, namedReach, chain: later.length - laterReach.length + named.length - namedReach.length };
+}
 
 /**
  * The model's `warm_network` block (model/schema.md) from the creator's own
- * count of people they can message plus the form answers.
+ * count of people they can message, the form answers, and the referral tree.
  *
- * - reachable_contacts: the creator's number, never fewer than the people who
- *   answered and know them personally.
- * - close / acquaintance split: counted from the answers (a floor; the rest of
- *   the contacts count at the neutral 1x).
- * - intros: people friends named and can introduce. Friends of friends, so
- *   they go into acquaintance_contacts (0.5x) and add the same count to
- *   reachable_contacts, as data-agent asked.
- * - known_personally_share: contacts / (contacts + typical views per post), an
- *   estimate of how much of a launch's reach already knows the creator. With no
- *   audience it is 1.0, as in the model's zero_audience example.
+ * Reachable contacts are people the creator can message directly:
+ * - their own number, never fewer than the people who answered and know them;
+ * - plus followers who answered and left a phone or email;
+ * - plus anyone further out with a phone or email: a later-hop person who left
+ *   theirs, or a named intro whose friend gave one. They count as
+ *   acquaintances (0.5x).
+ *
+ * Everyone further out without a way to reach them is not a contact. They are
+ * what the referral chain models: `referral.opted_in_contacts` are the people
+ * who said they'd want it or asked to hear at launch, and the model simulates
+ * them passing it on, hop by hop (model/referral.py).
+ *
+ * known_personally_share: contacts / (contacts + typical views per post), an
+ * estimate of how much of a launch's reach already knows the creator. With no
+ * audience it is 1.0, as in the model's zero_audience example.
  */
 export function toWarmNetwork(
   responses: FormResponse[],
   reachable: number | null | undefined,
   typicalViews: number | null | undefined,
   hops: NetworkNode[] = [],
+  observed: ReferralHop[] | null = null,
 ): WarmNetwork | null {
   const s = summarise(responses);
-  const later = hops.filter((n) => n.degree >= 2);
-  const answered = new Set(later.map((n) => n.name.trim().toLowerCase()).filter((n) => n && n !== "someone"));
-  const stillNamed = responses.flatMap((r) => r.intro?.names ?? []).filter((n) => !answered.has(n.trim().toLowerCase()));
-  // A named intro who already answered a later hop is that hop, not a second person.
-  const extra = stillNamed.length + later.length;
+  const { later, named, laterReach, namedReach } = reachOf(responses, hops);
+  const followersReach = responses.filter((r) => r.tie === "follower" && r.contact).length;
+  const chainOnly = later.length - laterReach.length + named.length - namedReach.length;
+
   const direct = Math.max(Math.round(reachable ?? 0), s.know_personally);
-  const contacts = direct + extra;
+  const extra = laterReach.length + namedReach.length;
+  const contacts = direct + followersReach + extra;
   if (contacts <= 0) return null;
   const acquaintances = s.acquaintance + extra;
   const views = Math.max(0, typicalViews ?? 0);
   const share = Math.round((contacts / (contacts + views)) * 1000) / 1000;
-  const shown = later.slice(0, 8).map((n) => {
-    const via = n.parent === "you" ? "you" : (hops.find((p) => p.id === n.parent)?.name ?? "someone");
-    const want = n.would_buy === "yes" ? "would want it" : n.would_buy === "maybe" ? "might want it" : n.would_buy === "no" ? "said it isn't for them" : "didn't say";
-    return `${n.name} through ${via} (${want})`;
-  });
+
+  // Opted in: answered the creator's link and would want it (or left a way to tell them), plus later hops who left one.
+  const opted = responses.filter((r) => r.would_buy === "yes" || r.would_buy === "maybe" || !!r.contact).length + laterReach.length;
+  // After launch, the people actually messaged at hop 1 are the opted-in group when the form has fewer.
+  const seen1 = cleanObserved(observed);
+  const optedIn = Math.min(contacts, Math.max(opted, seen1?.[0]?.sent ?? 0));
+  const referral = optedIn > 0 ? { enabled: true, opted_in_contacts: optedIn } : null;
+  const obs = referral ? seen1 : null;
+
   return {
     known_personally_share: share,
     reachable_contacts: contacts,
@@ -335,14 +469,18 @@ export function toWarmNetwork(
     source: s.n || later.length ? "form" : "creator estimate",
     notes:
       `${direct} people the creator can message directly` +
-      (stillNamed.length ? `, plus ${stillNamed.length} named and not heard from yet (acquaintances)` : "") +
-      (later.length ? `, plus ${later.length} who answered a hop out (acquaintances): ${shown.join("; ")}${later.length > shown.length ? `; and ${later.length - shown.length} more` : ""}` : "") +
+      (followersReach ? `, plus ${followersReach} follower${followersReach === 1 ? "" : "s"} who left a phone or email` : "") +
+      (extra ? `, plus ${extra} further out with a phone or email (acquaintances)` : "") +
+      (chainOnly ? `. ${chainOnly} more heard about it through someone else and can't be messaged: the referral chain, not contacts` : "") +
       (s.n
         ? `. ${s.n} answered the creator's own link (${s.close} close, ${s.acquaintance} acquaintances, ` +
           `${s.would_buy_yes} would buy, ${s.would_buy_maybe} maybe` +
           (s.median_price != null ? `, median price named $${s.median_price}` : "") +
           ")"
         : "") +
+      (referral ? `. ${optedIn} opted in to hear at launch` : "") +
       ".",
+    referral,
+    ...(obs ? { referral_observed: obs } : {}),
   };
 }

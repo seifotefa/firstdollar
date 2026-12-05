@@ -303,7 +303,7 @@ function UploadBox({ kind, onFiles }: { kind: string; onFiles: (f: FileList | nu
       <label className="mt-3 flex cursor-pointer flex-col items-center gap-2 border border-dashed border-line-strong px-4 py-7 text-center hover:bg-hover">
         <Upload className="size-5" strokeWidth={2} />
         <span className="text-[14px] font-semibold">{screenshots ? "Choose screenshots" : "Choose a PDF"}</span>
-        <span className="text-[12px] text-muted">{screenshots ? "Countries, ages, gender. Up to 6 images." : "Up to 5 MB. FirstDollar skips what it already covers."}</span>
+        <span className="text-[12px] text-muted">{screenshots ? "Countries, ages, gender. Up to 6 images." : "PDF, up to 5 MB."}</span>
         <input
           type="file"
           className="sr-only"
@@ -342,7 +342,6 @@ function CopyLink({ link }: { link: string }) {
   return (
     <div className="animate-rise bg-white px-5 py-5 shadow-frame">
       <p className="eyebrow">Share with your people</p>
-      <p className="mt-2 text-[14px] text-muted">A two-minute form. Their answers go straight into your plan.</p>
       <div className="mt-4 flex items-center gap-2">
         <code className="min-w-0 flex-1 truncate bg-hover px-3 py-2.5 font-mono text-[13px]">{link}</code>
         <button

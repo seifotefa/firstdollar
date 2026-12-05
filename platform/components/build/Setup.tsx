@@ -123,22 +123,21 @@ export function Setup() {
           <LayoutList className="size-5" strokeWidth={2} />
           <p className="mt-4 text-[16px] font-bold">Start from the {format.label} structure</p>
           <p className="mt-1 text-[13px] leading-5 text-muted group-hover:text-white/70">
-            {format.sections(ticket.name).length} sections, each with notes on what goes there. Instant.
+            {format.sections(ticket.name).length} sections.
           </p>
         </button>
         <button type="button" disabled={busy} onClick={plan} className="cut bg-ink p-5 text-left text-white transition-opacity hover:opacity-90 disabled:opacity-70">
           {busy ? <Loader2 className="size-5 animate-spin" strokeWidth={2} /> : <Sparkles className="size-5" strokeWidth={2} />}
           <p className="mt-4 text-[16px] font-bold">{busy ? "Planning around what you know…" : "Plan it around what you know"}</p>
           <p className="mt-1 text-[13px] leading-5 text-white/60">
-            The assistant reads your interview and plans sections only you could write. About 20 seconds.
+            Sections built from your interview.
           </p>
         </button>
       </div>
       {error && <p className="mt-4 text-[14px] text-danger">{error}</p>}
 
       <p className="mt-10 max-w-[560px] text-[13px] leading-5 text-muted">
-        You write it; the assistant edits, asks questions and drafts from your answers. It never makes up facts about you: anything it
-        doesn&apos;t know shows up as a red <span className="gap">[ADD: …]</span> for you to fill in.
+        Anything the assistant doesn&apos;t know shows up as <span className="gap">[ADD: …]</span>.
       </p>
     </div>
   );

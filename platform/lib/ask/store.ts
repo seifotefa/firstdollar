@@ -209,7 +209,10 @@ export async function getNetwork(formId: string, secret: string): Promise<{ node
         vouch: r.vouch ?? "",
         products: Object.entries(r.product_interest ?? {}).map(([name, answer]) => ({ name, answer })),
         intros: r.intro?.names ?? [],
+        intro_contacts: (r.intro?.names ?? []).map((_, i) => r.intro?.contacts?.[i] ?? null),
         intro_mode: r.intro?.mode ?? null,
+        contact: r.contact ?? null,
+        reaction: r.choices?.react?.[0] ?? null,
         passed_on: !!form.passes?.some((p) => p.response_id === r.id),
         said: saidOf(form, r),
       });

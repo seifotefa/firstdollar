@@ -114,12 +114,12 @@ function Body() {
           <button type="button" disabled={writing} onClick={() => create(true)} className="cut bg-ink p-5 text-left text-white hover:opacity-90 disabled:opacity-70">
             {writing ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" strokeWidth={2} />}
             <p className="mt-4 text-[16px] font-bold">{writing ? "Writing your week…" : "Write my launch week"}</p>
-            <p className="mt-1 text-[13px] leading-5 text-white/60">Every message and post, written from your interview and your product. About 30 seconds.</p>
+            <p className="mt-1 text-[13px] leading-5 text-white/60">Every message and post, from your interview.</p>
           </button>
           <button type="button" disabled={writing} onClick={() => create(false)} className="group shadow-frame p-5 text-left hover:bg-ink hover:text-white disabled:opacity-40">
             <Check className="size-5" strokeWidth={2} />
             <p className="mt-4 text-[16px] font-bold">Start from the checklist</p>
-            <p className="mt-1 text-[13px] leading-5 text-muted group-hover:text-white/70">The same week with fill-in-the-blank messages. Instant.</p>
+            <p className="mt-1 text-[13px] leading-5 text-muted group-hover:text-white/70">Fill-in-the-blank messages.</p>
           </button>
         </div>
       ) : (
@@ -201,7 +201,7 @@ function Forecast({
         })}
       </div>
       <p className="mt-3 text-[12px] leading-5 text-faint">
-        Black bars are push days, when the model expects the most sales. Tap a day to open it. Under each day: about the chance of at least one sale by then.
+        Black bars are push days. Under each day: chance of a sale by then.
       </p>
     </div>
   );
@@ -219,7 +219,7 @@ function Settings({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan
           className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
         />
         <span className="mt-1.5 block text-[12px] leading-5 text-muted">
-          Paste a Stan store link when you have one. This app doesn&apos;t create the store. Until you paste a link, messages keep a blank where the link goes.
+          Paste your Stan store link. Until then, messages keep a blank for it.
         </span>
       </label>
       <label className="block">
@@ -485,7 +485,7 @@ function Finish() {
       <p className="eyebrow text-white/50">End of launch week</p>
       <h2 className="display mt-3 text-[30px] leading-none sm:text-[36px]">Done the week?</h2>
       <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-white/70">
-        Next, track what came of it: your sales, the intros your friends made, and what the model picks next.
+        Next: log your sales and intros.
       </p>
       <button
         type="button"

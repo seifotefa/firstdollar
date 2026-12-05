@@ -13,6 +13,7 @@
 import { buildProfile, type InterviewState } from "@firstdollar/ai";
 import type { ModelProfile } from "@/lib/profile/types";
 import { buildModelInput } from "./input";
+import { factsText } from "@/lib/profile/facts";
 
 export type BuiltInput = { profile: Record<string, unknown>; missing: string[]; extracted: boolean };
 
@@ -22,7 +23,9 @@ export async function buildForModel(p: ModelProfile): Promise<BuiltInput> {
   const interview = Object.fromEntries(
     Object.entries(p.interview ?? {}).filter(([, v]) => typeof v === "string" && v.trim()),
   ) as Record<string, string>;
-  if (!Object.keys(interview).length || p.factors) return { profile: base.profile, missing, extracted: false };
+  // Facts the creator edited on the Profile page: sent as a document, and they win over the chat.
+  const facts = p.facts?.length ? factsText(p.facts) : "";
+  if ((!Object.keys(interview).length && !facts) || p.factors) return { profile: base.profile, missing, extracted: false };
 
   const state: InterviewState = {
     sessionId: "platform",
@@ -30,7 +33,10 @@ export async function buildForModel(p: ModelProfile): Promise<BuiltInput> {
     answers: interview,
     current: null,
     followedUp: [],
-    documents: p.resume?.text ? [{ name: p.resume.file_name, text: p.resume.text }] : [],
+    documents: [
+      ...(facts ? [{ name: "Facts the creator checked and corrected (these override the interview where they differ)", text: facts }] : []),
+      ...(p.resume?.text ? [{ name: p.resume.file_name, text: p.resume.text }] : []),
+    ],
     audienceKnown: true,
     done: true,
   };
