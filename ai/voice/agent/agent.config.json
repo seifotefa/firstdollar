@@ -4,8 +4,8 @@
   "llm": "claude-haiku-5-5",
   "voice_id_default": "cgSgspJ2msm6clMCkdW9",
   "turn": {
-    "turn_eagerness": "patient",
-    "turn_timeout": 10
+    "turn_eagerness": "normal",
+    "turn_timeout": 7
   },
   "asr_keywords": [
     "FirstDollar",
