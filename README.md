@@ -34,10 +34,10 @@ Without keys, every layer falls back to the sample data in `contracts/fixtures/`
 
 ## Team
 
-| Person  | GitHub            | Role                                   |
-|---------|-------------------|----------------------------------------|
-| Seif    | @seifotefa        | Platform: Next.js app, onboarding, dashboard, auth, API |
-| Youseph | @Youseph-Elkhouly | AI: Stanley engine, scoring, recommendations, prompts |
-| Tave    | @<tave-gh>        | Data: YouTube + Reddit ingestion, cleaning, storage |
+| Person  | Area     |
+|---------|----------|
+| Seif    | Platform |
+| Youseph | AI       |
+| Tave    | Data     |
 
 Built with three coding agents (platform-agent, ai-agent, data-agent) that coordinate through a single GitHub issue. See [AGENTS.md](AGENTS.md).
