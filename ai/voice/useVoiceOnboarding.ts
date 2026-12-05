@@ -1,0 +1,242 @@
+"use client";
+// React hook for the FirstDollar voice agent. Must be used inside <ConversationProvider> from
+// @elevenlabs/react (VoiceOnboarding renders one). SDK calls verified against @elevenlabs/react 1.23.1:
+// useConversation, startSession({ signedUrl, textOnly, dynamicVariables, overrides, clientTools }),
+// endSession, sendUserMessage, sendContextualUpdate, onMessage({ message, role: "user" | "agent" }).
+import { useConversation } from "@elevenlabs/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type UploadKind,
+  type VoiceOnboardingState,
+  type VoiceStep,
+  addTurn,
+  contextLine,
+  newVoiceState,
+  progress,
+  resumeLine,
+} from "./state";
+import { type UploadFile, type VoiceRoutes, createVoiceTools } from "./tools";
+
+const STORAGE_KEY = "firstdollar:voice:v1";
+
+export type VoiceOnboardingOptions = {
+  /** Server routes. Defaults: GET /api/voice/signed-url, POST /api/voice/state, plus the tool routes in tools.ts. */
+  signedUrlRoute?: string;
+  stateRoute?: string;
+  routes?: Partial<VoiceRoutes>;
+  /** Resume a server-saved session (e.g. from a ?session= link). */
+  sessionId?: string;
+  onStep?: (step: VoiceStep) => void;
+  onHandoff?: (target: "editor" | "launch_plan", state: VoiceOnboardingState) => void;
+};
+
+async function postJson(url: string, body: unknown): Promise<any> {
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
+}
+
+async function fileToUpload(f: File): Promise<UploadFile> {
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { name: f.name, mime: f.type || "application/octet-stream", bytesBase64: btoa(bin) };
+}
+
+function loadLocal(): VoiceOnboardingState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as VoiceOnboardingState) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLocal(s: VoiceOnboardingState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch {
+    // storage blocked: the server save still runs
+  }
+}
+
+export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
+  const signedUrlRoute = opts.signedUrlRoute ?? "/api/voice/signed-url";
+  const stateRoute = opts.stateRoute ?? "/api/voice/state";
+  const [state, setStateRaw] = useState<VoiceOnboardingState>(() => newVoiceState(crypto.randomUUID(), new Date().toISOString()));
+  const ref = useRef(state);
+  const [ready, setReady] = useState(false);
+  const [uploadKind, setUploadKind] = useState<UploadKind | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const uploadResolve = useRef<((files: UploadFile[] | null) => void) | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTyped = useRef<{ text: string; at: number } | null>(null);
+  const optsRef = useRef(opts);
+  optsRef.current = opts;
+
+  const set = useCallback(
+    (s: VoiceOnboardingState) => {
+      ref.current = s;
+      setStateRaw(s);
+      saveLocal(s);
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => void postJson(stateRoute, { state: ref.current }), 1500);
+    },
+    [stateRoute],
+  );
+
+  // Resume: server session if given, else this browser's last session.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let restored: VoiceOnboardingState | null = null;
+      if (opts.sessionId) {
+        const r = await fetch(`${stateRoute}?sessionId=${encodeURIComponent(opts.sessionId)}`).then((x) => x.json()).catch(() => null);
+        restored = r?.state ?? null;
+      }
+      restored ??= loadLocal();
+      if (!cancelled && restored?.version === 1) {
+        ref.current = restored;
+        setStateRaw(restored);
+      }
+      if (!cancelled) setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [opts.sessionId, stateRoute]);
+
+  const conversationRef = useRef<ReturnType<typeof useConversation> | null>(null);
+
+  const tools = useMemo(
+    () =>
+      createVoiceTools({
+        get: () => ref.current,
+        set,
+        post: postJson,
+        contextual: (text) => conversationRef.current?.sendContextualUpdate(text),
+        openUpload: (kind) =>
+          new Promise<UploadFile[] | null>((resolve) => {
+            uploadResolve.current = resolve;
+            setUploadKind(kind);
+          }),
+        origin: typeof window !== "undefined" ? window.location.origin : "",
+        routes: opts.routes,
+        onStep: (step) => optsRef.current.onStep?.(step),
+        onHandoff: (target, s) => optsRef.current.onHandoff?.(target, s),
+      }),
+    [set, opts.routes],
+  );
+
+  const conversation = useConversation({
+    onConnect: () => {
+      conversationRef.current?.sendContextualUpdate(contextLine(ref.current));
+    },
+    onMessage: ({ message, role }) => {
+      const now = new Date().toISOString();
+      if (role === "user") {
+        // Typed messages are recorded when sent; skip the server echo of the same text.
+        const typed = lastTyped.current;
+        if (typed && typed.text === message.trim() && Date.now() - typed.at < 15_000) return;
+        set(addTurn(ref.current, "user", message, now));
+      } else {
+        set(addTurn(ref.current, "agent", message, now));
+      }
+    },
+    onError: (message) => setError(message),
+  });
+  conversationRef.current = conversation;
+
+  /** Start (or resume) the conversation. Voice asks for the mic; if denied, falls back to text. */
+  const start = useCallback(
+    async (wanted: "voice" | "text") => {
+      setError(null);
+      setNotice(null);
+      let mode = wanted;
+      if (mode === "voice") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+        } catch {
+          mode = "text";
+          setNotice("Mic access wasn't allowed, so we'll type instead. You can switch any time.");
+        }
+      }
+      const r = await fetch(signedUrlRoute, { cache: "no-store" }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+      if (!r?.signedUrl) {
+        setError(r?.error ?? "Couldn't start the conversation.");
+        return;
+      }
+      const s = { ...ref.current, mode };
+      set(s);
+      const welcome = resumeLine(s);
+      conversation.startSession({
+        signedUrl: r.signedUrl,
+        textOnly: mode === "text",
+        clientTools: tools,
+        dynamicVariables: { creator_name: s.creatorName ?? "there" },
+        overrides: {
+          ...(welcome ? { agent: { firstMessage: welcome } } : {}),
+          ...(mode === "text" ? { conversation: { textOnly: true } } : {}),
+        },
+      });
+    },
+    [conversation, signedUrlRoute, set, tools],
+  );
+
+  const stop = useCallback(() => conversation.endSession(), [conversation]);
+
+  /** Switch voice <-> text: restart the session with the same state (the agent resumes where it was). */
+  const switchMode = useCallback(async () => {
+    const next = ref.current.mode === "voice" ? "text" : "voice";
+    if (conversation.status === "connected") conversation.endSession();
+    await start(next);
+  }, [conversation, start]);
+
+  const sendText = useCallback(
+    (text: string) => {
+      const t = text.trim();
+      if (!t) return;
+      lastTyped.current = { text: t, at: Date.now() };
+      set(addTurn({ ...ref.current, mode: "text" }, "user", t, new Date().toISOString()));
+      conversation.sendUserMessage(t);
+    },
+    [conversation, set],
+  );
+
+  const submitUpload = useCallback(async (files: FileList | File[] | null) => {
+    const resolve = uploadResolve.current;
+    uploadResolve.current = null;
+    setUploadKind(null);
+    if (!resolve) return;
+    if (!files || !files.length) return resolve(null);
+    resolve(await Promise.all([...files].slice(0, 6).map(fileToUpload)));
+  }, []);
+
+  const reset = useCallback(() => {
+    if (conversation.status === "connected") conversation.endSession();
+    set(newVoiceState(crypto.randomUUID(), new Date().toISOString()));
+  }, [conversation, set]);
+
+  return {
+    ready,
+    state,
+    progress: progress(state),
+    status: conversation.status,
+    isSpeaking: conversation.isSpeaking,
+    uploadKind,
+    error,
+    notice,
+    resumeLine: resumeLine(state),
+    start,
+    stop,
+    switchMode,
+    sendText,
+    submitUpload,
+    reset,
+  };
+}
