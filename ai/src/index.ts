@@ -13,5 +13,13 @@ export {
   type FirstDollarResponse,
   type Relationship,
 } from "./ask";
-export { recommendOne, timeToFirstDollar, ProfileIncompleteError, type Recommendation } from "./recommend";
+export {
+  recommendTop3,
+  recommendOne,
+  timeToFirstDollar,
+  ProfileIncompleteError,
+  type RecommendResult,
+  type RecommendedProduct,
+  type Recommendation,
+} from "./recommend";
 export * from "./http";

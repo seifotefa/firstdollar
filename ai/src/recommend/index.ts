@@ -1,4 +1,5 @@
-// recommendOne: generate candidates, run the model, return ONE product: the quickest path to a first dollar.
+// recommendTop3: generate candidates, run the model, return the 3 quickest, genuinely different paths
+// to a first dollar. recommendOne is a thin wrapper kept until platform migrates.
 import { runModel } from "../model";
 import { type CandidateProduct, type ModelResult, type Profile, type ProfileInput, ProfileSchema, type Ticket } from "../types";
 import { generateCandidates, scoreFit } from "./candidates";
@@ -9,6 +10,23 @@ const MAX_FIX_ROUNDS = 3;
 
 export type { ProfileInput } from "../types";
 
+export type RecommendedProduct = {
+  rank: 1 | 2 | 3;
+  product: CandidateProduct;
+  ticket: Ticket;
+  timeToFirstDollarDays: number;
+  pFirstSale: number;
+  expectedRevenue30d: number;
+  creatorHours: number;
+  why: string[];
+  slow?: boolean;
+  /** Set when this pick doesn't meet the bar (in budget, ≥50% chance) and only fills a slot. */
+  note?: string;
+};
+
+export type RecommendResult = { products: RecommendedProduct[]; modelResult: ModelResult; profile: Profile; note?: string };
+
+/** @deprecated use RecommendResult (recommendTop3). Kept until platform migrates. */
 export type Recommendation = {
   product: CandidateProduct;
   ticket: Ticket;
@@ -133,10 +151,8 @@ function whyFor(profile: Profile, product: CandidateProduct, t: Ticket, timing: 
   return why.slice(0, 3);
 }
 
-export async function recommendOne(
-  input: ProfileInput,
-  opts: { candidates?: "generate" | "profile" } = {},
-): Promise<Recommendation> {
+/** Generate candidates (unless the profile brings its own), run the model, auto-fix 400s. */
+async function runCandidates(input: ProfileInput, opts: { candidates?: "generate" | "profile" }): Promise<{ profile: Profile; result: ModelResult }> {
   const pre = precheck(input);
   if (pre.length) throw new ProfileIncompleteError(pre, pre.map(questionFor));
 
@@ -159,58 +175,95 @@ export async function recommendOne(
     },
   });
 
-  let result: ModelResult | null = null;
-  for (let round = 0; round < MAX_FIX_ROUNDS && !result; round++) {
+  for (let round = 0; round < MAX_FIX_ROUNDS; round++) {
     const run = await runModel(profile);
-    if (run.ok) result = run.result;
-    else if ("error" in run) throw new Error(run.error);
-    else {
-      const fixed = autoFix(profile, run.problems);
-      if (fixed.unresolved.length) throw new ProfileIncompleteError(fixed.unresolved, fixed.unresolved.map(questionFor));
-      profile = fixed.profile;
-    }
+    if (run.ok) return { profile, result: run.result };
+    if ("error" in run) throw new Error(run.error);
+    const fixed = autoFix(profile, run.problems);
+    if (fixed.unresolved.length) throw new ProfileIncompleteError(fixed.unresolved, fixed.unresolved.map(questionFor));
+    profile = fixed.profile;
   }
-  if (!result) throw new Error("the model kept rejecting the profile after automatic fixes");
+  throw new Error("the model kept rejecting the profile after automatic fixes");
+}
 
+type Scored = { t: Ticket; timing: ReturnType<typeof timeToFirstDollar> };
+
+const sameKind = (a: Ticket, b: Ticket) =>
+  a.type === b.type && (a.target_segment ?? "all segments") === (b.target_segment ?? "all segments");
+
+function fillNote(t: Ticket): string {
+  const reasons: string[] = [];
+  if (!t.within_time_budget) reasons.push(t.budget_flag ? `over your weekly hours (${t.budget_flag.replace(/^over budget: /, "")})` : "over your weekly hours");
+  if (t.p_at_least_one_sale < MIN_P_FIRST_SALE) reasons.push(`lower chance of a first sale (${pct(t.p_at_least_one_sale)})`);
+  return reasons.join("; ");
+}
+
+/**
+ * The 3 quickest, genuinely different products. Eligible = feasible, within the hours budget and
+ * ≥50% chance of a first sale; sorted by time to first dollar, ties by higher chance. No two picks
+ * share both type and target segment. Short of 3, the best remaining real tickets (by chance of a
+ * first sale) fill in with a plain-language note. Never pads with invented products.
+ */
+export async function recommendTop3(input: ProfileInput, opts: { candidates?: "generate" | "profile" } = {}): Promise<RecommendResult> {
+  const { profile, result } = await runCandidates(input, opts);
   const hpw = profile.constraints.hours_per_week;
-  const scored = result.tickets
-    .filter((t) => t.feasible)
-    .map((t) => ({ t, timing: timeToFirstDollar(t, hpw) }));
-  const eligible = scored.filter((s) => s.t.within_time_budget);
-  const qualified = eligible.filter((s) => s.t.p_at_least_one_sale >= MIN_P_FIRST_SALE);
+  const scored: Scored[] = result.tickets.filter((t) => t.feasible).map((t) => ({ t, timing: timeToFirstDollar(t, hpw) }));
+  if (!scored.length) throw new Error("the model found no feasible product");
 
-  let pick: (typeof scored)[number] | undefined;
-  let note: string | null = null;
-  if (qualified.length) {
-    pick = [...qualified].sort((a, b) => a.timing.days - b.timing.days || b.t.p_at_least_one_sale - a.t.p_at_least_one_sale)[0];
-  } else if (eligible.length) {
-    pick = [...eligible].sort((a, b) => b.t.p_at_least_one_sale - a.t.p_at_least_one_sale)[0];
-    note = `No product reaches a 50% chance of a first sale in 30 days. This one has the best chance: ${pct(pick.t.p_at_least_one_sale)}.`;
-  } else if (scored.length) {
-    pick = [...scored].sort((a, b) => b.t.p_at_least_one_sale - a.t.p_at_least_one_sale)[0];
-    note = `Nothing fits your ${result.hours_budget_30_days} hours this month. This one has the best chance, but ${pick.t.budget_flag ?? "it is over budget"}.`;
-  }
-  if (!pick) throw new Error("the model found no feasible product");
+  const eligible = scored
+    .filter((s) => s.t.within_time_budget && s.t.p_at_least_one_sale >= MIN_P_FIRST_SALE)
+    .sort((a, b) => a.timing.days - b.timing.days || b.t.p_at_least_one_sale - a.t.p_at_least_one_sale);
 
-  const product = profile.candidate_products.find((c) => c.name === pick!.t.name) ?? (pick.t as unknown as CandidateProduct);
-  const alternatives = eligible
-    .filter((s) => s !== pick)
-    .sort((a, b) => a.timing.days - b.timing.days)
-    .slice(0, 3)
-    .map((s) => ({ name: s.t.name, timeToFirstDollarDays: round1(s.timing.days) }));
+  const picks: (Scored & { fill: boolean })[] = [];
+  const add = (s: Scored, fill: boolean) => {
+    if (picks.length >= 3 || picks.some((p) => p.t === s.t || sameKind(p.t, s.t))) return;
+    picks.push({ ...s, fill });
+  };
+  for (const s of eligible) add(s, false);
+  const rest = scored.filter((s) => !picks.some((p) => p.t === s.t)).sort((a, b) => b.t.p_at_least_one_sale - a.t.p_at_least_one_sale);
+  for (const s of rest) add(s, true);
 
+  const products: RecommendedProduct[] = picks.map((s, i) => {
+    const product = profile.candidate_products.find((c) => c.name === s.t.name) ?? (s.t as unknown as CandidateProduct);
+    return {
+      rank: (i + 1) as 1 | 2 | 3,
+      product,
+      ticket: s.t,
+      timeToFirstDollarDays: round1(s.timing.days),
+      pFirstSale: s.t.p_at_least_one_sale,
+      expectedRevenue30d: s.t.revenue.mean,
+      creatorHours: s.t.creator_hours,
+      why: whyFor(profile, product, s.t, s.timing),
+      ...(s.timing.slow ? { slow: true } : {}),
+      ...(s.fill ? { note: fillNote(s.t) } : {}),
+    };
+  });
+
+  const fills = picks.filter((p) => p.fill).length;
+  let note: string | undefined;
+  if (fills === picks.length) note = `None of your options reaches a 50% chance of a first sale within your ${result.hours_budget_30_days} hours this month. These have the best chance.`;
+  else if (fills) note = `Only ${picks.length - fills} product${picks.length - fills === 1 ? "" : "s"} fully fit your hours with a 50% chance of a first sale; the rest are marked.`;
+  if (picks.length < 3) note = `${note ? `${note} ` : ""}Only ${picks.length} genuinely different option${picks.length === 1 ? "" : "s"} came out of the model.`;
+  return { products, modelResult: result, profile, ...(note ? { note } : {}) };
+}
+
+/** @deprecated thin wrapper over recommendTop3 (returns its #1). */
+export async function recommendOne(input: ProfileInput, opts: { candidates?: "generate" | "profile" } = {}): Promise<Recommendation> {
+  const r = await recommendTop3(input, opts);
+  const top = r.products[0];
+  const timing = timeToFirstDollar(top.ticket, r.profile.constraints.hours_per_week);
   return {
-    product,
-    ticket: pick.t,
-    timeToFirstDollarDays: round1(pick.timing.days),
-    buildDays: round1(pick.timing.buildDays),
-    launchDay: round1(pick.timing.launchDay),
-    slow: pick.timing.slow,
-    qualified: pick.t.p_at_least_one_sale >= MIN_P_FIRST_SALE && pick.t.within_time_budget,
-    why: whyFor(profile, product, pick.t, pick.timing),
-    note,
-    alternatives,
-    profile,
-    modelResult: result,
+    product: top.product,
+    ticket: top.ticket,
+    timeToFirstDollarDays: top.timeToFirstDollarDays,
+    buildDays: round1(timing.buildDays),
+    launchDay: round1(timing.launchDay),
+    slow: timing.slow,
+    qualified: !top.note,
+    why: top.why,
+    note: top.note ?? r.note ?? null,
+    alternatives: r.products.slice(1).map((p) => ({ name: p.product.name, timeToFirstDollarDays: p.timeToFirstDollarDays })),
+    profile: r.profile,
+    modelResult: r.modelResult,
   };
 }

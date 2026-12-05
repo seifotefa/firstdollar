@@ -6,13 +6,14 @@
 // (d) same inputs -> same output (LLM cache + seed 42)
 // (e) works with no platform audience data (manual numbers from the chat)
 // (f) questionnaire: <= 4 questions, consent required, first names only
+// (g) recommendTop3 on the Marcus fixture: exactly 3, sorted by time to first dollar, diverse, deterministic
 import assert from "node:assert/strict";
 import { audienceTurn, extractResponse, startAudience } from "../src/ask";
 import { type InterviewState, buildProfile, interviewTurn, startInterview } from "../src/interview";
 import { corpusOf } from "../src/interview/quotes";
 import { LLM_BACKEND, llmAvailable } from "../src/llm";
 import { runModel } from "../src/model";
-import { recommendOne } from "../src/recommend";
+import { type RecommendResult, recommendOne, recommendTop3 } from "../src/recommend";
 import { useDeterministicRuntime } from "../src/runtime";
 import { FACTOR_KEYS, type Profile, type ProfileInput } from "../src/types";
 import { cannedAnswers, fetchExample, platformAudience } from "./marcus";
@@ -132,6 +133,35 @@ await test("(f) questionnaire: <= 4 questions, consent required, first names onl
     assert.ok(resp && resp.consent && resp.wantsHelpWith, `${rel}: no response`);
     for (const n of resp.canIntroduce ?? []) assert.ok(/^[\p{L}'-]+$/u.test(n), `${rel}: not a first name: ${n}`);
   }
+});
+
+await test("(g) recommendTop3: exactly 3, sorted, diverse, deterministic (Marcus fixture, seed 42)", async () => {
+  const example = await fetchExample();
+  const strip = (r: RecommendResult) => JSON.stringify(r);
+  const a = await recommendTop3(example);
+  const b = await recommendTop3(example);
+  assert.equal(a.products.length, 3, `got ${a.products.length} products`);
+  assert.deepEqual(a.products.map((p) => p.rank), [1, 2, 3]);
+  const qualified = a.products.filter((p) => !p.note);
+  for (let i = 1; i < qualified.length; i++) {
+    const [x, y] = [qualified[i - 1], qualified[i]];
+    assert.ok(
+      x.timeToFirstDollarDays < y.timeToFirstDollarDays || (x.timeToFirstDollarDays === y.timeToFirstDollarDays && x.pFirstSale >= y.pFirstSale),
+      `not sorted: ${x.product.name} before ${y.product.name}`,
+    );
+  }
+  for (const p of qualified) assert.ok(p.pFirstSale >= 0.5 && p.ticket.within_time_budget && p.ticket.feasible, `${p.product.name} not eligible`);
+  const firstFill = a.products.findIndex((p) => p.note);
+  if (firstFill >= 0) assert.ok(a.products.slice(firstFill).every((p) => p.note), "fills must come after qualified picks");
+  const kinds = a.products.map((p) => `${p.ticket.type}|${p.ticket.target_segment ?? "all segments"}`);
+  assert.equal(new Set(kinds).size, kinds.length, `duplicate type+segment: ${kinds.join(", ")}`);
+  for (const p of a.products) {
+    assert.ok(p.why.length >= 2 && p.why.length <= 3, `${p.product.name}: ${p.why.length} reasons`);
+    assert.ok(a.modelResult.tickets.some((t) => t.name === p.product.name), `${p.product.name} is not a model ticket`);
+  }
+  assert.equal(strip(a), strip(b), "not deterministic");
+  assert.equal(a.modelResult.seed, 42);
+  console.log(`       ${a.products.map((p) => `#${p.rank} "${p.product.name}" ${p.timeToFirstDollarDays}d ${Math.round(p.pFirstSale * 100)}%`).join(" | ")}`);
 });
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");

@@ -17,7 +17,7 @@ import {
 import { listResponses, saveResponse } from "./ask/store";
 import { proposeSegments, readInsightsScreenshots } from "./audience";
 import { type InterviewState, buildProfile, interviewTurn, startInterview } from "./interview";
-import { ProfileIncompleteError, type Recommendation, recommendOne } from "./recommend";
+import { ProfileIncompleteError, type RecommendResult, type Recommendation, recommendOne, recommendTop3 } from "./recommend";
 import { type Audience, AudienceSchema, type ProfileInput, ProfileInputSchema, type Segment } from "./types";
 
 export type ApiError = { error: string; problems?: string[]; questions?: string[] };
@@ -195,5 +195,23 @@ export function recommendRoute(body: unknown): Promise<ApiResult<Recommendation 
       responseChanges = applied.changes;
     }
     return { ...(await recommendOne(profile)), responseChanges };
+  });
+}
+
+/**
+ * POST /api/recommend/top3  body: { profile, applyStoredResponses?: creatorId } -> RecommendResult
+ * 400 with { problems, questions } when the creator must answer something first.
+ */
+export function recommendTop3Route(body: unknown): Promise<ApiResult<RecommendResult & { responseChanges: string[] }>> {
+  return run(async () => {
+    const b = Bodies.recommend.parse(body);
+    let profile = b.profile as ProfileInput;
+    let responseChanges: string[] = [];
+    if (b.applyStoredResponses) {
+      const applied = applyResponses(profile, listResponses(b.applyStoredResponses));
+      profile = applied.profile;
+      responseChanges = applied.changes;
+    }
+    return { ...(await recommendTop3(profile)), responseChanges };
   });
 }
