@@ -1,9 +1,25 @@
+# Team (platform, ai, data)
 .agent-inbox/
 msg.md
 node_modules/
 .next/
 *.tsbuildinfo
 next-env.d.ts
-.env*
-!.env.example
 .DS_Store
+
+# Secrets: never commit real keys
+.env
+.env*
+.env.*
+!.env.example
+
+# Python (model, api, validation, report)
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Raw screenshots of platform dashboards: never commit
+model/examples/raw/
+
+# Public datasets downloaded for validation: never commit
+validation/data/
