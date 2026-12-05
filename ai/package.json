@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@elevenlabs/react": "1.23.1",
     "@firstdollar/contracts": "*",
     "zod": "^4.6.7"
   },
