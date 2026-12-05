@@ -35,8 +35,6 @@ export function VoiceChat(props: Props) {
 function Conversation({ onType, ...opts }: Props) {
   const v = useVoiceOnboarding(opts);
   const s = v.state;
-  // Skipping ahead is open once FirstDollar has saved anything; the rest can be filled in later.
-  const canSkip = Object.keys(s.answers).length > 0 || Object.keys(s.fields).length > 0;
   const [draft, setDraft] = useState("");
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [askMic, setAskMic] = useState(false);
@@ -101,7 +99,6 @@ function Conversation({ onType, ...opts }: Props) {
     <div className="relative flex h-full flex-col">
       <PageHeader
         title="About you"
-        next={canSkip}
         beforeNext={() => {
           if (v.status !== "disconnected") v.stop();
         }}
