@@ -1,0 +1,378 @@
+{
+  "test_b_reach": {
+    "dataset": "YouNiverse, df_timeseries_en.tsv.gz (Ribeiro and West, ICWSM 2021), CC BY 4.0",
+    "window": "calendar year 2019 (weekly rows)",
+    "metric": "views per new video = sum of weekly delta_views / sum of weekly delta_videos; divided by mean 2019 subscribers",
+    "filters": {
+      "min_weeks_present": 26,
+      "channels_with_2019_rows": 132365,
+      "after_min_weeks": 128283,
+      "after_dropping_no_uploads": 120366,
+      "after_dropping_nonpositive_views_or_subs": 120357
+    },
+    "bins": [
+      {
+        "bin": "Under 1K",
+        "min_subs": 0.0,
+        "max_subs": 1000.0,
+        "n": 2,
+        "note": "fewer than 30 channels: YouNiverse only samples channels with 10K+ subscribers"
+      },
+      {
+        "bin": "1K to 10K",
+        "min_subs": 1000.0,
+        "max_subs": 10000.0,
+        "n": 7433,
+        "median_subs": 8854.23871936285,
+        "views_per_sub_median": 4.156463273200644,
+        "views_per_sub_q1": 1.4345058509176334,
+        "views_per_sub_q3": 14.984515488122161,
+        "engine_views_per_follower_at_median_subs": 1.44652863079416,
+        "engine_inside_iqr": true,
+        "engine_over_real_median": 0.34801910559894705
+      },
+      {
+        "bin": "10K to 100K",
+        "min_subs": 10000.0,
+        "max_subs": 100000.0,
+        "n": 79250,
+        "median_subs": 25293.925269554282,
+        "views_per_sub_median": 1.9821115687441844,
+        "views_per_sub_q1": 0.6806296590810936,
+        "views_per_sub_q3": 6.859037078202069,
+        "engine_views_per_follower_at_median_subs": 1.0669060619546085,
+        "engine_inside_iqr": true,
+        "engine_over_real_median": 0.538267410764659
+      },
+      {
+        "bin": "100K to 1M",
+        "min_subs": 100000.0,
+        "max_subs": 1000000.0,
+        "n": 28750,
+        "median_subs": 222690.33671555863,
+        "views_per_sub_median": 1.1063047627325995,
+        "views_per_sub_q1": 0.4074706730841142,
+        "views_per_sub_q3": 3.4912805132042863,
+        "engine_views_per_follower_at_median_subs": 0.5677635293073976,
+        "engine_inside_iqr": true,
+        "engine_over_real_median": 0.5132071635532038
+      },
+      {
+        "bin": "1M+",
+        "min_subs": 1000000.0,
+        "max_subs": null,
+        "n": 4922,
+        "median_subs": 1873860.9547975338,
+        "views_per_sub_median": 0.6972389931865517,
+        "views_per_sub_q1": 0.25683409892864256,
+        "views_per_sub_q3": 2.0450027717811907,
+        "engine_views_per_follower_at_median_subs": 0.306130819973198,
+        "engine_inside_iqr": true,
+        "engine_over_real_median": 0.43906153121773317
+      }
+    ],
+    "fit_log_views_per_video_on_log_subs": {
+      "a": 3.783001482027488,
+      "b": 0.7136350565322477,
+      "b_se_hc1": 0.003379661094515661,
+      "b_ci95": [
+        0.707010920786997,
+        0.7202591922774984
+      ],
+      "r2": 0.2655926150891511,
+      "n": 120357
+    },
+    "engine_implied_slope": {
+      "under_1k to 1k_10k": 0.7099999999999997,
+      "1k_10k to 10k_100k": 0.7100000000000003,
+      "10k_100k to 100k_plus": 0.7099999999999999,
+      "across all midpoints (316 to 316K)": 0.71,
+      "316K to 31.6M": 0.71
+    },
+    "engine_slope_fitted_on_same_channels": 0.7099999999999983,
+    "piecewise_slopes": [
+      {
+        "segment": "10K to 32K",
+        "n": 47645,
+        "real_b": 0.7411508607946259,
+        "real_b_ci95": [
+          0.6939980389020945,
+          0.7883036826871572
+        ],
+        "engine_b": 0.7099999999999991
+      },
+      {
+        "segment": "32K to 316K",
+        "n": 50786,
+        "real_b": 0.7263716507970166,
+        "real_b_ci95": [
+          0.7040888229191804,
+          0.7486544786748528
+        ],
+        "engine_b": 0.710000000000001
+      },
+      {
+        "segment": "above 316K",
+        "n": 14491,
+        "real_b": 0.8139143024991468,
+        "real_b_ci95": [
+          0.7824764695919026,
+          0.8453521354063909
+        ],
+        "engine_b": 0.7099999999999994
+      }
+    ],
+    "by_category": {
+      "min_channels_per_category": 100,
+      "categories": [
+        {
+          "category": "News & Politics",
+          "n": 2077,
+          "b": 0.4423373116864082,
+          "b_ci95": [
+            0.39620609445404176,
+            0.4884685289187747
+          ],
+          "median_views_per_sub": 0.36715109731692325
+        },
+        {
+          "category": "Autos & Vehicles",
+          "n": 3418,
+          "b": 0.5886549241332232,
+          "b_ci95": [
+            0.5518041037896162,
+            0.6255057444768302
+          ],
+          "median_views_per_sub": 2.0801549564456066
+        },
+        {
+          "category": "Science & Technology",
+          "n": 4431,
+          "b": 0.643682381164424,
+          "b_ci95": [
+            0.6112650151098571,
+            0.6760997472189909
+          ],
+          "median_views_per_sub": 1.2873454315234634
+        },
+        {
+          "category": "Travel & Events",
+          "n": 1835,
+          "b": 0.6457779491536111,
+          "b_ci95": [
+            0.590039138666479,
+            0.7015167596407432
+          ],
+          "median_views_per_sub": 2.2466325175452377
+        },
+        {
+          "category": "People & Blogs",
+          "n": 15812,
+          "b": 0.6707777383297774,
+          "b_ci95": [
+            0.6523115590581308,
+            0.689243917601424
+          ],
+          "median_views_per_sub": 1.6734442751258822
+        },
+        {
+          "category": "Sports",
+          "n": 4655,
+          "b": 0.6752879629336668,
+          "b_ci95": [
+            0.6398760794665607,
+            0.7106998464007729
+          ],
+          "median_views_per_sub": 1.446916422830223
+        },
+        {
+          "category": "Gaming",
+          "n": 17962,
+          "b": 0.7063967411087855,
+          "b_ci95": [
+            0.6903207873860931,
+            0.7224726948314778
+          ],
+          "median_views_per_sub": 1.063902433105755
+        },
+        {
+          "category": "Nonprofits & Activism",
+          "n": 898,
+          "b": 0.7172806832647985,
+          "b_ci95": [
+            0.601640023868304,
+            0.8329213426612931
+          ],
+          "median_views_per_sub": 1.120078270419734
+        },
+        {
+          "category": "Entertainment",
+          "n": 19970,
+          "b": 0.721135303587159,
+          "b_ci95": [
+            0.7069480064180118,
+            0.7353226007563063
+          ],
+          "median_views_per_sub": 1.8730191077244958
+        },
+        {
+          "category": "Howto & Style",
+          "n": 10866,
+          "b": 0.7235031164137506,
+          "b_ci95": [
+            0.7066455643311049,
+            0.7403606684963964
+          ],
+          "median_views_per_sub": 0.9304768877113737
+        },
+        {
+          "category": "Comedy",
+          "n": 3241,
+          "b": 0.7367866107833637,
+          "b_ci95": [
+            0.7045728916415593,
+            0.7690003299251681
+          ],
+          "median_views_per_sub": 2.1376708927934924
+        },
+        {
+          "category": "Pets & Animals",
+          "n": 1157,
+          "b": 0.7626136636220764,
+          "b_ci95": [
+            0.6927210147811254,
+            0.8325063124630274
+          ],
+          "median_views_per_sub": 2.6278521959463816
+        },
+        {
+          "category": "Music",
+          "n": 20977,
+          "b": 0.7656023033345428,
+          "b_ci95": [
+            0.7494042391439427,
+            0.7818003675251429
+          ],
+          "median_views_per_sub": 4.3968828356128675
+        },
+        {
+          "category": "Film and Animation",
+          "n": 5994,
+          "b": 0.7677938649035652,
+          "b_ci95": [
+            0.7417223041814726,
+            0.7938654256256578
+          ],
+          "median_views_per_sub": 3.672072378455616
+        },
+        {
+          "category": "Education",
+          "n": 7055,
+          "b": 0.8062320422098577,
+          "b_ci95": [
+            0.7797387756636375,
+            0.8327253087560779
+          ],
+          "median_views_per_sub": 0.9847866790380354
+        }
+      ],
+      "b_min": 0.4423373116864082,
+      "b_max": 0.8062320422098577,
+      "b_sd": 0.08948291462788088,
+      "b_iqr": [
+        0.6582778437416943,
+        0.7497001372027201
+      ],
+      "median_views_per_sub_range": [
+        0.36715109731692325,
+        4.3968828356128675
+      ]
+    },
+    "engine_curve": {
+      "definition": "typical_views_per_post(f) / f, from model/conversion.py",
+      "reach_follower_elasticity": 0.71,
+      "reach_ref_followers": 31623.0,
+      "reach_ref_views_per_follower": 1.0,
+      "note": "The engine's slope was set from this test's pooled b, so slope agreement is calibration, not an independent check.",
+      "points": {
+        "316": 3.8026962443174486,
+        "3.162K": 1.9498982464269023,
+        "31.623K": 1.0,
+        "316.228K": 0.5128623246384132,
+        "3M": 0.2670765305242912,
+        "30M": 0.1369732390763
+      },
+      "calibration_view_rate": {
+        "under_1k": 3.8019017521177383,
+        "1k_10k": 1.9498485943902981,
+        "10k_100k": 1.0000020486926255,
+        "100k_plus": 0.5128624346867002
+      }
+    }
+  },
+  "test_a_price": {
+    "n_courses": 3672,
+    "note": "Udemy's price field is the list price, not the selling price. Udemy runs near-permanent discounts, so most buyers pay far less than list and the gap grows with list price. A flat or positive slope is therefore expected and does not by itself refute the engine's price multiplier.",
+    "free_to_paid_median_subscriber_ratio": {
+      "all": 6.616168478260869,
+      "n_free": 310,
+      "n_paid": 3362,
+      "by_subject": {
+        "Business Finance": 8.132152588555858,
+        "Graphic Design": 9.505847953216374,
+        "Musical Instruments": 22.829694323144103,
+        "Web Development": 4.114914425427873
+      }
+    },
+    "paid_price_elasticity": {
+      "model": "log(num_subscribers+1) ~ log(price) + log(content_duration) + level + publication year, HC1 SEs",
+      "pooled_with_subject_fixed_effects": {
+        "n": 3361,
+        "elasticity": 0.6074583509086594,
+        "ci95": [
+          0.5218210328105335,
+          0.6930956690067853
+        ]
+      },
+      "within_subject": [
+        {
+          "subject": "Business Finance",
+          "n": 1094,
+          "elasticity": 0.6842809533536077,
+          "ci95": [
+            0.5340717028707611,
+            0.8344902038364543
+          ]
+        },
+        {
+          "subject": "Graphic Design",
+          "n": 567,
+          "elasticity": 0.9464483586014983,
+          "ci95": [
+            0.7070252804485107,
+            1.185871436754486
+          ]
+        },
+        {
+          "subject": "Musical Instruments",
+          "n": 634,
+          "elasticity": 0.8825813631812256,
+          "ci95": [
+            0.5928839412359483,
+            1.1722787851265029
+          ]
+        },
+        {
+          "subject": "Web Development",
+          "n": 1066,
+          "elasticity": 0.27457089705800075,
+          "ci95": [
+            0.18359370424811275,
+            0.3655480898678888
+          ]
+        }
+      ],
+      "engine_price_elasticity_of_conversion": -0.6
+    }
+  }
+}
