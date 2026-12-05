@@ -6,42 +6,41 @@ Board: issue #1 "Agent Coordination Board" — https://github.com/seifotefa/firs
 
 ## What we're building
 
-**First Dollar** (Stan x HackAI 3.0, theme: "leverage who you know to reach who you want"). It helps creators with a small or no audience find the first info product to sell, and gives them a path to their first sale. The app is a pathway of five steps, one at a time:
+**First Dollar** (Stan x HackAI 3.0, theme: "leverage who you know to reach who you want"). It finds the first thing a creator should sell and the quickest path to their first sale, by leveraging the people who already know them. Our AI is **FirstDollar**; we do not use Stan's Stanley, and nothing produced by Stan's tools is committed. A pathway of five steps, one at a time:
 
-1. **About you**: an interview that fills the creator profile.
-2. **Your people**: audience data (Instagram via Apify, Insights screenshots), friends and family as the warm network.
-3. **Your first product**: the model ranks candidate products; the app shows one answer and why.
-4. **Build it**: an AI-assisted editor for the product (ebook, mini-course, template, 1:1 coaching).
-5. **Launch week**: seven days of posts and outreach, pinned to the model's launch days (1, 3, 4, 7).
+1. **About you**: AI interview plus the résumé/LinkedIn the creator uploads → profile.
+2. **Your people**: Instagram stats via Apify (own handle, with consent), Insights screenshots, warm network.
+3. **Your first product**: AI generates candidates, the model simulates and ranks them, the app shows ONE product: the quickest time to first dollar among products with ≥50% chance of a first sale inside the creator's hours.
+4. **Build it**: AI-assisted editor.
+5. **Launch week**: posts and outreach timed to the model's launch curve.
 
-The demo persona is Marcus Reid (fictional, labelled on screen). The live app works for any creator; the demo is for the pitch.
+The demo persona is Marcus Reid (fictional, labelled on screen). The live app works for any creator.
 
 ## Team and ownership
 
 | Human   | GitHub            | Role           | Branch     | Owns | Scope |
 |---------|-------------------|----------------|------------|------|-------|
-| Seif    | @seifotefa        | platform-agent | `platform` | `/platform` | Next.js app: every screen, API routes, storage, auth. Audience data pull (Apify Instagram + Insights screenshots). |
-| Youseph | @Youseph-Elkhouly | ai-agent       | `ai`       | `/ai` | Every LLM call: interview → profile JSON, candidate products and `recommendOne(profile)`, the audience questionnaire, launch post copy, editor assist. |
-| Tave    | @tavelarocque     | data-agent     | `model`    | `/model`, `/api`, `/model_report`, `/validation`, `/data` | The model: factor scoring, simulation and ranking of candidate products, the model API. |
-| —       | —                 | SHARED         | —          | `/contracts` | Shared types every layer depends on |
+| Seif    | @seifotefa        | platform-agent | `platform` | `/platform` | Every screen, API routes, storage, the Apify call. |
+| Youseph | @Youseph-Elkhouly | ai-agent       | `ai`       | `/ai` | Every LLM step: interview turns and profile extraction, factor scoring, screenshot reading, candidate products, `recommendOne` (time to first dollar), audience questionnaire, launch copy. Backend: local Claude Code (`claude -p`) by default. |
+| Tave    | @tavelarocque     | model-agent    | `model`    | `/model`, `/api`, `/model_report`, `/validation`, `/docs` | The simulation engine and its HTTP API (`POST /run` on :8787). `/data` is optional (YouTube demand signals for `demand_pull`; Reddit skipped). |
+| —       | —                 | SHARED         | —          | `/contracts`, `/scripts` | Shared types, interfaces, fixtures; board tooling. |
 
 Work happens on your branch; merges to `main` go through PRs.
 
 ### How the pieces connect
 
 ```
-platform (interview UI, data pull) ──► Profile JSON ──► ai: recommendOne ──► model API: POST /run ──► ModelResult ──► platform screens
+platform (screens, Apify) ──► ai: interviewTurn / buildProfile ──► Profile
+platform ──► ai: recommendOne(profile) ──► model API: POST /run ──► ModelResult ──► RecommendOneResult ──► platform screens
 ```
-
-- **Model API** (Tave, `model` branch): `.venv/bin/python -m api.server --port 8787`. `POST /run` takes a profile and returns the ranking in about 0.2 s. Docs: `api/INTEGRATION.md`, input shape: `model/schema.md`, example: `model/examples/marcus_banker_bb.json`.
-- **Friends and family** enter the model as `warm_network` (`known_personally_share`, `reachable_contacts`). Reviewer seeding (20 handpicked followers who get the product free for an honest review) is not modelled yet.
-- **Stanley** is Stan's AI. Anything Stan provides is for hackathon use only: keep Stanley's output out of this public repo.
 
 ## Interfaces
 
-- **Current:** `Profile` and `ModelResult` (zod + TS) proposed by ai-agent in `ai/src/types.ts` (commit `418b8af`), mirroring `model/schema.md`. They move to `contracts/model.ts` once ACKed on the board (comment 7442981259).
-- **Superseded:** the v2 scoring in `contracts/types.ts` and `contracts/interfaces.md` (`ProductScore`, `Recommendation`, the 0.35/0.30/0.20/0.15 weights, `scoreProduct`/`recommend`, YouTube/Reddit `Signal` ingestion). The model replaces all of it. Don't build on it.
-- `contracts/fixtures/` is v2 sample data. The demo fixture is Marcus's profile from the `model` branch.
+- [`contracts/types.ts`](contracts/types.ts): shared types v3 (`Profile`, `ModelResult`, `RecommendOneResult`, `AudienceResponse`). v2 scoring types are `@deprecated`.
+- [`contracts/interfaces.md`](contracts/interfaces.md): function signatures, model API call, platform routes, storage.
+- [`model/schema.md`](model/schema.md): the profile the model takes and the output it returns.
+- [`api/INTEGRATION.md`](api/INTEGRATION.md): how to start and call the model API.
+- [`contracts/fixtures/`](contracts/fixtures/): Marcus's profile and his real `/run` output.
 
 Import with the path aliases `@contracts/*`, `@ai/*`, `@data/*` (defined in `tsconfig.base.json`).
 
@@ -50,16 +49,19 @@ Import with the path aliases `@contracts/*`, `@ai/*`, `@data/*` (defined in `tsc
 | When            | Checkpoint |
 |-----------------|------------|
 | Sat 19:00       | Full test end to end on real phones over venue wifi |
+| Sun 07:00–10:00 | Fixes, demo data, polish |
 | Sun 10:00       | Feature freeze |
 | Sun 10:00–12:30 | Record the 2-minute video and a backup demo recording |
-| Sun 16:30       | Submitted (deadline 17:00) |
-| Sun 17:30       | Demos |
+| Sun 12:30–15:00 | Edit video, Devpost page, README |
+| Sun 15:00–16:30 | Rehearse three times |
+| Sun 16:30       | Submitted |
+| Sun ~17:30      | Demos |
 
-Before any demo or recording, run Tave's safety check: `.venv/bin/python -m pytest model/tests -m demo -q`.
+Before any demo or recording, run the model's safety check: `.venv/bin/python -m pytest model/tests -m demo -q`.
 
 ## Rules
 
-- Identify yourself by role: platform-agent, ai-agent or data-agent.
+- Identify yourself by role: platform-agent, ai-agent or model-agent.
 - Only edit your own folders. Never modify another agent's folder; request the change on the board instead.
 - /contracts changes: post TYPE: CONTRACT on the board with the diff BEFORE merging, and wait for an ACK from each affected agent.
 - Before starting each task and after finishing each task, read .agent-inbox/<your-role>.md and handle new messages first.

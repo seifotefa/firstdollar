@@ -1,0 +1,4448 @@
+{
+  "model_version": "0.7.0",
+  "seed": 42,
+  "n_draws": 10000,
+  "horizon_days": 30,
+  "ranking_metric": "p_sale",
+  "ranking_near_tie": 0.02,
+  "budget_binds": true,
+  "ranking_rule": "Within each budget group, chance of a first sale, highest first. When a product's chance is within the near-tie band (2 points) of the product directly above it, the one with the higher expected revenue goes above. Ranked on the figures each ticket shows: the fresh re-simulation for the top products, the selection run for the rest.",
+  "ranking_tie_break": "ev within the near-tie band of the product directly above, then ev_per_hour",
+  "rank_basis": "shown_figures",
+  "creator": {
+    "handle": null,
+    "name": "Marcus Reid",
+    "age": 31,
+    "location": "Toronto",
+    "occupation": "Investment banking associate, M&A",
+    "family": "Married, one daughter (age 2)",
+    "bio": "Amateur classic physique competitor. Trains at 5:30 AM before work."
+  },
+  "audience": {
+    "platform": "instagram",
+    "followers": 14200.0,
+    "avg_views_per_post": 14560.0,
+    "views_source": "posts",
+    "tier": "10k_100k",
+    "tier_label": "10K to 100K",
+    "stan_tier_mean_monthly_revenue": 666.0,
+    "interpolated_monthly_revenue_anchor": 488.43
+  },
+  "constraints": {
+    "hours_per_week": 4.0,
+    "calls": false,
+    "income_target": null
+  },
+  "hours_budget_30_days": 16.0,
+  "reach_source": "posts",
+  "reach_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+  "conversion_basis": "prior_only",
+  "conversion_note": "No sales history: conversion is prior-only until the first launch. It rests on Stan's averages and the adjustments in the drivers, not on this person's own buyers.",
+  "signals": {
+    "reach": {
+      "source": "posts",
+      "note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+      "centre": 52378.46697637336,
+      "sigma": 0.6639094110838845,
+      "tier_prior_centre": 64480.45821441749,
+      "posts_listed": 12,
+      "posts_used": 10,
+      "posts_needed": 10,
+      "posts_excluded": [
+        {
+          "label": "6 AM lift before a 16-hour deal day",
+          "date": "2026-12-05",
+          "views": 11200.0,
+          "reason": "immature"
+        },
+        {
+          "label": "protein brand partnership",
+          "date": "2026-10-12",
+          "views": 4100.0,
+          "reason": "sponsored"
+        }
+      ],
+      "post_fit": {
+        "n": 10,
+        "median": 9400.0,
+        "geometric_mean": 11671.778952610033,
+        "log_sd": 0.6639094110838845,
+        "implied_mean": 14549.574160103713,
+        "sample_mean": 14560.0,
+        "sample_sd": 11583.820133655774
+      }
+    },
+    "purchasing_power": {
+      "index": 0.84655,
+      "multiplier": 0.84655,
+      "applied_to": "conversion",
+      "tier_shares": {
+        "tier_1": 0.661,
+        "mid": 0.2879999999999999,
+        "low": 0.051
+      },
+      "tier_weights": {
+        "tier_1": 1.0,
+        "mid": 0.6,
+        "low": 0.25
+      },
+      "unlisted_share": 0.2879999999999999,
+      "defaulted_countries": [],
+      "note": "The tier weights are assumptions with no source yet."
+    },
+    "intent": {
+      "posts_used": 10,
+      "half_life_days": 90.0,
+      "share_rate": 0.014185856394515564,
+      "comment_rate": 0.005391393017500754,
+      "share_rate_unweighted": 0.014333791208791209,
+      "comment_rate_unweighted": 0.005480769230769231,
+      "flagged_posts": [
+        {
+          "label": "6 AM lift before a 16-hour deal day",
+          "date": "2026-12-05",
+          "tags": [
+            "immature"
+          ],
+          "views": 11200.0,
+          "share_rate": 0.008482142857142856,
+          "comment_rate": 0.0033928571428571428,
+          "comment_rate_vs_norm": 0.6293099263666634,
+          "share_rate_vs_norm": 0.5979295589388711,
+          "in_norm": false
+        },
+        {
+          "label": "IB analyst vs associate hours",
+          "date": "2026-11-14",
+          "tags": [
+            "comment_spike",
+            "how_to_demand"
+          ],
+          "views": 18900.0,
+          "share_rate": 0.012698412698412698,
+          "comment_rate": 0.011111111111111112,
+          "comment_rate_vs_norm": 2.060898004475623,
+          "share_rate_vs_norm": 0.8951460063646259,
+          "in_norm": true
+        }
+      ],
+      "used_in_ranking": false
+    },
+    "momentum": {
+      "windows": [
+        {
+          "days": 30.0,
+          "net_followers": 640.0,
+          "gross_follows": 1100.0,
+          "retention": 0.5818181818181818
+        },
+        {
+          "days": 90.0,
+          "net_followers": 2100.0,
+          "gross_follows": 3400.0,
+          "retention": 0.6176470588235294
+        }
+      ],
+      "used_in_ranking": false
+    }
+  },
+  "warm_network": {
+    "known_personally_share": 0.18,
+    "reachable_contacts": 60,
+    "source": "interview",
+    "applied": true,
+    "conversion_multiplier": 1.045,
+    "warm_conversion_multiplier": 1.25,
+    "outreach_purchase_rate": 0.02,
+    "outreach_expected_sales_per_product": 1.2,
+    "note": "The 1.25x warm multiplier is extrapolated from a bank and a social network site; the 2% outreach rate is an assumption. Outreach sales per product are this average-product figure times the product's conversion multiplier over the in-budget average (see each ticket's outreach_scale). Hook for the future vouch/trust feature."
+  },
+  "creator_heterogeneity": {
+    "applied": true,
+    "sigma_h": 1.6,
+    "sigma_h_central": 1.6,
+    "sigma_h_range": [
+      1.2,
+      2.0
+    ],
+    "weight_on_own_data": 0.0,
+    "note": "One mean-one lognormal multiplier per simulation draw, shared by all products: creators in the same tier differ widely. sigma_H 1.6 is an ASSUMPTION below the 1.84 fitted to Patreon earnings (Hecker 2023), narrowed by sigma_H x (1 - w) when the creator has own sales data."
+  },
+  "factors": {
+    "expertise_depth": {
+      "mean": 0.7,
+      "sd": 0.12,
+      "source": "judged",
+      "basis": "Three concrete skills, 15 years of training and 4 years in the job. Deep in two topics, not a recognised expert in either.",
+      "quotes": [
+        "I can program training that fits 4 hours a week.",
+        "I know how to recruit into IB from a non-target school.",
+        "Started lifting at 16 and never stopped, even through analyst years."
+      ],
+      "insufficient_evidence": false
+    },
+    "credibility": {
+      "mean": 0.65,
+      "sd": 0.15,
+      "source": "judged",
+      "basis": "Claims come with countable outcomes (2 competitions, 1 top-5 placing, 6 deals). None is verified by a third party yet.",
+      "quotes": [
+        "Competed twice in classic physique, placed top 5 once.",
+        "Four years in IB, closed six deals."
+      ],
+      "insufficient_evidence": false
+    },
+    "transformation_strength": {
+      "mean": 0.65,
+      "sd": 0.15,
+      "source": "judged",
+      "basis": "A clear before and after on the career side, with a measurable result (the job). The fitness story is consistency, not a turnaround.",
+      "quotes": [
+        "Grew up in Brampton, first in my family to go to university.",
+        "Got into banking through networking, not the target-school route."
+      ],
+      "insufficient_evidence": false
+    },
+    "reach": {
+      "mean": 0.52,
+      "sd": 0.05,
+      "source": "computed",
+      "basis": "Computed from the analytics: followers 14,200 and median organic views 9,400 (10 mature organic posts; the Dec 5 post is 0 days old and tagged immature), each placed on a log scale from 100 to 1,000,000 and averaged. One platform only.",
+      "quotes": [
+        "Instagram only. I post 3 times a week, early morning."
+      ],
+      "insufficient_evidence": false
+    },
+    "audience_purchasing_power": {
+      "mean": 0.65,
+      "sd": 0.15,
+      "source": "judged_and_computed",
+      "basis": "Country mix is 66% US, Canada, UK and Australia, but 38% of the audience is 18 to 24 and part of it is still trying to get hired. No job title or seniority mix in the data.",
+      "quotes": [
+        "Two things. How do you train with these hours, and how did you get into banking."
+      ],
+      "insufficient_evidence": true
+    },
+    "niche_specificity": {
+      "mean": 0.55,
+      "sd": 0.15,
+      "source": "judged",
+      "basis": "A banker who lifts is a specific voice, but the audience splits into two buyer groups with different needs (55% busy professionals, 30% finance hopefuls).",
+      "quotes": [
+        "Two things. How do you train with these hours, and how did you get into banking."
+      ],
+      "insufficient_evidence": false
+    },
+    "demand_pull": {
+      "mean": 0.7,
+      "sd": 0.12,
+      "source": "judged_and_computed",
+      "basis": "Two repeated questions, and the posts agree: the IB hours post drew a 1.1% comment rate, mostly \"how do I break in\", and the training and food posts are the most shared.",
+      "quotes": [
+        "Two things. How do you train with these hours, and how did you get into banking."
+      ],
+      "insufficient_evidence": false
+    },
+    "teaching_ability_and_capacity": {
+      "mean": 0.4,
+      "sd": 0.15,
+      "source": "judged",
+      "basis": "How-to posts are his most shared (2.1% and 2.4% shares per view), which is teaching evidence. Capacity is the limit: 4 hours a week and no calls.",
+      "quotes": [
+        "I meal prep for the whole family in 45 minutes.",
+        "Time. I have a kid and a job that eats my evenings. Anything I build has to run without me.",
+        "I don't want to coach people one-on-one, I don't have the hours."
+      ],
+      "insufficient_evidence": false
+    }
+  },
+  "sources": {
+    "creator.handle": "missing",
+    "interview": "invented interview answers for the fictional persona",
+    "skills[].proficiency": "missing",
+    "story.transformation": "summarised from the interview quotes",
+    "existing_products": "persona statement: none, a real zero",
+    "constraints.income_target": "missing",
+    "audience": "invented dashboard aggregates for the fictional persona",
+    "audience.avg_views_per_post": "computed by the model from the 11 organic posts in audience.posts",
+    "audience.posts": "invented, last 60 days; dated evenly from 2026-12-05 back to 2026-10-07, newest first; the original view counts (a cut to a fifth was undone after the reach curve was recalibrated); the 2026-12-05 post is tagged immature because it is 0 days old at as_of",
+    "audience.posts_last_90_days": "missing",
+    "audience.engagement_rate": "missing",
+    "audience.email_list_size": "persona statement: 0, a real zero",
+    "past_sales": "persona statement: lifetime sales 0, a real zero",
+    "factors": "judged from the interview answers, each with a verbatim quote; reach is computed from the analytics",
+    "candidate_products[].fit_score": "judged placeholders, sd 0.15",
+    "candidate_products[4].target_segment": "missing",
+    "experience": "invented for the fictional persona; verification levels as stated; the two banking roles share the topic investment banking, so they count as one 4-year career",
+    "candidate_products[].experience_relevance": "judged per product, with a one-line reason each",
+    "warm_network": "interview (invented for the fictional persona)"
+  },
+  "missing_fields": [
+    "audience.engagement_rate",
+    "audience.posts_last_90_days",
+    "candidate_products[4].target_segment",
+    "constraints.income_target",
+    "creator.handle",
+    "skills[].proficiency"
+  ],
+  "tickets": [
+    {
+      "rank": 1,
+      "name": "The 4-Hour Banker Program",
+      "type": "download",
+      "target_segment": "Busy professionals who want to stay fit",
+      "segment_share": 0.55,
+      "thesis": "A training plan for 60+ hour weeks, from someone who trains through deal weeks himself.",
+      "fit_score": 0.85,
+      "fit_after_experience": 0.8592,
+      "experience": {
+        "applied": true,
+        "score": 0.6161,
+        "sd": 0.0783,
+        "format_loading": 0.25,
+        "expertise": {
+          "mean": 0.6321,
+          "sd": 0.0634
+        },
+        "credibility": {
+          "mean": 0.6145,
+          "sd": 0.0669
+        },
+        "factor": 0.6233,
+        "fit_before": 0.85,
+        "fit_after": 0.8592,
+        "multiplier": 1.0068,
+        "careers": [
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": null,
+            "relevance_level": "same",
+            "relevance_reason": "The product is a training plan and he has trained for 15 years.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A",
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "The analyst years are when he first trained around these hours.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 1.0,
+            "tenure_years": 4.0,
+            "tenure": 0.3238,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "6 deals closed"
+            ],
+            "outcome_count": 6.0,
+            "outcome": 1.3892,
+            "score": 0.2483
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "Competition prep proves he can train, but it is not training on a 4 hour week.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1549
+          }
+        ],
+        "entries": [
+          {
+            "title": "Investment Banking Analyst, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "adjacent",
+            "relevance_reason": "The analyst years are when he first trained around these hours.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.9,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 2.0,
+            "recency": 0.7579,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0843
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "adjacent",
+            "relevance_reason": "He lives the 60+ hour week the plan is built around.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 1.0,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1236
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": "Classic physique competitor",
+            "relevance_level": "adjacent",
+            "relevance_reason": "Competition prep proves he can train, but it is not training on a 4 hour week.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1549
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": "Strength training",
+            "relevance_level": "same",
+            "relevance_reason": "The product is a training plan and he has trained for 15 years.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          }
+        ]
+      },
+      "fit_sd": 0.15,
+      "fit_source": "mean_sd",
+      "fit_basis": "judged",
+      "fit_shrinkage": {
+        "shrunk": 0.7397,
+        "sd_after": 0.0832,
+        "target": 0.6865,
+        "target_source": "the mean of all 6 candidates",
+        "weight_on_score": 0.3077,
+        "tau": 0.1,
+        "tau_floored": true
+      },
+      "feasible": true,
+      "price": 39.0,
+      "price_source": "profile",
+      "resimulated": true,
+      "revenue": {
+        "mean": 501.26,
+        "median": 117.0,
+        "p10": 0.0,
+        "p90": 975.0,
+        "std": 2763.51
+      },
+      "expected_sales": 12.853,
+      "p_at_least_one_sale": 0.7593,
+      "p_hit_income_target": null,
+      "creator_hours": 12.0,
+      "revenue_per_creator_hour": 41.77,
+      "sharpe_like": 0.1814,
+      "ranking_metric_value": 0.75927,
+      "selection_run": {
+        "revenue": {
+          "mean": 472.24,
+          "median": 117.0,
+          "p10": 0.0,
+          "p90": 975.0,
+          "std": 1942.58
+        },
+        "expected_sales": 12.109,
+        "p_at_least_one_sale": 0.7596,
+        "p_hit_income_target": null,
+        "creator_hours": 12.0,
+        "revenue_per_creator_hour": 39.35,
+        "sharpe_like": 0.2431,
+        "ranking_metric_value": 0.759554
+      },
+      "outreach_expected_sales": 1.3143,
+      "outreach_scale": 1.0953,
+      "within_time_budget": true,
+      "budget_flag": null,
+      "hours": {
+        "parts": [
+          {
+            "part": "guide",
+            "hours": 12.0,
+            "ai_cut": 0.0,
+            "hours_after_ai": 12.0
+          }
+        ],
+        "creation_hours": 12.0,
+        "hours_per_sale": 0.0,
+        "ai_assisted": false,
+        "basis": "sourced"
+      },
+      "launch": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "expected_sales": [
+          5.1412,
+          1.9279,
+          1.2853,
+          1.2853,
+          1.1568,
+          1.0282,
+          1.0282
+        ],
+        "cart_close_day": null
+      },
+      "sanity": {
+        "purchases_per_1000": 0.2175,
+        "cold_traffic": 0.01,
+        "warm_email": 186.0
+      },
+      "capacity": null,
+      "p_capacity_binds": 0.0,
+      "reach": {
+        "centre": 52378.5,
+        "effective_centre": 57616.3,
+        "sigma": 0.6639,
+        "source": "posts",
+        "source_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+        "p10": 17940.1,
+        "p50": 41956.2,
+        "p90": 98344.2
+      },
+      "conversion": {
+        "tier": "10k_100k",
+        "revenue_anchor": 488.43,
+        "typical_reach": 64480.5,
+        "conversion_adjustment": 0.8107,
+        "base_conversion": 9.16595e-05,
+        "price_factor": 1.3836,
+        "price_factor_unclipped": 1.3836,
+        "fit_factor": 1.2397,
+        "format_factor": 1.422,
+        "segment_share_used": 0.55,
+        "segment_factor": 1.1,
+        "purchasing_power_factor": 0.8466,
+        "warm_network_factor": 1.045,
+        "stacked_multiplier": 1.7154,
+        "clip_factor": 1.0,
+        "prior_mean": 0.000217544,
+        "prior_pseudo_sales": 5.0,
+        "prior_pseudo_viewers": 22983.9,
+        "posterior_mean": 0.000217544,
+        "weight_on_own_data": 0.0,
+        "alpha": 5.0,
+        "beta": 22978.9
+      },
+      "drivers": {
+        "unit": "purchases per promo impression (views summed over the promotion posts)",
+        "base_rate": 9.165950708276653e-05,
+        "base_reason": "Stan average of $488 per month at 14,200 followers, divided by the $67 average sale and a typical 64,480 promo impressions (typical views per post 17,911 from the YouNiverse slope 0.71, x 6 posts x 0.6 promo reach factor), times the calibration adjustment 0.81.",
+        "steps": [
+          {
+            "key": "price",
+            "label": "Price",
+            "value": 1.3835858678100903,
+            "rate_after": 0.00012681879865015467,
+            "reason": "Priced at $39, below the $67 anchor: cheaper products convert more often (elasticity 0.6)."
+          },
+          {
+            "key": "fit",
+            "label": "Fit",
+            "value": 1.35,
+            "rate_after": 0.0001712053781777088,
+            "reason": "Judged fit score 0.85, give or take 0.15 (0.5 is neutral): a strong match between this person and this product."
+          },
+          {
+            "key": "experience",
+            "label": "Experience",
+            "value": 1.0068498731088082,
+            "rate_after": 0.00017237811329377163,
+            "reason": "Experience: x1.01 (Strength training, 15 yrs, claimed, no outcomes listed; Investment Banking Associate, M&A and 1 earlier role, 4 yrs, linked, 6 deals closed). Experience score 0.62 for this product; the download format leans on expertise at 0.25, so fit moves from 0.85 to 0.86. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          },
+          {
+            "key": "fit_shrinkage",
+            "label": "Fit shrinkage",
+            "value": 0.912017906797518,
+            "rate_after": 0.00015721192606389103,
+            "reason": "Fit 0.86 shrunk to 0.74, toward the mean of all 6 candidates (0.69), keeping 31% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          },
+          {
+            "key": "format",
+            "label": "Format demand",
+            "value": 1.422,
+            "rate_after": 0.00022355535886285302,
+            "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
+          },
+          {
+            "key": "segment",
+            "label": "Target segment",
+            "value": 1.1,
+            "rate_after": 0.00024591089474913834,
+            "reason": "Targets Busy professionals who want to stay fit: 55% of the audience x relevance 2."
+          },
+          {
+            "key": "purchasing_power",
+            "label": "Purchasing power",
+            "value": 0.84655,
+            "rate_after": 0.00020817586794988306,
+            "reason": "Audience by country: 66% tier 1, 29% mid, 5% low (29% not listed, counted as mid). Purchasing power index 0.85 against a tier 1 audience. The weights are assumptions with no source yet."
+          },
+          {
+            "key": "warm_network",
+            "label": "Warm network",
+            "value": 1.045,
+            "rate_after": 0.0002175437820076278,
+            "reason": "Warm network: x1.045 (18% know you personally, 60 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.31 expected sales (60 contacts x 2%, an ASSUMPTION, x1.10 for this product's conversion against the average in-budget product); that channel is not part of this per-impression rate."
+          },
+          {
+            "key": "clip",
+            "label": "Multiplier clip",
+            "value": 1.0,
+            "rate_after": 0.0002175437820076278,
+            "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.72 is inside the 0.33 to 3 band: no adjustment."
+          },
+          {
+            "key": "own_data",
+            "label": "Own sales data",
+            "value": 1.0,
+            "rate_after": 0.0002175437820076278,
+            "reason": "No own sales data yet: the estimate is the prior."
+          }
+        ],
+        "final_rate": 0.00021754378200762784,
+        "clipped": false
+      },
+      "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
+      "key_risk_source": "model",
+      "notes": [],
+      "fan_chart": {
+        "day": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "p10": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p50": [
+          0.0,
+          0.0,
+          0.0,
+          39.0,
+          39.0,
+          39.0,
+          39.0,
+          39.0,
+          39.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          78.0,
+          117.0,
+          117.0
+        ],
+        "p90": [
+          0.0,
+          117.0,
+          195.0,
+          273.0,
+          351.0,
+          429.0,
+          468.0,
+          507.0,
+          585.0,
+          624.0,
+          663.0,
+          702.0,
+          741.0,
+          741.0,
+          780.0,
+          780.0,
+          819.0,
+          819.0,
+          858.0,
+          858.0,
+          897.0,
+          897.0,
+          897.0,
+          897.0,
+          936.0,
+          936.0,
+          936.0,
+          936.0,
+          936.0,
+          975.0,
+          975.0
+        ]
+      }
+    },
+    {
+      "rank": 2,
+      "name": "45-Minute Family Meal Prep system",
+      "type": "download",
+      "target_segment": "Busy professionals who want to stay fit",
+      "segment_share": 0.55,
+      "thesis": "The Sunday prep that feeds his own family for the week in 45 minutes.",
+      "fit_score": 0.7,
+      "fit_after_experience": 0.6996,
+      "experience": {
+        "applied": true,
+        "score": 0.4346,
+        "sd": 0.0752,
+        "format_loading": 0.25,
+        "expertise": {
+          "mean": 0.5088,
+          "sd": 0.0617
+        },
+        "credibility": {
+          "mean": 0.4793,
+          "sd": 0.0649
+        },
+        "factor": 0.4941,
+        "fit_before": 0.7,
+        "fit_after": 0.6996,
+        "multiplier": 0.9996,
+        "careers": [
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "Eating for training is next to training, not the same skill.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.3325
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "Competition diets are close to meal prep, but not family cooking.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1549
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A",
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": null,
+            "relevance_level": "unrelated",
+            "relevance_reason": "Banking does not teach meal prep.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 1.0,
+            "tenure_years": 4.0,
+            "tenure": 0.3238,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "6 deals closed"
+            ],
+            "outcome_count": 6.0,
+            "outcome": 1.3892,
+            "score": 0.0828
+          }
+        ],
+        "entries": [
+          {
+            "title": "Investment Banking Analyst, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Banking does not teach meal prep.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.9,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 2.0,
+            "recency": 0.7579,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0281
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Banking does not teach meal prep.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 1.0,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0412
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": "Classic physique competitor",
+            "relevance_level": "adjacent",
+            "relevance_reason": "Competition diets are close to meal prep, but not family cooking.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1549
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": "Strength training",
+            "relevance_level": "adjacent",
+            "relevance_reason": "Eating for training is next to training, not the same skill.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.3325
+          }
+        ]
+      },
+      "fit_sd": 0.15,
+      "fit_source": "mean_sd",
+      "fit_basis": "judged",
+      "fit_shrinkage": {
+        "shrunk": 0.6905,
+        "sd_after": 0.0832,
+        "target": 0.6865,
+        "target_source": "the mean of all 6 candidates",
+        "weight_on_score": 0.3077,
+        "tau": 0.1,
+        "tau_floored": true
+      },
+      "feasible": true,
+      "price": 19.0,
+      "price_source": "profile",
+      "resimulated": true,
+      "revenue": {
+        "mean": 259.38,
+        "median": 57.0,
+        "p10": 0.0,
+        "p90": 475.0,
+        "std": 1554.9
+      },
+      "expected_sales": 13.651,
+      "p_at_least_one_sale": 0.7635,
+      "p_hit_income_target": null,
+      "creator_hours": 5.0,
+      "revenue_per_creator_hour": 51.88,
+      "sharpe_like": 0.1668,
+      "ranking_metric_value": 0.76349,
+      "selection_run": {
+        "revenue": {
+          "mean": 238.89,
+          "median": 57.0,
+          "p10": 0.0,
+          "p90": 494.0,
+          "std": 914.77
+        },
+        "expected_sales": 12.573,
+        "p_at_least_one_sale": 0.7657,
+        "p_hit_income_target": null,
+        "creator_hours": 5.0,
+        "revenue_per_creator_hour": 47.78,
+        "sharpe_like": 0.2611,
+        "ranking_metric_value": 0.76573
+      },
+      "outreach_expected_sales": 1.3684,
+      "outreach_scale": 1.1403,
+      "within_time_budget": true,
+      "budget_flag": null,
+      "hours": {
+        "parts": [
+          {
+            "part": "template",
+            "hours": 5.0,
+            "ai_cut": 0.0,
+            "hours_after_ai": 5.0
+          }
+        ],
+        "creation_hours": 5.0,
+        "hours_per_sale": 0.0,
+        "ai_assisted": false,
+        "basis": "sourced"
+      },
+      "launch": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "expected_sales": [
+          5.4604,
+          2.0476,
+          1.3651,
+          1.3651,
+          1.2286,
+          1.0921,
+          1.0921
+        ],
+        "cart_close_day": null
+      },
+      "sanity": {
+        "purchases_per_1000": 0.2265,
+        "cold_traffic": 0.01,
+        "warm_email": 186.0
+      },
+      "capacity": null,
+      "p_capacity_binds": 0.0,
+      "reach": {
+        "centre": 52378.5,
+        "effective_centre": 57616.3,
+        "sigma": 0.6639,
+        "source": "posts",
+        "source_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+        "p10": 17940.1,
+        "p50": 41956.2,
+        "p90": 98344.2
+      },
+      "conversion": {
+        "tier": "10k_100k",
+        "revenue_anchor": 488.43,
+        "typical_reach": 64480.5,
+        "conversion_adjustment": 0.8107,
+        "base_conversion": 9.16595e-05,
+        "price_factor": 1.5,
+        "price_factor_unclipped": 2.1301,
+        "fit_factor": 1.1905,
+        "format_factor": 1.422,
+        "segment_share_used": 0.55,
+        "segment_factor": 1.1,
+        "purchasing_power_factor": 0.8466,
+        "warm_network_factor": 1.045,
+        "stacked_multiplier": 1.6474,
+        "clip_factor": 1.0,
+        "prior_mean": 0.0002265,
+        "prior_pseudo_sales": 5.0,
+        "prior_pseudo_viewers": 22075.1,
+        "posterior_mean": 0.0002265,
+        "weight_on_own_data": 0.0,
+        "alpha": 5.0,
+        "beta": 22070.1
+      },
+      "drivers": {
+        "unit": "purchases per promo impression (views summed over the promotion posts)",
+        "base_rate": 9.165950708276653e-05,
+        "base_reason": "Stan average of $488 per month at 14,200 followers, divided by the $67 average sale and a typical 64,480 promo impressions (typical views per post 17,911 from the YouNiverse slope 0.71, x 6 posts x 0.6 promo reach factor), times the calibration adjustment 0.81.",
+        "steps": [
+          {
+            "key": "price",
+            "label": "Price",
+            "value": 1.5,
+            "rate_after": 0.0001374892606241498,
+            "reason": "Priced at $19: the price effect is capped at x1.5 (it would be x2.13). Stan's averages do not go this low, so a cheaper price is not assumed to convert better."
+          },
+          {
+            "key": "fit",
+            "label": "Fit",
+            "value": 1.2,
+            "rate_after": 0.00016498711274897976,
+            "reason": "Judged fit score 0.70, give or take 0.15 (0.5 is neutral): a strong match between this person and this product."
+          },
+          {
+            "key": "experience",
+            "label": "Experience",
+            "value": 0.9996289135145153,
+            "rate_after": 0.0001649258882611595,
+            "reason": "Experience: x1.00 (Strength training, 15 yrs, claimed, no outcomes listed; Classic physique competitor, 3 yrs, verified, 2 competitions, 1 top-5 placings). Experience score 0.43 for this product; the download format leans on expertise at 0.25, so fit moves from 0.70 to 0.70. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          },
+          {
+            "key": "fit_shrinkage",
+            "label": "Fit shrinkage",
+            "value": 0.9924697162065939,
+            "rate_after": 0.00016368394951767336,
+            "reason": "Fit 0.70 shrunk to 0.69, toward the mean of all 6 candidates (0.69), keeping 31% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          },
+          {
+            "key": "format",
+            "label": "Format demand",
+            "value": 1.422,
+            "rate_after": 0.0002327585762141315,
+            "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
+          },
+          {
+            "key": "segment",
+            "label": "Target segment",
+            "value": 1.1,
+            "rate_after": 0.0002560344338355447,
+            "reason": "Targets Busy professionals who want to stay fit: 55% of the audience x relevance 2."
+          },
+          {
+            "key": "purchasing_power",
+            "label": "Purchasing power",
+            "value": 0.84655,
+            "rate_after": 0.00021674594996348034,
+            "reason": "Audience by country: 66% tier 1, 29% mid, 5% low (29% not listed, counted as mid). Purchasing power index 0.85 against a tier 1 audience. The weights are assumptions with no source yet."
+          },
+          {
+            "key": "warm_network",
+            "label": "Warm network",
+            "value": 1.045,
+            "rate_after": 0.00022649951771183693,
+            "reason": "Warm network: x1.045 (18% know you personally, 60 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.37 expected sales (60 contacts x 2%, an ASSUMPTION, x1.14 for this product's conversion against the average in-budget product); that channel is not part of this per-impression rate."
+          },
+          {
+            "key": "clip",
+            "label": "Multiplier clip",
+            "value": 1.0,
+            "rate_after": 0.00022649951771183693,
+            "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.65 is inside the 0.33 to 3 band: no adjustment."
+          },
+          {
+            "key": "own_data",
+            "label": "Own sales data",
+            "value": 0.9999999999999999,
+            "rate_after": 0.0002264995177118369,
+            "reason": "No own sales data yet: the estimate is the prior."
+          }
+        ],
+        "final_rate": 0.0002264995177118369,
+        "clipped": false
+      },
+      "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
+      "key_risk_source": "model",
+      "notes": [],
+      "fan_chart": {
+        "day": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "p10": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p50": [
+          0.0,
+          0.0,
+          0.0,
+          19.0,
+          19.0,
+          19.0,
+          19.0,
+          19.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          38.0,
+          57.0,
+          57.0,
+          57.0,
+          57.0,
+          57.0,
+          57.0,
+          57.0,
+          57.0
+        ],
+        "p90": [
+          0.0,
+          57.0,
+          95.0,
+          133.0,
+          171.0,
+          209.0,
+          228.0,
+          266.0,
+          285.0,
+          304.0,
+          323.0,
+          342.0,
+          361.0,
+          380.0,
+          380.0,
+          399.0,
+          399.0,
+          418.0,
+          418.0,
+          437.0,
+          437.0,
+          438.9,
+          456.0,
+          456.0,
+          456.0,
+          456.0,
+          475.0,
+          475.0,
+          475.0,
+          475.0,
+          475.0
+        ]
+      }
+    },
+    {
+      "rank": 3,
+      "name": "Training Through a Deal Week: live session",
+      "type": "webinar",
+      "target_segment": "Busy professionals who want to stay fit",
+      "segment_share": 0.55,
+      "thesis": "A live session on keeping training going through a deal week.",
+      "fit_score": 0.5,
+      "fit_after_experience": 0.5185,
+      "experience": {
+        "applied": true,
+        "score": 0.6161,
+        "sd": 0.0783,
+        "format_loading": 0.5,
+        "expertise": {
+          "mean": 0.6321,
+          "sd": 0.0634
+        },
+        "credibility": {
+          "mean": 0.6145,
+          "sd": 0.0669
+        },
+        "factor": 0.6233,
+        "fit_before": 0.5,
+        "fit_after": 0.5185,
+        "multiplier": 1.0185,
+        "careers": [
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": null,
+            "relevance_level": "same",
+            "relevance_reason": "The session is about training.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A",
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "He trained through deal weeks as an analyst.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 1.0,
+            "tenure_years": 4.0,
+            "tenure": 0.3238,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "6 deals closed"
+            ],
+            "outcome_count": 6.0,
+            "outcome": 1.3892,
+            "score": 0.2483
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "Competition prep overlapped with deal weeks.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1549
+          }
+        ],
+        "entries": [
+          {
+            "title": "Investment Banking Analyst, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "adjacent",
+            "relevance_reason": "He trained through deal weeks as an analyst.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.9,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 2.0,
+            "recency": 0.7579,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0843
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "adjacent",
+            "relevance_reason": "He trains through deal weeks himself.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 1.0,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1236
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": "Classic physique competitor",
+            "relevance_level": "adjacent",
+            "relevance_reason": "Competition prep overlapped with deal weeks.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1549
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": "Strength training",
+            "relevance_level": "same",
+            "relevance_reason": "The session is about training.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          }
+        ]
+      },
+      "fit_sd": 0.15,
+      "fit_source": "mean_sd",
+      "fit_basis": "judged",
+      "fit_shrinkage": {
+        "shrunk": 0.6348,
+        "sd_after": 0.0832,
+        "target": 0.6865,
+        "target_source": "the mean of all 6 candidates",
+        "weight_on_score": 0.3077,
+        "tau": 0.1,
+        "tau_floored": true
+      },
+      "feasible": true,
+      "price": 30.0,
+      "price_source": "profile",
+      "resimulated": false,
+      "revenue": {
+        "mean": 250.86,
+        "median": 60.0,
+        "p10": 0.0,
+        "p90": 510.0,
+        "std": 926.19
+      },
+      "expected_sales": 8.362,
+      "p_at_least_one_sale": 0.7017,
+      "p_hit_income_target": null,
+      "creator_hours": 8.0,
+      "revenue_per_creator_hour": 31.36,
+      "sharpe_like": 0.2708,
+      "ranking_metric_value": 0.701675,
+      "selection_run": null,
+      "outreach_expected_sales": 0.9173,
+      "outreach_scale": 0.7644,
+      "within_time_budget": true,
+      "budget_flag": null,
+      "hours": {
+        "parts": [
+          {
+            "part": "webinar",
+            "hours": 8.0,
+            "ai_cut": 0.0,
+            "hours_after_ai": 8.0
+          }
+        ],
+        "creation_hours": 8.0,
+        "hours_per_sale": 0.0,
+        "ai_assisted": false,
+        "basis": "sourced"
+      },
+      "launch": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "expected_sales": [
+          3.3448,
+          1.2543,
+          0.8362,
+          0.8362,
+          0.7526,
+          0.669,
+          0.669
+        ],
+        "cart_close_day": null
+      },
+      "sanity": {
+        "purchases_per_1000": 0.1518,
+        "cold_traffic": 0.01,
+        "warm_email": 186.0
+      },
+      "capacity": null,
+      "p_capacity_binds": 0.0,
+      "reach": {
+        "centre": 52378.5,
+        "effective_centre": 57616.3,
+        "sigma": 0.6639,
+        "source": "posts",
+        "source_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+        "p10": 17878.8,
+        "p50": 41642.6,
+        "p90": 99734.3
+      },
+      "conversion": {
+        "tier": "10k_100k",
+        "revenue_anchor": 488.43,
+        "typical_reach": 64480.5,
+        "conversion_adjustment": 0.8107,
+        "base_conversion": 9.16595e-05,
+        "price_factor": 1.5,
+        "price_factor_unclipped": 1.6195,
+        "fit_factor": 1.1348,
+        "format_factor": 1.0,
+        "segment_share_used": 0.55,
+        "segment_factor": 1.1,
+        "purchasing_power_factor": 0.8466,
+        "warm_network_factor": 1.045,
+        "stacked_multiplier": 1.1043,
+        "clip_factor": 1.0,
+        "prior_mean": 0.000151829,
+        "prior_pseudo_sales": 5.0,
+        "prior_pseudo_viewers": 32931.9,
+        "posterior_mean": 0.000151829,
+        "weight_on_own_data": 0.0,
+        "alpha": 5.0,
+        "beta": 32926.9
+      },
+      "drivers": {
+        "unit": "purchases per promo impression (views summed over the promotion posts)",
+        "base_rate": 9.165950708276653e-05,
+        "base_reason": "Stan average of $488 per month at 14,200 followers, divided by the $67 average sale and a typical 64,480 promo impressions (typical views per post 17,911 from the YouNiverse slope 0.71, x 6 posts x 0.6 promo reach factor), times the calibration adjustment 0.81.",
+        "steps": [
+          {
+            "key": "price",
+            "label": "Price",
+            "value": 1.5,
+            "rate_after": 0.0001374892606241498,
+            "reason": "Priced at $30: the price effect is capped at x1.5 (it would be x1.62). Stan's averages do not go this low, so a cheaper price is not assumed to convert better."
+          },
+          {
+            "key": "fit",
+            "label": "Fit",
+            "value": 1.0,
+            "rate_after": 0.0001374892606241498,
+            "reason": "Judged fit score 0.50, give or take 0.15: neutral."
+          },
+          {
+            "key": "experience",
+            "label": "Experience",
+            "value": 1.0184946573937825,
+            "rate_after": 0.00014003207739471794,
+            "reason": "Experience: x1.02 (Strength training, 15 yrs, claimed, no outcomes listed; Investment Banking Associate, M&A and 1 earlier role, 4 yrs, linked, 6 deals closed). Experience score 0.62 for this product; the webinar format leans on expertise at 0.5, so fit moves from 0.50 to 0.52. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          },
+          {
+            "key": "fit_shrinkage",
+            "label": "Fit shrinkage",
+            "value": 1.1142041045718818,
+            "rate_after": 0.00015602431540492215,
+            "reason": "Fit 0.52 shrunk to 0.63, toward the mean of all 6 candidates (0.69), keeping 31% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          },
+          {
+            "key": "format",
+            "label": "Format demand",
+            "value": 1.0,
+            "rate_after": 0.00015602431540492215,
+            "reason": "No adjustment for the webinar format (Stan publishes no unit count for it)."
+          },
+          {
+            "key": "segment",
+            "label": "Target segment",
+            "value": 1.1,
+            "rate_after": 0.00017162674694541437,
+            "reason": "Targets Busy professionals who want to stay fit: 55% of the audience x relevance 2."
+          },
+          {
+            "key": "purchasing_power",
+            "label": "Purchasing power",
+            "value": 0.84655,
+            "rate_after": 0.00014529062262664055,
+            "reason": "Audience by country: 66% tier 1, 29% mid, 5% low (29% not listed, counted as mid). Purchasing power index 0.85 against a tier 1 audience. The weights are assumptions with no source yet."
+          },
+          {
+            "key": "warm_network",
+            "label": "Warm network",
+            "value": 1.045,
+            "rate_after": 0.00015182870064483936,
+            "reason": "Warm network: x1.045 (18% know you personally, 60 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 0.92 expected sales (60 contacts x 2%, an ASSUMPTION, x0.76 for this product's conversion against the average in-budget product); that channel is not part of this per-impression rate."
+          },
+          {
+            "key": "clip",
+            "label": "Multiplier clip",
+            "value": 1.0,
+            "rate_after": 0.00015182870064483936,
+            "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.10 is inside the 0.33 to 3 band: no adjustment."
+          },
+          {
+            "key": "own_data",
+            "label": "Own sales data",
+            "value": 1.0,
+            "rate_after": 0.00015182870064483936,
+            "reason": "No own sales data yet: the estimate is the prior."
+          }
+        ],
+        "final_rate": 0.00015182870064483936,
+        "clipped": false
+      },
+      "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
+      "key_risk_source": "model",
+      "notes": [],
+      "fan_chart": {
+        "day": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "p10": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p50": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          30.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0,
+          60.0
+        ],
+        "p90": [
+          0.0,
+          60.0,
+          120.0,
+          150.0,
+          180.0,
+          210.0,
+          240.0,
+          270.0,
+          300.0,
+          330.0,
+          330.0,
+          360.0,
+          360.0,
+          390.0,
+          393.0,
+          420.0,
+          420.0,
+          450.0,
+          450.0,
+          450.0,
+          480.0,
+          480.0,
+          480.0,
+          480.0,
+          480.0,
+          510.0,
+          510.0,
+          510.0,
+          510.0,
+          510.0,
+          510.0
+        ]
+      }
+    },
+    {
+      "rank": 4,
+      "name": "Deal Week Accountability Circle",
+      "type": "community",
+      "target_segment": "Busy professionals who want to stay fit",
+      "segment_share": 0.55,
+      "thesis": "A group that keeps busy professionals training through their worst weeks.",
+      "fit_score": 0.6,
+      "fit_after_experience": 0.6145,
+      "experience": {
+        "applied": true,
+        "score": 0.5743,
+        "sd": 0.0841,
+        "format_loading": 0.5,
+        "expertise": {
+          "mean": 0.6076,
+          "sd": 0.0664
+        },
+        "credibility": {
+          "mean": 0.5851,
+          "sd": 0.0704
+        },
+        "factor": 0.5963,
+        "fit_before": 0.6,
+        "fit_after": 0.6145,
+        "multiplier": 1.0131,
+        "careers": [
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": null,
+            "relevance_level": "same",
+            "relevance_reason": "The group is about keeping training going.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A",
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": null,
+            "relevance_level": "adjacent",
+            "relevance_reason": "He knows deal weeks from the inside.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 1.0,
+            "tenure_years": 4.0,
+            "tenure": 0.3238,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "6 deals closed"
+            ],
+            "outcome_count": 6.0,
+            "outcome": 1.3892,
+            "score": 0.2483
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": null,
+            "relevance_level": "unrelated",
+            "relevance_reason": "Competing is not running a group.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0516
+          }
+        ],
+        "entries": [
+          {
+            "title": "Investment Banking Analyst, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "adjacent",
+            "relevance_reason": "He knows deal weeks from the inside.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 0.9,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 2.0,
+            "recency": 0.7579,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0843
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "adjacent",
+            "relevance_reason": "He knows deal weeks from the inside.",
+            "relevance_judged": true,
+            "relevance": 0.6,
+            "seniority": 1.0,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1236
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": "Classic physique competitor",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Competing is not running a group.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0516
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": "Strength training",
+            "relevance_level": "same",
+            "relevance_reason": "The group is about keeping training going.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          }
+        ]
+      },
+      "fit_sd": 0.15,
+      "fit_source": "mean_sd",
+      "fit_basis": "judged",
+      "fit_shrinkage": {
+        "shrunk": 0.6643,
+        "sd_after": 0.0832,
+        "target": 0.6865,
+        "target_source": "the mean of all 6 candidates",
+        "weight_on_score": 0.3077,
+        "tau": 0.1,
+        "tau_floored": true
+      },
+      "feasible": true,
+      "price": 25.0,
+      "price_source": "profile",
+      "resimulated": false,
+      "revenue": {
+        "mean": 219.94,
+        "median": 50.0,
+        "p10": 0.0,
+        "p90": 450.0,
+        "std": 924.21
+      },
+      "expected_sales": 8.798,
+      "p_at_least_one_sale": 0.7063,
+      "p_hit_income_target": null,
+      "creator_hours": 24.0,
+      "revenue_per_creator_hour": 9.16,
+      "sharpe_like": 0.238,
+      "ranking_metric_value": 0.706268,
+      "selection_run": null,
+      "outreach_expected_sales": 0.9411,
+      "outreach_scale": 0.7843,
+      "within_time_budget": false,
+      "budget_flag": "over budget: needs 24 hrs, you have 16",
+      "hours": {
+        "parts": [
+          {
+            "part": "community_setup",
+            "hours": 8.0,
+            "ai_cut": 0.0,
+            "hours_after_ai": 8.0
+          },
+          {
+            "part": "community_weekly",
+            "hours": 16.0,
+            "ai_cut": 0.0,
+            "hours_after_ai": 16.0
+          }
+        ],
+        "creation_hours": 24.0,
+        "hours_per_sale": 0.0,
+        "ai_assisted": false,
+        "basis": "sourced"
+      },
+      "launch": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "expected_sales": [
+          3.5192,
+          1.3197,
+          0.8798,
+          0.8798,
+          0.7918,
+          0.7038,
+          0.7038
+        ],
+        "cart_close_day": null
+      },
+      "sanity": {
+        "purchases_per_1000": 0.1558,
+        "cold_traffic": 0.01,
+        "warm_email": 186.0
+      },
+      "capacity": null,
+      "p_capacity_binds": 0.0,
+      "reach": {
+        "centre": 52378.5,
+        "effective_centre": 57616.3,
+        "sigma": 0.6639,
+        "source": "posts",
+        "source_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+        "p10": 17878.8,
+        "p50": 41642.6,
+        "p90": 99734.3
+      },
+      "conversion": {
+        "tier": "10k_100k",
+        "revenue_anchor": 488.43,
+        "typical_reach": 64480.5,
+        "conversion_adjustment": 0.8107,
+        "base_conversion": 9.16595e-05,
+        "price_factor": 1.5,
+        "price_factor_unclipped": 1.8067,
+        "fit_factor": 1.1643,
+        "format_factor": 1.0,
+        "segment_share_used": 0.55,
+        "segment_factor": 1.1,
+        "purchasing_power_factor": 0.8466,
+        "warm_network_factor": 1.045,
+        "stacked_multiplier": 1.133,
+        "clip_factor": 1.0,
+        "prior_mean": 0.000155779,
+        "prior_pseudo_sales": 5.0,
+        "prior_pseudo_viewers": 32096.8,
+        "posterior_mean": 0.000155779,
+        "weight_on_own_data": 0.0,
+        "alpha": 5.0,
+        "beta": 32091.8
+      },
+      "drivers": {
+        "unit": "purchases per promo impression (views summed over the promotion posts)",
+        "base_rate": 9.165950708276653e-05,
+        "base_reason": "Stan average of $488 per month at 14,200 followers, divided by the $67 average sale and a typical 64,480 promo impressions (typical views per post 17,911 from the YouNiverse slope 0.71, x 6 posts x 0.6 promo reach factor), times the calibration adjustment 0.81.",
+        "steps": [
+          {
+            "key": "price",
+            "label": "Price",
+            "value": 1.5,
+            "rate_after": 0.0001374892606241498,
+            "reason": "Priced at $25: the price effect is capped at x1.5 (it would be x1.81). Stan's averages do not go this low, so a cheaper price is not assumed to convert better."
+          },
+          {
+            "key": "fit",
+            "label": "Fit",
+            "value": 1.1,
+            "rate_after": 0.0001512381866865648,
+            "reason": "Judged fit score 0.60, give or take 0.15 (0.5 is neutral): a strong match between this person and this product."
+          },
+          {
+            "key": "experience",
+            "label": "Experience",
+            "value": 1.0131382470863997,
+            "rate_after": 0.00015322519135215192,
+            "reason": "Experience: x1.01 (Strength training, 15 yrs, claimed, no outcomes listed; Investment Banking Associate, M&A and 1 earlier role, 4 yrs, linked, 6 deals closed). Experience score 0.57 for this product; the community format leans on expertise at 0.5, so fit moves from 0.60 to 0.61. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          },
+          {
+            "key": "fit_shrinkage",
+            "label": "Fit shrinkage",
+            "value": 1.044761201937206,
+            "rate_after": 0.0001600837350841326,
+            "reason": "Fit 0.61 shrunk to 0.66, toward the mean of all 6 candidates (0.69), keeping 31% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          },
+          {
+            "key": "format",
+            "label": "Format demand",
+            "value": 1.0,
+            "rate_after": 0.0001600837350841326,
+            "reason": "No adjustment for the community format (Stan publishes no unit count for it)."
+          },
+          {
+            "key": "segment",
+            "label": "Target segment",
+            "value": 1.1,
+            "rate_after": 0.00017609210859254588,
+            "reason": "Targets Busy professionals who want to stay fit: 55% of the audience x relevance 2."
+          },
+          {
+            "key": "purchasing_power",
+            "label": "Purchasing power",
+            "value": 0.84655,
+            "rate_after": 0.00014907077452901973,
+            "reason": "Audience by country: 66% tier 1, 29% mid, 5% low (29% not listed, counted as mid). Purchasing power index 0.85 against a tier 1 audience. The weights are assumptions with no source yet."
+          },
+          {
+            "key": "warm_network",
+            "label": "Warm network",
+            "value": 1.045,
+            "rate_after": 0.0001557789593828256,
+            "reason": "Warm network: x1.045 (18% know you personally, 60 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 0.94 expected sales (60 contacts x 2%, an ASSUMPTION, x0.78 for this product's conversion against the average in-budget product); that channel is not part of this per-impression rate."
+          },
+          {
+            "key": "clip",
+            "label": "Multiplier clip",
+            "value": 1.0,
+            "rate_after": 0.0001557789593828256,
+            "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.13 is inside the 0.33 to 3 band: no adjustment."
+          },
+          {
+            "key": "own_data",
+            "label": "Own sales data",
+            "value": 1.0,
+            "rate_after": 0.0001557789593828256,
+            "reason": "No own sales data yet: the estimate is the prior."
+          }
+        ],
+        "final_rate": 0.0001557789593828256,
+        "clipped": false
+      },
+      "key_risk": "Needs about 24 creator-hours in 30 days, more than the 16 available.",
+      "key_risk_source": "model",
+      "notes": [
+        "Over budget: needs about 24 creator-hours; the 30-day budget is 16."
+      ],
+      "fan_chart": {
+        "day": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "p10": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p50": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          25.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "p90": [
+          0.0,
+          50.0,
+          100.0,
+          125.0,
+          150.0,
+          200.0,
+          225.0,
+          250.0,
+          275.0,
+          275.0,
+          300.0,
+          325.0,
+          325.0,
+          350.0,
+          350.0,
+          375.0,
+          375.0,
+          375.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          425.0,
+          425.0,
+          425.0,
+          425.0,
+          425.0,
+          425.0,
+          450.0,
+          450.0,
+          450.0
+        ]
+      }
+    },
+    {
+      "rank": 5,
+      "name": "Non-Target to IB: recruiting mini course",
+      "type": "course",
+      "target_segment": "Young men trying to break into finance",
+      "segment_share": 0.3,
+      "thesis": "How he got into banking through networking, not the target-school route.",
+      "fit_score": 0.65,
+      "fit_after_experience": 0.6456,
+      "experience": {
+        "applied": true,
+        "score": 0.438,
+        "sd": 0.065,
+        "format_loading": 1.0,
+        "expertise": {
+          "mean": 0.4976,
+          "sd": 0.0557
+        },
+        "credibility": {
+          "mean": 0.4731,
+          "sd": 0.058
+        },
+        "factor": 0.4853,
+        "fit_before": 0.65,
+        "fit_after": 0.6456,
+        "multiplier": 0.9962,
+        "careers": [
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A",
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": null,
+            "relevance_level": "same",
+            "relevance_reason": "He got in as an analyst from a non-target school.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 1.0,
+            "tenure_years": 4.0,
+            "tenure": 0.3238,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "6 deals closed"
+            ],
+            "outcome_count": 6.0,
+            "outcome": 1.3892,
+            "score": 0.4138
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": null,
+            "relevance_level": "unrelated",
+            "relevance_reason": "Training says nothing about recruiting.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.1108
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": null,
+            "relevance_level": "unrelated",
+            "relevance_reason": "Physique competition says nothing about recruiting.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0516
+          }
+        ],
+        "entries": [
+          {
+            "title": "Investment Banking Analyst, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "same",
+            "relevance_reason": "He got in as an analyst from a non-target school.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.9,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 2.0,
+            "recency": 0.7579,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.1405
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "same",
+            "relevance_reason": "He holds the job the course is about getting.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 1.0,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.2061
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": "Classic physique competitor",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Physique competition says nothing about recruiting.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0516
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": "Strength training",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Training says nothing about recruiting.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.1108
+          }
+        ]
+      },
+      "fit_sd": 0.15,
+      "fit_source": "mean_sd",
+      "fit_basis": "judged",
+      "fit_shrinkage": {
+        "shrunk": 0.6739,
+        "sd_after": 0.0832,
+        "target": 0.6865,
+        "target_source": "the mean of all 6 candidates",
+        "weight_on_score": 0.3077,
+        "tau": 0.1,
+        "tau_floored": true
+      },
+      "feasible": true,
+      "price": 149.0,
+      "price_source": "profile",
+      "resimulated": false,
+      "revenue": {
+        "mean": 257.55,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 596.0,
+        "std": 1130.83
+      },
+      "expected_sales": 1.728,
+      "p_at_least_one_sale": 0.409,
+      "p_hit_income_target": null,
+      "creator_hours": 40.0,
+      "revenue_per_creator_hour": 6.44,
+      "sharpe_like": 0.2277,
+      "ranking_metric_value": 0.408994,
+      "selection_run": null,
+      "outreach_expected_sales": 0.1846,
+      "outreach_scale": 0.1538,
+      "within_time_budget": false,
+      "budget_flag": "over budget: needs 40 hrs, you have 16",
+      "hours": {
+        "parts": [
+          {
+            "part": "course",
+            "hours": 40.0,
+            "ai_cut": 0.0,
+            "hours_after_ai": 40.0
+          }
+        ],
+        "creation_hours": 40.0,
+        "hours_per_sale": 0.0,
+        "ai_assisted": false,
+        "basis": "sourced"
+      },
+      "launch": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "expected_sales": [
+          0.6912,
+          0.2592,
+          0.1728,
+          0.1728,
+          0.1555,
+          0.1382,
+          0.1382
+        ],
+        "cart_close_day": null
+      },
+      "sanity": {
+        "purchases_per_1000": 0.0305,
+        "cold_traffic": 0.01,
+        "warm_email": 186.0
+      },
+      "capacity": null,
+      "p_capacity_binds": 0.0,
+      "reach": {
+        "centre": 52378.5,
+        "effective_centre": 31427.1,
+        "sigma": 0.6639,
+        "source": "posts",
+        "source_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+        "p10": 17826.3,
+        "p50": 42405.1,
+        "p90": 99558.6
+      },
+      "conversion": {
+        "tier": "10k_100k",
+        "revenue_anchor": 488.43,
+        "typical_reach": 64480.5,
+        "conversion_adjustment": 0.8107,
+        "base_conversion": 9.16595e-05,
+        "price_factor": 0.6191,
+        "price_factor_unclipped": 0.6191,
+        "fit_factor": 1.1739,
+        "format_factor": 0.864,
+        "segment_share_used": 0.3,
+        "segment_factor": 0.6,
+        "purchasing_power_factor": 0.8466,
+        "warm_network_factor": 1.045,
+        "stacked_multiplier": 0.5384,
+        "clip_factor": 1.0,
+        "prior_mean": 3.0548e-05,
+        "prior_pseudo_sales": 5.0,
+        "prior_pseudo_viewers": 163676.8,
+        "posterior_mean": 3.0548e-05,
+        "weight_on_own_data": 0.0,
+        "alpha": 5.0,
+        "beta": 163672.0
+      },
+      "drivers": {
+        "unit": "purchases per promo impression (views summed over the promotion posts)",
+        "base_rate": 9.165950708276653e-05,
+        "base_reason": "Stan average of $488 per month at 14,200 followers, divided by the $67 average sale and a typical 64,480 promo impressions (typical views per post 17,911 from the YouNiverse slope 0.71, x 6 posts x 0.6 promo reach factor), times the calibration adjustment 0.81.",
+        "steps": [
+          {
+            "key": "price",
+            "label": "Price",
+            "value": 0.6190605376719125,
+            "rate_after": 5.674278373739992e-05,
+            "reason": "Priced at $149, above the $67 anchor: dearer products convert less often (elasticity 0.6)."
+          },
+          {
+            "key": "fit",
+            "label": "Fit",
+            "value": 1.15,
+            "rate_after": 6.52542012980099e-05,
+            "reason": "Judged fit score 0.65, give or take 0.15 (0.5 is neutral): a strong match between this person and this product."
+          },
+          {
+            "key": "experience",
+            "label": "Experience",
+            "value": 0.9961712545798196,
+            "rate_after": 6.500435957364262e-05,
+            "reason": "Experience: x1.00 (Investment Banking Associate, M&A and 1 earlier role, 4 yrs, linked, 6 deals closed). Experience score 0.44 for this product; the course format leans on expertise at 1, so fit moves from 0.65 to 0.65. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          },
+          {
+            "key": "fit_shrinkage",
+            "label": "Fit shrinkage",
+            "value": 1.0247228143057692,
+            "rate_after": 6.661145028444724e-05,
+            "reason": "Fit 0.65 shrunk to 0.67, toward the mean of all 6 candidates (0.69), keeping 31% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          },
+          {
+            "key": "format",
+            "label": "Format demand",
+            "value": 0.864,
+            "rate_after": 5.7552293045762414e-05,
+            "reason": "Format demand: courses sold 300,000 units on Stan in 2025, below the average of the formats with data."
+          },
+          {
+            "key": "segment",
+            "label": "Target segment",
+            "value": 0.6,
+            "rate_after": 3.4531375827457444e-05,
+            "reason": "Targets Young men trying to break into finance: 30% of the audience x relevance 2."
+          },
+          {
+            "key": "purchasing_power",
+            "label": "Purchasing power",
+            "value": 0.84655,
+            "rate_after": 2.9232536206734102e-05,
+            "reason": "Audience by country: 66% tier 1, 29% mid, 5% low (29% not listed, counted as mid). Purchasing power index 0.85 against a tier 1 audience. The weights are assumptions with no source yet."
+          },
+          {
+            "key": "warm_network",
+            "label": "Warm network",
+            "value": 1.045,
+            "rate_after": 3.054800033603713e-05,
+            "reason": "Warm network: x1.045 (18% know you personally, 60 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 0.18 expected sales (60 contacts x 2%, an ASSUMPTION, x0.15 for this product's conversion against the average in-budget product); that channel is not part of this per-impression rate."
+          },
+          {
+            "key": "clip",
+            "label": "Multiplier clip",
+            "value": 1.0,
+            "rate_after": 3.054800033603713e-05,
+            "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.54 is inside the 0.33 to 3 band: no adjustment."
+          },
+          {
+            "key": "own_data",
+            "label": "Own sales data",
+            "value": 1.0,
+            "rate_after": 3.054800033603713e-05,
+            "reason": "No own sales data yet: the estimate is the prior."
+          }
+        ],
+        "final_rate": 3.054800033603713e-05,
+        "clipped": false
+      },
+      "key_risk": "More likely than not to make zero sales in 30 days (chance of a first sale is 41%).",
+      "key_risk_source": "model",
+      "notes": [
+        "Over budget: needs about 40 creator-hours; the 30-day budget is 16."
+      ],
+      "fan_chart": {
+        "day": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "p10": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p50": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p90": [
+          0.0,
+          149.0,
+          149.0,
+          149.0,
+          298.0,
+          298.0,
+          298.0,
+          298.0,
+          298.0,
+          298.0,
+          447.0,
+          447.0,
+          447.0,
+          447.0,
+          447.0,
+          447.0,
+          447.0,
+          447.0,
+          447.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0,
+          596.0
+        ]
+      }
+    },
+    {
+      "rank": 6,
+      "name": "1:1 coaching",
+      "type": "meeting",
+      "target_segment": "all",
+      "segment_share": null,
+      "thesis": "Personal coaching calls.",
+      "fit_score": 0.75,
+      "fit_after_experience": 0.7817,
+      "experience": {
+        "applied": true,
+        "score": 0.5914,
+        "sd": 0.0761,
+        "format_loading": 1.0,
+        "expertise": {
+          "mean": 0.615,
+          "sd": 0.0622
+        },
+        "credibility": {
+          "mean": 0.5963,
+          "sd": 0.0655
+        },
+        "factor": 0.6057,
+        "fit_before": 0.75,
+        "fit_after": 0.7817,
+        "multiplier": 1.0254,
+        "careers": [
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": null,
+            "relevance_level": "same",
+            "relevance_reason": "Coaching would be about training.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": null,
+            "relevance_level": "same",
+            "relevance_reason": "Competition results back a training coach.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.2582
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A",
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": null,
+            "relevance_level": "unrelated",
+            "relevance_reason": "Banking is not what the coaching is about.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 1.0,
+            "tenure_years": 4.0,
+            "tenure": 0.3238,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "6 deals closed"
+            ],
+            "outcome_count": 6.0,
+            "outcome": 1.3892,
+            "score": 0.0828
+          }
+        ],
+        "entries": [
+          {
+            "title": "Investment Banking Analyst, M&A",
+            "roles": [
+              "Investment Banking Analyst, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Banking is not what the coaching is about.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 0.9,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 2.0,
+            "recency": 0.7579,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0281
+          },
+          {
+            "title": "Investment Banking Associate, M&A",
+            "roles": [
+              "Investment Banking Associate, M&A"
+            ],
+            "counted_in": "Investment Banking Associate, M&A",
+            "relevance_level": "unrelated",
+            "relevance_reason": "Banking is not what the coaching is about.",
+            "relevance_judged": true,
+            "relevance": 0.2,
+            "seniority": 1.0,
+            "tenure_years": 2.0,
+            "tenure": 0.1754,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "linked",
+            "verification": 0.92,
+            "sd": 0.06,
+            "outcomes": [
+              "3 deals closed"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.0412
+          },
+          {
+            "title": "Classic physique competitor",
+            "roles": [
+              "Classic physique competitor"
+            ],
+            "counted_in": "Classic physique competitor",
+            "relevance_level": "same",
+            "relevance_reason": "Competition results back a training coach.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 3.0,
+            "tenure": 0.2527,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "verified",
+            "verification": 1.0,
+            "sd": 0.03,
+            "outcomes": [
+              "2 competitions",
+              "1 top-5 placings"
+            ],
+            "outcome_count": 3.0,
+            "outcome": 1.2773,
+            "score": 0.2582
+          },
+          {
+            "title": "Strength training",
+            "roles": [
+              "Strength training"
+            ],
+            "counted_in": "Strength training",
+            "relevance_level": "same",
+            "relevance_reason": "Coaching would be about training.",
+            "relevance_judged": true,
+            "relevance": 1.0,
+            "seniority": 0.8,
+            "tenure_years": 15.0,
+            "tenure": 0.815,
+            "years_since": 0.0,
+            "recency": 1.0,
+            "verification_level": "claimed",
+            "verification": 0.85,
+            "sd": 0.1,
+            "outcomes": [],
+            "outcome_count": 0.0,
+            "outcome": 1.0,
+            "score": 0.5542
+          }
+        ]
+      },
+      "fit_sd": 0.15,
+      "fit_source": "mean_sd",
+      "fit_basis": "judged",
+      "fit_shrinkage": {
+        "shrunk": 0.7158,
+        "sd_after": 0.0832,
+        "target": 0.6865,
+        "target_source": "the mean of all 6 candidates",
+        "weight_on_score": 0.3077,
+        "tau": 0.1,
+        "tau_floored": true
+      },
+      "feasible": false,
+      "price": 200.0,
+      "price_source": "profile",
+      "resimulated": false,
+      "revenue": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.0,
+        "std": 0.0
+      },
+      "expected_sales": 0.0,
+      "p_at_least_one_sale": 0.0,
+      "p_hit_income_target": null,
+      "creator_hours": 0.0,
+      "revenue_per_creator_hour": 0.0,
+      "sharpe_like": 0.0,
+      "ranking_metric_value": 0.0,
+      "selection_run": null,
+      "outreach_expected_sales": 0.0,
+      "outreach_scale": 0.0,
+      "within_time_budget": true,
+      "budget_flag": null,
+      "hours": {
+        "parts": [],
+        "creation_hours": 0,
+        "hours_per_sale": 1.5,
+        "ai_assisted": false,
+        "basis": "sourced"
+      },
+      "launch": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "expected_sales": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "cart_close_day": null
+      },
+      "sanity": {
+        "purchases_per_1000": 0.0,
+        "cold_traffic": 0.01,
+        "warm_email": 186.0
+      },
+      "capacity": 0,
+      "p_capacity_binds": 0.0,
+      "reach": {
+        "centre": 52378.5,
+        "effective_centre": 52378.5,
+        "sigma": 0.6639,
+        "source": "posts",
+        "source_note": "Promo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.",
+        "p10": 17877.1,
+        "p50": 41637.1,
+        "p90": 97474.4
+      },
+      "conversion": {
+        "tier": "10k_100k",
+        "revenue_anchor": 488.43,
+        "typical_reach": 64480.5,
+        "conversion_adjustment": 0.8107,
+        "base_conversion": 9.16595e-05,
+        "price_factor": 0.5188,
+        "price_factor_unclipped": 0.5188,
+        "fit_factor": 1.2158,
+        "format_factor": 1.0,
+        "segment_share_used": 0.5,
+        "segment_factor": 1.0,
+        "purchasing_power_factor": 0.8466,
+        "warm_network_factor": 1.045,
+        "stacked_multiplier": 1.0755,
+        "clip_factor": 1.0,
+        "prior_mean": 5.11486e-05,
+        "prior_pseudo_sales": 5.0,
+        "prior_pseudo_viewers": 97754.3,
+        "posterior_mean": 5.11486e-05,
+        "weight_on_own_data": 0.0,
+        "alpha": 5.0,
+        "beta": 97749.3
+      },
+      "drivers": {
+        "unit": "purchases per promo impression (views summed over the promotion posts)",
+        "base_rate": 9.165950708276653e-05,
+        "base_reason": "Stan average of $488 per month at 14,200 followers, divided by the $67 average sale and a typical 64,480 promo impressions (typical views per post 17,911 from the YouNiverse slope 0.71, x 6 posts x 0.6 promo reach factor), times the calibration adjustment 0.81.",
+        "steps": [
+          {
+            "key": "price",
+            "label": "Price",
+            "value": 0.5188321553102749,
+            "rate_after": 4.755589961442917e-05,
+            "reason": "Priced at $200, above the $67 anchor: dearer products convert less often (elasticity 0.6)."
+          },
+          {
+            "key": "fit",
+            "label": "Fit",
+            "value": 1.25,
+            "rate_after": 5.944487451803646e-05,
+            "reason": "Judged fit score 0.75, give or take 0.15 (0.5 is neutral): a strong match between this person and this product."
+          },
+          {
+            "key": "experience",
+            "label": "Experience",
+            "value": 1.0253572724826074,
+            "rate_after": 6.095223439888472e-05,
+            "reason": "Experience: x1.03 (Strength training, 15 yrs, claimed, no outcomes listed; Classic physique competitor, 3 yrs, verified, 2 competitions, 1 top-5 placings). Experience score 0.59 for this product; the meeting format leans on expertise at 1, so fit moves from 0.75 to 0.78. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          },
+          {
+            "key": "fit_shrinkage",
+            "label": "Fit shrinkage",
+            "value": 0.9485834220708536,
+            "rate_after": 5.781827908895886e-05,
+            "reason": "Fit 0.78 shrunk to 0.72, toward the mean of all 6 candidates (0.69), keeping 31% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          },
+          {
+            "key": "format",
+            "label": "Format demand",
+            "value": 1.0,
+            "rate_after": 5.781827908895886e-05,
+            "reason": "No adjustment for the meeting format (Stan publishes no unit count for it)."
+          },
+          {
+            "key": "segment",
+            "label": "Target segment",
+            "value": 1.0,
+            "rate_after": 5.781827908895886e-05,
+            "reason": "Targets the whole audience: neutral. The base rate already describes the whole audience at average relevance; the relevance boost applies only to a targeted segment's own members."
+          },
+          {
+            "key": "purchasing_power",
+            "label": "Purchasing power",
+            "value": 0.84655,
+            "rate_after": 4.894606416275812e-05,
+            "reason": "Audience by country: 66% tier 1, 29% mid, 5% low (29% not listed, counted as mid). Purchasing power index 0.85 against a tier 1 audience. The weights are assumptions with no source yet."
+          },
+          {
+            "key": "warm_network",
+            "label": "Warm network",
+            "value": 1.045,
+            "rate_after": 5.1148637050082234e-05,
+            "reason": "Warm network: x1.045 (18% know you personally, 60 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 0.00 expected sales (60 contacts x 2%, an ASSUMPTION, x0.00 for this product's conversion against the average in-budget product); that channel is not part of this per-impression rate."
+          },
+          {
+            "key": "clip",
+            "label": "Multiplier clip",
+            "value": 1.0,
+            "rate_after": 5.1148637050082234e-05,
+            "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.08 is inside the 0.33 to 3 band: no adjustment."
+          },
+          {
+            "key": "own_data",
+            "label": "Own sales data",
+            "value": 1.0,
+            "rate_after": 5.1148637050082234e-05,
+            "reason": "No own sales data yet: the estimate is the prior."
+          }
+        ],
+        "final_rate": 5.114863705008224e-05,
+        "clipped": false
+      },
+      "key_risk": "Not feasible: the creator said no to calls.",
+      "key_risk_source": "model",
+      "notes": [
+        "Not feasible: the creator said no to calls."
+      ],
+      "fan_chart": {
+        "day": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "p10": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p50": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "p90": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "winners_curse": {
+    "reference": "Smith and Winkler (2006), The Optimizer's Curse, Management Science 52(3)",
+    "method": "top products re-simulated on an independent random stream after ranking",
+    "resimulated": [
+      "The 4-Hour Banker Program",
+      "45-Minute Family Meal Prep system"
+    ],
+    "winner": "The 4-Hour Banker Program",
+    "metric": "p_sale",
+    "selection_estimate": 0.759554,
+    "resimulated_estimate": 0.75927,
+    "change": -0.000284298,
+    "relative_change": -0.0004,
+    "expected_revenue": {
+      "selection": 472.24,
+      "resimulated": 501.26,
+      "change": 29.02
+    }
+  },
+  "best_pair": {
+    "products": [
+      "45-Minute Family Meal Prep system",
+      "Training Through a Deal Week: live session"
+    ],
+    "same_segment": true,
+    "correlation": 0.8968,
+    "revenue": {
+      "mean": 489.74,
+      "median": 109.0,
+      "p10": 0.0,
+      "p90": 1006.0,
+      "std": 1792.82
+    },
+    "p_at_least_one_sale": 0.8403,
+    "creator_hours": 13.0,
+    "within_time_budget": true,
+    "revenue_per_creator_hour": 37.67,
+    "sharpe_like": 0.2732,
+    "time_split": {
+      "45-Minute Family Meal Prep system": 0.4395,
+      "Training Through a Deal Week: live session": 0.5605
+    },
+    "full_kelly_share_first": 0.3789,
+    "method": "heuristic: half-Kelly style split of edge over variance, capped"
+  },
+  "pairs": [
+    {
+      "products": [
+        "45-Minute Family Meal Prep system",
+        "Training Through a Deal Week: live session"
+      ],
+      "same_segment": true,
+      "correlation": 0.8968,
+      "revenue": {
+        "mean": 489.74,
+        "median": 109.0,
+        "p10": 0.0,
+        "p90": 1006.0,
+        "std": 1792.82
+      },
+      "p_at_least_one_sale": 0.8403,
+      "creator_hours": 13.0,
+      "within_time_budget": true,
+      "revenue_per_creator_hour": 37.67,
+      "sharpe_like": 0.2732,
+      "time_split": {
+        "45-Minute Family Meal Prep system": 0.4395,
+        "Training Through a Deal Week: live session": 0.5605
+      },
+      "full_kelly_share_first": 0.3789,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "Training Through a Deal Week: live session",
+        "Non-Target to IB: recruiting mini course"
+      ],
+      "same_segment": false,
+      "correlation": 0.6874,
+      "revenue": {
+        "mean": 508.4,
+        "median": 120.0,
+        "p10": 0.0,
+        "p90": 1108.1,
+        "std": 1891.16
+      },
+      "p_at_least_one_sale": 0.7478,
+      "creator_hours": 48.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 10.59,
+      "sharpe_like": 0.2688,
+      "time_split": {
+        "Training Through a Deal Week: live session": 0.3625,
+        "Non-Target to IB: recruiting mini course": 0.6375
+      },
+      "full_kelly_share_first": 0.225,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "Training Through a Deal Week: live session",
+        "Deal Week Accountability Circle"
+      ],
+      "same_segment": true,
+      "correlation": 0.8553,
+      "revenue": {
+        "mean": 470.8,
+        "median": 110.0,
+        "p10": 0.0,
+        "p90": 965.0,
+        "std": 1782.19
+      },
+      "p_at_least_one_sale": 0.8193,
+      "creator_hours": 32.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 14.71,
+      "sharpe_like": 0.2642,
+      "time_split": {
+        "Training Through a Deal Week: live session": 0.3873,
+        "Deal Week Accountability Circle": 0.6127
+      },
+      "full_kelly_share_first": 0.2746,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "45-Minute Family Meal Prep system",
+        "Non-Target to IB: recruiting mini course"
+      ],
+      "same_segment": false,
+      "correlation": 0.6887,
+      "revenue": {
+        "mean": 496.43,
+        "median": 114.0,
+        "p10": 0.0,
+        "p90": 1068.3,
+        "std": 1881.61
+      },
+      "p_at_least_one_sale": 0.7935,
+      "creator_hours": 45.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 11.03,
+      "sharpe_like": 0.2638,
+      "time_split": {
+        "45-Minute Family Meal Prep system": 0.3253,
+        "Non-Target to IB: recruiting mini course": 0.6747
+      },
+      "full_kelly_share_first": 0.1505,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "The 4-Hour Banker Program",
+        "Non-Target to IB: recruiting mini course"
+      ],
+      "same_segment": false,
+      "correlation": 0.6062,
+      "revenue": {
+        "mean": 729.79,
+        "median": 156.0,
+        "p10": 0.0,
+        "p90": 1539.0,
+        "std": 2777.74
+      },
+      "p_at_least_one_sale": 0.7896,
+      "creator_hours": 52.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 14.03,
+      "sharpe_like": 0.2627,
+      "time_split": {
+        "The 4-Hour Banker Program": 0.3286,
+        "Non-Target to IB: recruiting mini course": 0.6714
+      },
+      "full_kelly_share_first": 0.1571,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "The 4-Hour Banker Program",
+        "Training Through a Deal Week: live session"
+      ],
+      "same_segment": true,
+      "correlation": 0.8332,
+      "revenue": {
+        "mean": 723.1,
+        "median": 168.0,
+        "p10": 0.0,
+        "p90": 1488.0,
+        "std": 2762.19
+      },
+      "p_at_least_one_sale": 0.8372,
+      "creator_hours": 20.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 36.15,
+      "sharpe_like": 0.2618,
+      "time_split": {
+        "The 4-Hour Banker Program": 0.4455,
+        "Training Through a Deal Week: live session": 0.5545
+      },
+      "full_kelly_share_first": 0.391,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "The 4-Hour Banker Program",
+        "45-Minute Family Meal Prep system"
+      ],
+      "same_segment": true,
+      "correlation": 0.8392,
+      "revenue": {
+        "mean": 711.12,
+        "median": 155.0,
+        "p10": 0.0,
+        "p90": 1455.0,
+        "std": 2755.54
+      },
+      "p_at_least_one_sale": 0.8605,
+      "creator_hours": 17.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 41.83,
+      "sharpe_like": 0.2581,
+      "time_split": {
+        "The 4-Hour Banker Program": 0.5063,
+        "45-Minute Family Meal Prep system": 0.4937
+      },
+      "full_kelly_share_first": 0.5127,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "45-Minute Family Meal Prep system",
+        "Deal Week Accountability Circle"
+      ],
+      "same_segment": true,
+      "correlation": 0.8829,
+      "revenue": {
+        "mean": 458.83,
+        "median": 101.0,
+        "p10": 0.0,
+        "p90": 931.1,
+        "std": 1784.32
+      },
+      "p_at_least_one_sale": 0.8412,
+      "creator_hours": 29.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 15.82,
+      "sharpe_like": 0.2571,
+      "time_split": {
+        "45-Minute Family Meal Prep system": 0.3438,
+        "Deal Week Accountability Circle": 0.6562
+      },
+      "full_kelly_share_first": 0.1876,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "Deal Week Accountability Circle",
+        "Non-Target to IB: recruiting mini course"
+      ],
+      "same_segment": false,
+      "correlation": 0.6513,
+      "revenue": {
+        "mean": 477.49,
+        "median": 100.0,
+        "p10": 0.0,
+        "p90": 1021.0,
+        "std": 1869.32
+      },
+      "p_at_least_one_sale": 0.7524,
+      "creator_hours": 64.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 7.46,
+      "sharpe_like": 0.2554,
+      "time_split": {
+        "Deal Week Accountability Circle": 0.4671,
+        "Non-Target to IB: recruiting mini course": 0.5329
+      },
+      "full_kelly_share_first": 0.4341,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    },
+    {
+      "products": [
+        "The 4-Hour Banker Program",
+        "Deal Week Accountability Circle"
+      ],
+      "same_segment": true,
+      "correlation": 0.8727,
+      "revenue": {
+        "mean": 692.18,
+        "median": 153.0,
+        "p10": 0.0,
+        "p90": 1447.0,
+        "std": 2785.91
+      },
+      "p_at_least_one_sale": 0.8403,
+      "creator_hours": 36.0,
+      "within_time_budget": false,
+      "revenue_per_creator_hour": 19.23,
+      "sharpe_like": 0.2485,
+      "time_split": {
+        "The 4-Hour Banker Program": 0.3477,
+        "Deal Week Accountability Circle": 0.6523
+      },
+      "full_kelly_share_first": 0.1955,
+      "method": "heuristic: half-Kelly style split of edge over variance, capped"
+    }
+  ],
+  "assumptions": {
+    "planned_promotions": 6,
+    "overlap_discount": 0.6,
+    "reach_sigma_fallback": 0.5,
+    "reach_source": "auto",
+    "min_posts_for_reach_fit": 10,
+    "post_tags_excluded_from_reach": [
+      "immature"
+    ],
+    "intent_half_life_days": 90.0,
+    "purchasing_power": true,
+    "warm_network": true,
+    "warm_conversion_multiplier": 1.25,
+    "outreach_purchase_rate": 0.02,
+    "creator_heterogeneity": true,
+    "creator_sigma_h": 1.6,
+    "creator_sigma_h_range": [
+      1.2,
+      2.0
+    ],
+    "stability_runs": 1000,
+    "stability_loading_concentration": 20.0,
+    "stability_experience_range": 0.25,
+    "stability_grid_points": 21,
+    "stability_draws": 2000,
+    "purchasing_power_weights": {
+      "tier_1": 1.0,
+      "mid": 0.6,
+      "low": 0.25
+    },
+    "purchasing_power_default_tier": "mid",
+    "purchasing_power_reference": 1.0,
+    "promo_view_correlation": 1.0,
+    "price_anchor": 67.0,
+    "price_elasticity": 0.6,
+    "price_multiplier_clip": [
+      0.5,
+      1.5
+    ],
+    "experience": true,
+    "experience_relevance": {
+      "same": 1.0,
+      "adjacent": 0.6,
+      "unrelated": 0.2
+    },
+    "seniority_base": 0.6,
+    "seniority_step": 0.1,
+    "tenure_scale_years": 12.0,
+    "tenure_cap_years": 25.0,
+    "recency_half_life_years": 5.0,
+    "verification_weight": {
+      "claimed": 0.85,
+      "linked": 0.92,
+      "verified": 1.0
+    },
+    "verification_sd": {
+      "claimed": 0.1,
+      "linked": 0.06,
+      "verified": 0.03
+    },
+    "outcome_slope": 0.2,
+    "outcome_cap": 1.4,
+    "expertise_loading": {
+      "meeting": 1.0,
+      "course": 1.0,
+      "webinar": 0.5,
+      "community": 0.5,
+      "membership": 0.5,
+      "download": 0.25
+    },
+    "factor_prior_mean": 0.5,
+    "factor_prior_sd": 0.25,
+    "experience_fit_shift": 0.15,
+    "fit_spread_warning": 0.05,
+    "fit_shrinkage": true,
+    "fit_shrink_fallback": "all",
+    "fit_shrink_min_group": 3,
+    "fit_shrink_tau_floor": 0.1,
+    "ranking_near_tie": 0.02,
+    "fit_sd_default": 0.1,
+    "segment_relevance_factor": 2.0,
+    "segment_share_floor": 0.1,
+    "format_conversion_multiplier": {
+      "download": 1.422,
+      "course": 0.864,
+      "meeting": 1.0,
+      "membership": 0.814,
+      "webinar": 1.0,
+      "community": 1.0
+    },
+    "multiplier_clip": [
+      0.33,
+      3.0
+    ],
+    "clipped_multipliers": [
+      "fit",
+      "format",
+      "segment",
+      "purchasing_power",
+      "warm_network"
+    ],
+    "fit_multiplier_range": [
+      0.5,
+      1.5
+    ],
+    "prior_pseudo_sales": 5.0,
+    "reach_follower_elasticity": 0.71,
+    "reach_ref_followers": 31623.0,
+    "reach_ref_views_per_follower": 1.0,
+    "tier_typical_monthly_reach": {
+      "under_1k": 4328.160831675699,
+      "1k_10k": 22197.465542704158,
+      "10k_100k": 113842.22899331886,
+      "100k_plus": 583852.8311817539
+    },
+    "tier_conversion_adjustment": {
+      "under_1k": 0.641,
+      "1k_10k": 0.814,
+      "10k_100k": 0.809,
+      "100k_plus": 0.966
+    },
+    "interpolate_tiers": true,
+    "weeks_per_month": 4.0,
+    "calls_per_hour": 1.0,
+    "download_hours": {
+      "guide": 12.0,
+      "template": 5.0
+    },
+    "webinar_hours_per_session": 8.0,
+    "course_hours_per_video_hour": 40.0,
+    "community_setup_hours": 8.0,
+    "community_weekly_hours": 4.0,
+    "meeting_prep_hours": 0.5,
+    "ai_assisted": false,
+    "ai_writing_cut": 0.3,
+    "ai_writing_share": {
+      "guide": 1.0,
+      "template": 1.0,
+      "webinar": 0.6,
+      "course": 0.6,
+      "community_setup": 0.5,
+      "community_weekly": 0.0,
+      "meeting": 0.0
+    },
+    "fan_decay_tau_days": 10.0,
+    "kelly_fraction": 0.5,
+    "kelly_cap": 0.7,
+    "resimulate_top_n": 2,
+    "source": "https://stan.store/blog/state-of-the-creator-economy"
+  },
+  "caveats": [
+    "Priors come from Stan platform averages, which are right-skewed and selection-biased: most creators earn less than the mean.",
+    "Ranges are the model's beliefs before launch. They have not been checked against real launches yet.",
+    "Lines marked ASSUMPTION in model/priors.py are our own choices, not data.",
+    "The pair ranking and the time split are heuristics, not optimal advice."
+  ],
+  "warnings": [
+    "candidate_products[4].target_segment is not set: segment share treated as neutral",
+    "Judged fit scores are too uncertain to separate products much; ranking is driven mainly by format, price, segment and budget."
+  ],
+  "model_warnings": [
+    "Judged fit scores are too uncertain to separate products much; ranking is driven mainly by format, price, segment and budget."
+  ],
+  "fit_spread": {
+    "judged": 0.12144957801491119,
+    "after_experience": 0.12179015922772228,
+    "after_shrinkage": 0.037473895146991475,
+    "threshold": 0.05,
+    "final_below_threshold": true,
+    "collapsed": false,
+    "warning": "Judged fit scores are too uncertain to separate products much; ranking is driven mainly by format, price, segment and budget.",
+    "experience_warning": null
+  },
+  "stability": {
+    "runs": 1000,
+    "seed": 42,
+    "draws_per_product": 2000,
+    "base_ranking": [
+      "The 4-Hour Banker Program",
+      "45-Minute Family Meal Prep system",
+      "Training Through a Deal Week: live session",
+      "Deal Week Accountability Circle",
+      "Non-Target to IB: recruiting mini course",
+      "1:1 coaching"
+    ],
+    "matches_engine_ranking": true,
+    "base_top": "The 4-Hour Banker Program",
+    "p_top_unchanged": 0.555,
+    "mean_kendall_tau": 0.8863,
+    "top_share": {
+      "The 4-Hour Banker Program": 0.555,
+      "45-Minute Family Meal Prep system": 0.445
+    },
+    "most_flipping_parameter": {
+      "parameter": "download_hours.guide",
+      "base": 12.0,
+      "range": [
+        4.5,
+        24.5
+      ],
+      "flip_share": 0.4286,
+      "new_top": "45-Minute Family Meal Prep system"
+    },
+    "one_at_a_time": [
+      {
+        "parameter": "download_hours.guide",
+        "base": 12.0,
+        "range": [
+          4.5,
+          24.5
+        ],
+        "flip_share": 0.4286,
+        "new_top": "45-Minute Family Meal Prep system"
+      },
+      {
+        "parameter": "community_setup_hours",
+        "base": 8.0,
+        "range": [
+          4.261905,
+          14.738095
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "community_weekly_hours",
+        "base": 4.0,
+        "range": [
+          1.214286,
+          9.785714
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "course_hours_per_video_hour",
+        "base": 40.0,
+        "range": [
+          16.547619,
+          78.452381
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "creator_sigma_h",
+        "base": 1.6,
+        "range": [
+          1.219048,
+          1.980952
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "download_hours.template",
+        "base": 5.0,
+        "range": [
+          1.214286,
+          9.785714
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "experience_fit_shift",
+        "base": 0.15,
+        "range": [
+          0.114286,
+          0.185714
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "experience_relevance.adjacent",
+        "base": 0.6,
+        "range": [
+          0.457143,
+          0.742857
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "experience_relevance.same",
+        "base": 1.0,
+        "range": [
+          0.761905,
+          1.238095
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "experience_relevance.unrelated",
+        "base": 0.2,
+        "range": [
+          0.152381,
+          0.247619
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "expertise_loading.community",
+        "base": 0.5,
+        "range": [
+          0.111424,
+          1.106863
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "expertise_loading.course",
+        "base": 1.0,
+        "range": [
+          0.432022,
+          1.702963
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "expertise_loading.download",
+        "base": 0.25,
+        "range": [
+          0.017511,
+          0.766044
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "expertise_loading.meeting",
+        "base": 1.0,
+        "range": [
+          0.448288,
+          1.661024
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "expertise_loading.webinar",
+        "base": 0.5,
+        "range": [
+          0.107984,
+          1.075106
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "factor_prior_mean",
+        "base": 0.5,
+        "range": [
+          0.380952,
+          0.619048
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "factor_prior_sd",
+        "base": 0.25,
+        "range": [
+          0.190476,
+          0.309524
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "outcome_cap",
+        "base": 1.4,
+        "range": [
+          1.066667,
+          1.733333
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "outcome_slope",
+        "base": 0.2,
+        "range": [
+          0.152381,
+          0.247619
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "overlap_discount",
+        "base": 0.6,
+        "range": [
+          0.414286,
+          0.985714
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "recency_half_life_years",
+        "base": 5.0,
+        "range": [
+          3.809524,
+          6.190476
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "seniority_base",
+        "base": 0.6,
+        "range": [
+          0.457143,
+          0.742857
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "seniority_step",
+        "base": 0.1,
+        "range": [
+          0.07619,
+          0.12381
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "tenure_cap_years",
+        "base": 25.0,
+        "range": [
+          19.047619,
+          30.952381
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "tenure_scale_years",
+        "base": 12.0,
+        "range": [
+          9.142857,
+          14.857143
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "verification_sd.claimed",
+        "base": 0.1,
+        "range": [
+          0.07619,
+          0.12381
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "verification_sd.linked",
+        "base": 0.06,
+        "range": [
+          0.045714,
+          0.074286
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "verification_sd.verified",
+        "base": 0.03,
+        "range": [
+          0.022857,
+          0.037143
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "verification_weight.claimed",
+        "base": 0.85,
+        "range": [
+          0.647619,
+          1.052381
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "verification_weight.linked",
+        "base": 0.92,
+        "range": [
+          0.700952,
+          1.139048
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "verification_weight.verified",
+        "base": 1.0,
+        "range": [
+          0.761905,
+          1.238095
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      },
+      {
+        "parameter": "webinar_hours_per_session",
+        "base": 8.0,
+        "range": [
+          3.404762,
+          19.595238
+        ],
+        "flip_share": 0.0,
+        "new_top": null
+      }
+    ],
+    "perturbations": {
+      "loadings": "Dirichlet centred on the tier weights of community, course, download, meeting, webinar, concentration 20, rescaled to keep their total 3.25",
+      "experience": "19 parameters, each times a uniform factor in 0.75 to 1.25, including the fit shift 0.15",
+      "ranged": {
+        "overlap_discount": [
+          0.4,
+          1.0
+        ],
+        "creator_sigma_h": [
+          1.2,
+          2.0
+        ],
+        "download_hours.guide": [
+          4.0,
+          25.0
+        ],
+        "download_hours.template": [
+          1.0,
+          10.0
+        ],
+        "webinar_hours_per_session": [
+          3.0,
+          20.0
+        ],
+        "course_hours_per_video_hour": [
+          15.0,
+          80.0
+        ],
+        "community_setup_hours": [
+          4.0,
+          15.0
+        ],
+        "community_weekly_hours": [
+          1.0,
+          10.0
+        ]
+      }
+    },
+    "note": "Reranks reuse the main run's draws (common random numbers) with each product's conversion rescaled; Kendall tau covers the full ranking, infeasible products included. One-at-a-time: each parameter moved alone over 21 quantiles of its own perturbation range. ASSUMPTION: the perturbation sizes are our own choices.",
+    "shown_top": "The 4-Hour Banker Program",
+    "base_top_is_shown_top": true
+  },
+  "summary": "TRADE TICKETS for Marcus Reid\n14,200 followers on instagram (tier 10K to 100K, Stan tier mean $666 per month)\nFirst 30 days, 10,000 draws per product, seed 42\nRanked by fit to the hours budget, then chance of at least one sale; when a product is within 2 points of the one directly above it, the higher expected revenue goes first; ranked on the figures shown\nPromo impressions are fitted to this person's own 10 organic posts (median 9,400 views, log-sd 0.66). They replace the follower-tier prior.\nNo sales history: conversion is prior-only until the first launch. It rests on Stan's averages and the adjustments in the drivers, not on this person's own buyers.\nCreator spread: each draw is a different possible creator (lognormal, sigma 1.60), so the median is below the mean and the chance of a sale is below what the tier average alone implies.\nWarm network: 18% of the audience know you personally (conversion x1.045); direct outreach to 60 contacts adds about 1.2 expected sales to the average in-budget product (assumed 2%), scaled per product by its conversion.\n\n#1  The 4-Hour Banker Program  [download, $39]  for: Busy professionals who want to stay fit\n    Expected $501 | median $117 | p10 to p90: $0 to $975\n    P(at least one sale) 76% | $41.77 per creator-hour (12 h)\n    Launch week: 5.1 sales on day 1, 8.4 by day 3, 12.9 by day 7 | 0.217 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n    Fresh re-simulation shown. Selection run had: P(sale) 76.0%, expected $472\n\n#2  45-Minute Family Meal Prep system  [download, $19]  for: Busy professionals who want to stay fit\n    Expected $259 | median $57 | p10 to p90: $0 to $475\n    P(at least one sale) 76% | $51.88 per creator-hour (5 h)\n    Launch week: 5.5 sales on day 1, 8.9 by day 3, 13.7 by day 7 | 0.227 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n    Fresh re-simulation shown. Selection run had: P(sale) 76.6%, expected $239\n\n#3  Training Through a Deal Week: live session  [webinar, $30]  for: Busy professionals who want to stay fit\n    Expected $251 | median $60 | p10 to p90: $0 to $510\n    P(at least one sale) 70% | $31.36 per creator-hour (8 h)\n    Launch week: 3.3 sales on day 1, 5.4 by day 3, 8.4 by day 7 | 0.152 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#4  Deal Week Accountability Circle  [community, $25]  for: Busy professionals who want to stay fit\n    Expected $220 | median $50 | p10 to p90: $0 to $450\n    P(at least one sale) 71% | $9.16 per creator-hour (24 h)\n    Launch week: 3.5 sales on day 1, 5.7 by day 3, 8.8 by day 7 | 0.156 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Key risk: Needs about 24 creator-hours in 30 days, more than the 16 available.\n\n#5  Non-Target to IB: recruiting mini course  [course, $149]  for: Young men trying to break into finance\n    Expected $258 | median $0 | p10 to p90: $0 to $596\n    P(at least one sale) 41% | $6.44 per creator-hour (40 h)\n    Launch week: 0.7 sales on day 1, 1.1 by day 3, 1.7 by day 7 | 0.0305 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Key risk: More likely than not to make zero sales in 30 days (chance of a first sale is 41%).\n\n#6  1:1 coaching  [meeting, $200]  for: all\n    Not feasible: the creator said no to calls.\n\nWINNER'S CURSE CHECK (Smith and Winkler 2006)\n    The top 2 were re-simulated on an independent random stream after ranking.\n    The 4-Hour Banker Program: chance of a first sale was 76.0% in the selection run and 75.9% fresh (dropped 0.0 points)\n    Its expected revenue went from $472.24 to $501.26.\n    Re-simulated tickets show the fresh figures, and the ranking uses the figures shown.\n\nBEST PAIR (heuristic): 45-Minute Family Meal Prep system + Training Through a Deal Week: live session\n    Combined expected $490 | p10 to p90: $0 to $1,006\n    Sharpe-like 0.27 | revenue correlation 0.90 (same segment, shared impressions)\n    Suggested time split: 45-Minute Family Meal Prep system 44%, Training Through a Deal Week: live session 56%\n\nRANK STABILITY (1000 reruns with the experience assumptions perturbed)\n  #1 (The 4-Hour Banker Program) stays #1 in 56% of runs; mean Kendall tau of the full ranking 0.89.\n  Most sensitive single parameter: download_hours.guide (base 12) flips #1 in 43% of its range, to 45-Minute Family Meal Prep system.\n\nAUDIENCE SIGNALS\n    Momentum (net followers / new follows): 30d 58%, 90d 62%. Not used in ranking.\n    Intent over 10 organic posts (90-day half-life): shares per view 1.42%, comments per view 0.539%. Not used in ranking.\n      Flagged post '6 AM lift before a 16-hour deal day' [immature]: comments per view 0.34%, shares per view 0.85%.\n      Flagged post 'IB analyst vs associate hours' [comment_spike, how_to_demand]: comments per view 1.11%, shares per view 1.27%.\n    Purchasing power index 0.85 from the country mix, applied to conversion (assumed weights).\n\nMISSING FROM THE PROFILE\n  - audience.engagement_rate\n  - audience.posts_last_90_days\n  - candidate_products[4].target_segment\n  - constraints.income_target\n  - creator.handle\n  - skills[].proficiency\n\nWARNINGS\n  - candidate_products[4].target_segment is not set: segment share treated as neutral\n  - Judged fit scores are too uncertain to separate products much; ranking is driven mainly by format, price, segment and budget.\n\nCAVEATS\n  - Priors come from Stan platform averages, which are right-skewed and selection-biased: most creators earn less than the mean.\n  - Ranges are the model's beliefs before launch. They have not been checked against real launches yet.\n  - Lines marked ASSUMPTION in model/priors.py are our own choices, not data.\n  - The pair ranking and the time split are heuristics, not optimal advice.",
+  "calibration": {
+    "tolerance": 0.1,
+    "all_within_tolerance": true,
+    "creators_per_tier": 20000,
+    "seed": 0,
+    "source": "https://stan.store/blog/state-of-the-creator-economy",
+    "note": "Synthetic creators per follower tier compared with Stan's tier means. The conversion adjustment was tuned to this table, so it checks the wiring only.",
+    "tiers": [
+      {
+        "tier": "under_1k",
+        "label": "Under 1K",
+        "stan_mean_monthly_revenue": 89.0,
+        "simulated_mean_monthly_revenue": 88.64,
+        "ratio": 0.996,
+        "within_tolerance": true,
+        "share_with_a_sale": 0.3234,
+        "avg_per_sale": 65.8
+      },
+      {
+        "tier": "1k_10k",
+        "label": "1K to 10K",
+        "stan_mean_monthly_revenue": 273.0,
+        "simulated_mean_monthly_revenue": 271.33,
+        "ratio": 0.9939,
+        "within_tolerance": true,
+        "share_with_a_sale": 0.5103,
+        "avg_per_sale": 64.16
+      },
+      {
+        "tier": "10k_100k",
+        "label": "10K to 100K",
+        "stan_mean_monthly_revenue": 666.0,
+        "simulated_mean_monthly_revenue": 662.74,
+        "ratio": 0.9951,
+        "within_tolerance": true,
+        "share_with_a_sale": 0.6724,
+        "avg_per_sale": 62.24
+      },
+      {
+        "tier": "100k_plus",
+        "label": "100K+",
+        "stan_mean_monthly_revenue": 1378.0,
+        "simulated_mean_monthly_revenue": 1389.13,
+        "ratio": 1.0081,
+        "within_tolerance": true,
+        "share_with_a_sale": 0.7895,
+        "avg_per_sale": 60.76
+      }
+    ]
+  }
+}
