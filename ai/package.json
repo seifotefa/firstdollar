@@ -6,9 +6,17 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "tsx scripts/check.ts",
+    "chat": "tsx scripts/chat.ts"
   },
   "dependencies": {
-    "@firstdollar/contracts": "*"
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@firstdollar/contracts": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
   }
 }
