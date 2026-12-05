@@ -5,7 +5,8 @@
   "voice_id_default": "cjVigY5qzO86Huf0OWal",
   "dynamic_variable_placeholders": {
     "creator_name": "there",
-    "session_context": "Nothing yet. This is a new conversation."
+    "session_context": "Nothing yet. This is a new conversation.",
+    "opening": "Hey there, I'm FirstDollar. In about five minutes we'll find the fastest thing you can sell. Ready?"
   },
   "client_events": [
     "conversation_initiation_metadata",

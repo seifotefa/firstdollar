@@ -187,7 +187,8 @@ await test("(h) voice config matches the client tools; sync bodies well formed",
     for (const r of t.parameters.required) assert.ok(r in t.parameters.properties, `${t.name}: required ${r} not in properties`);
   }
   const agent = agentBody(cfg, ["a"]);
-  assert.ok(agent.conversation_config.agent.first_message.includes("{{creator_name}}"));
+  assert.equal(agent.conversation_config.agent.first_message, "{{opening}}");
+  assert.ok(cfg.dynamic_variable_placeholders.opening?.includes("FirstDollar"), "opening placeholder");
   assert.ok(cfg.client_events.includes("client_tool_call"));
 });
 

@@ -15,6 +15,7 @@ import {
   resumeLine,
   sessionContext,
 } from "./state";
+import { greeting } from "./prompt";
 import { type UploadFile, type VoiceActions, type VoiceRoutes, createVoiceTools } from "./tools";
 
 const STORAGE_KEY = "firstdollar:voice:v1";
@@ -162,7 +163,12 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
         c.sendUserMessage(t);
       }, 400);
     },
-    onDisconnect: (d) => console.info("[firstdollar] voice session ended", d),
+    onDisconnect: (d) => {
+      console.info("[firstdollar] voice session ended", d);
+      // Surface server-side rejections (bad config, quota) instead of a silent "Tap to start".
+      const reason = "closeReason" in d ? d.closeReason : undefined;
+      if (d.reason !== "user" && reason) setError(`FirstDollar disconnected: ${reason}`);
+    },
     onMessage: ({ message, role }) => {
       const now = new Date().toISOString();
       if (role === "user") {
@@ -212,11 +218,12 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
           signedUrl: r.signedUrl,
           textOnly: mode === "text",
           clientTools: tools,
-          dynamicVariables: { creator_name: s.creatorName ?? "there", session_context: sessionContext(s) },
-          overrides: {
-            ...(welcome ? { agent: { firstMessage: welcome } } : {}),
-            ...(mode === "text" ? { conversation: { textOnly: true } } : {}),
+          dynamicVariables: {
+            creator_name: s.creatorName ?? "there",
+            opening: welcome ?? greeting(s.creatorName),
+            session_context: sessionContext(s),
           },
+          ...(mode === "text" ? { overrides: { conversation: { textOnly: true } } } : {}),
         });
       } finally {
         if (!stale()) setStarting(false);

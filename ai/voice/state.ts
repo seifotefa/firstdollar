@@ -261,6 +261,6 @@ export function sessionContext(s: VoiceOnboardingState): string {
   for (const [path, f] of Object.entries(s.fields)) lines.push(`- ${path} = ${JSON.stringify(f.value)}`);
   if (!lines.length) return "Nothing yet. This is a new conversation.";
   const p = progress(s);
-  const text = `Current step: ${s.step} (${p.line}). Already answered, don't ask again:\n${lines.join("\n")}\nStill needed this step: ${p.missingThisStep.join(", ") || "nothing"}.`;
+  const text = `${s.creatorName ? `Creator name: ${s.creatorName}. ` : ""}Current step: ${s.step} (${p.line}). Already answered, don't ask again:\n${lines.join("\n")}\nStill needed this step: ${p.missingThisStep.join(", ") || "nothing"}.`;
   return text.slice(0, 3000);
 }

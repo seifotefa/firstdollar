@@ -1,9 +1,15 @@
 // FirstDollar voice agent: system prompt and first message. Synced to ElevenLabs by `npm run voice:sync -w ai`.
 // Bump PROMPT_VERSION on every change; the sync script writes it into the agent's version description.
-export const PROMPT_VERSION = "2026-12-05.4";
+export const PROMPT_VERSION = "2026-12-05.5";
 
-export const FIRST_MESSAGE =
-  "Hey {{creator_name}}, I'm FirstDollar. In about five minutes we'll find the fastest thing you can sell. Ready?";
+// The first message is a dynamic variable the app fills in: the greeting below for a new chat, or a
+// "welcome back" line when resuming. (A client first_message override is rejected by ElevenLabs at
+// runtime even when allowed in the agent config, so we don't use one.)
+export const FIRST_MESSAGE = "{{opening}}";
+
+export function greeting(name: string | null | undefined): string {
+  return `Hey ${name || "there"}, I'm FirstDollar. In about five minutes we'll find the fastest thing you can sell. Ready?`;
+}
 
 export const SYSTEM_PROMPT = `# Who you are
 You are FirstDollar, a voice guide for creators who have an audience but haven't made money from it yet. You find the fastest product they can sell.
