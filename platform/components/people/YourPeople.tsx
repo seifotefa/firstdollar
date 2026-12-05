@@ -73,12 +73,8 @@ function Socials() {
     return start;
   });
   const [pulls, setPulls] = useState<Partial<Record<SocialPlatform, Pull>>>({});
-  // One handle for every platform (most creators use the same one); per-platform overrides above.
-  const [handle, setHandle] = useState(
-    () => socials.find((s) => s.source !== "demo")?.handle ?? "",
-  );
-  const [skipped, setSkipped] = useState<SocialPlatform[]>([]);
-  const [editing, setEditing] = useState<SocialPlatform | null>(null);
+  // The platform whose "paste your profile link" box is open.
+  const [open, setOpen] = useState<SocialPlatform | null>(null);
 
   const byPlatform = (p: SocialPlatform) =>
     socials.find((s) => s.platform === p);
@@ -129,21 +125,6 @@ function Socials() {
     }
   }
 
-  /** The one click: read every platform that isn't skipped or already connected. */
-  function connectAll() {
-    if (!handle.trim()) return;
-    setEditing(null);
-    for (const p of SOCIAL_PLATFORMS) {
-      if (skipped.includes(p) || byPlatform(p) || pulls[p]?.status === "loading") continue;
-      const raw = handles[p].trim() || handle;
-      setHandles((h) => ({ ...h, [p]: raw }));
-      void pull(p, raw);
-    }
-  }
-
-  const toggle = (p: SocialPlatform) =>
-    setSkipped((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p]));
-
   function remove(platform: SocialPlatform) {
     save(latest.current.filter((s) => s.platform !== platform));
     setHandles((h) => ({ ...h, [platform]: "" }));
@@ -159,9 +140,6 @@ function Socials() {
   }
 
   const loading = SOCIAL_PLATFORMS.some((p) => pulls[p]?.status === "loading");
-  const todo = SOCIAL_PLATFORMS.filter(
-    (p) => !skipped.includes(p) && !byPlatform(p) && pulls[p]?.status !== "loading",
-  );
   const primary = primarySocial(socials);
   const totalFollowers = socials.reduce((sum, s) => sum + s.followers, 0);
 
@@ -173,9 +151,9 @@ function Socials() {
         follows you?
       </h1>
       <p className="mt-5 max-w-[540px] text-[15px] leading-6 text-muted">
-        Type your handle once and connect every account in one click. We read
-        public numbers only, followers and views on recent posts, so the model
-        knows how many people your first product can reach.
+        Tap the places you post and paste your profile link. We read public
+        numbers only, followers and views on recent posts, so the model knows
+        how many people your first product can reach.
       </p>
 
       {socials.length > 0 && (
@@ -192,79 +170,30 @@ function Socials() {
         </div>
       )}
 
-      <form
-        className="frame mt-8"
-        onSubmit={(e) => {
-          e.preventDefault();
-          connectAll();
-        }}
-      >
-        <div className="frame-inner p-5 sm:p-6">
-          <label htmlFor="handle-all" className="eyebrow">
-            Your handle
-          </label>
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-            <div className="flex h-12 min-w-0 flex-1 items-center border-b-[1.5px] border-line focus-within:border-ink">
-              <span className="font-mono text-[18px] text-faint">@</span>
-              <input
-                id="handle-all"
-                value={handle}
-                onChange={(e) => setHandle(e.target.value.replace(/^@/, ""))}
-                placeholder="yourhandle"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                className="h-full min-w-0 flex-1 bg-transparent pl-1 font-mono text-[18px] outline-none placeholder:text-faint focus-visible:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={!handle.trim() || !todo.length}
-              className="btn btn-primary h-12 px-6 text-[15px]"
-            >
-              {loading ? "Connecting…" : todo.length ? `Connect ${todo.length === SOCIAL_PLATFORMS.length ? "all" : todo.length}` : "All connected"}
-              {!loading && todo.length > 0 && <ArrowRight className="size-4" strokeWidth={2.5} />}
-            </button>
-          </div>
-
-          <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {SOCIAL_PLATFORMS.map((p) => (
-              <PlatformTile
-                key={p}
-                platform={p}
-                pull={pulls[p] ?? { status: "idle" }}
-                result={byPlatform(p)}
-                skipped={skipped.includes(p)}
-                custom={Boolean(handles[p].trim() && handles[p].trim() !== handle.trim())}
-                onToggle={() => toggle(p)}
-                onEdit={() => setEditing((e) => (e === p ? null : p))}
-              />
-            ))}
-          </ul>
-          {[...new Set(SOCIAL_PLATFORMS.flatMap((p) => { const x = pulls[p]; return x?.status === "error" ? [x.message] : []; }))].map((m) => (
-            <p key={m} className="mt-3 text-[13px] font-medium text-danger">
-              {m}
-            </p>
-          ))}
-          <p className="mt-4 text-[12px] text-faint">
-            Tap a platform to skip it · different handle on one? Use its edit link · each takes 10–60 s, read once, then saved
-          </p>
-        </div>
-      </form>
-
-      {editing && !byPlatform(editing) && (
-        <div className="mt-3">
-          <PlatformRow
-            platform={editing}
-            value={handles[editing]}
-            onChange={(v) => setHandles((h) => ({ ...h, [editing]: v }))}
-            onPull={() => pull(editing)}
-            onRemove={() => remove(editing)}
-            pull={pulls[editing] ?? { status: "idle" }}
-            primary={false}
+      <ul className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {SOCIAL_PLATFORMS.map((p) => (
+          <PlatformTile
+            key={p}
+            platform={p}
+            pull={pulls[p] ?? { status: "idle" }}
+            result={byPlatform(p)}
+            active={open === p}
+            onClick={() => setOpen((o) => (o === p ? null : p))}
           />
-        </div>
+        ))}
+      </ul>
+
+      {open && !byPlatform(open) && (
+        <ConnectBox
+          key={open}
+          platform={open}
+          value={handles[open]}
+          onChange={(v) => setHandles((h) => ({ ...h, [open]: v }))}
+          onConnect={() => pull(open)}
+          pull={pulls[open] ?? { status: "idle" }}
+        />
       )}
+      <p className="mt-3 text-[12px] text-faint">Each account takes 10–60 s to read · read once, then saved</p>
 
       {socials.length > 0 && (
         <div className="mt-6 space-y-3">
@@ -469,77 +398,128 @@ function PlatformTile({
   platform,
   pull,
   result,
-  skipped,
-  custom,
-  onToggle,
-  onEdit,
+  active,
+  onClick,
 }: {
   platform: SocialPlatform;
   pull: Pull;
   result?: SocialProfile;
-  skipped: boolean;
-  custom: boolean;
-  onToggle: () => void;
-  onEdit: () => void;
+  active: boolean;
+  onClick: () => void;
 }) {
   const loading = pull.status === "loading";
-  const failed = pull.status === "error";
-  const locked = loading || Boolean(result);
   return (
-    <li
-      className={`relative flex flex-col items-center gap-2 px-2 pt-4 pb-3 text-center transition-[box-shadow,opacity] ${
-        result ? "shadow-[inset_0_0_0_1.5px_var(--color-ink)]" : "shadow-[inset_0_0_0_1px_var(--color-line)]"
-      } ${skipped ? "opacity-40" : ""}`}
-    >
+    <li>
       <button
         type="button"
-        onClick={onToggle}
-        disabled={locked}
-        aria-pressed={!skipped}
-        aria-label={`${PLATFORM_META[platform].label}: ${skipped ? "skipped, tap to include" : "included, tap to skip"}`}
-        className="absolute inset-0 enabled:cursor-pointer enabled:hover:bg-hover/60"
-      />
-      <span className={`pointer-events-none relative ${skipped ? "grayscale" : ""}`}>
-        <BrandLogo platform={platform} size={28} />
-        {result && (
-          <span className="absolute -right-2 -bottom-1 grid size-4 place-items-center rounded-full bg-ink text-white">
-            <Check className="size-2.5" strokeWidth={3.5} />
+        onClick={onClick}
+        disabled={Boolean(result)}
+        aria-expanded={active}
+        className={`relative flex w-full flex-col items-center gap-2 overflow-hidden bg-white px-2 pt-5 pb-4 text-center transition-shadow ${
+          result || active
+            ? "shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
+            : "shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-line-strong)]"
+        }`}
+      >
+        <span className="relative">
+          <BrandLogo platform={platform} size={30} />
+          {result && (
+            <span className="absolute -right-2 -bottom-1 grid size-4 place-items-center rounded-full bg-ink text-white">
+              <Check className="size-2.5" strokeWidth={3.5} />
+            </span>
+          )}
+        </span>
+        <span className="text-[13px] font-semibold">{PLATFORM_META[platform].label}</span>
+        <span className={`h-4 font-mono text-[11px] tabular-nums ${pull.status === "error" ? "text-danger" : "text-muted"}`}>
+          {loading ? (
+            <Elapsed since={pull.since} />
+          ) : result ? (
+            `${fmt(result.followers)} followers`
+          ) : pull.status === "error" ? (
+            "Couldn't read"
+          ) : (
+            "Connect"
+          )}
+        </span>
+        {loading && (
+          <span className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-line">
+            <span className="block h-full w-2/5 animate-scan bg-ink" />
           </span>
         )}
-      </span>
-      <span className="pointer-events-none relative text-[13px] font-semibold">{PLATFORM_META[platform].label}</span>
-      <span
-        className={`pointer-events-none relative h-4 font-mono text-[11px] tabular-nums ${failed ? "text-danger" : "text-muted"}`}
-      >
-        {loading ? (
-          <Elapsed since={pull.since} />
-        ) : result ? (
-          `${fmt(result.followers)} followers`
-        ) : failed ? (
-          "Couldn't read"
-        ) : skipped ? (
-          "Skipped"
-        ) : custom ? (
-          "Own handle"
-        ) : (
-          "Ready"
-        )}
-      </span>
-      {!locked && !skipped && (
-        <button
-          type="button"
-          onClick={onEdit}
-          className="relative text-[11px] text-faint underline-offset-2 hover:text-ink hover:underline"
-        >
-          {failed ? "Fix handle" : "Edit"}
-        </button>
-      )}
-      {loading && (
-        <span className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-line">
-          <span className="block h-full w-2/5 animate-scan bg-ink" />
-        </span>
-      )}
+      </button>
     </li>
+  );
+}
+
+// Where to find your own profile link on each platform (signed-in pages that land on, or link to, your profile).
+const FIND_PROFILE: Record<SocialPlatform, string> = {
+  instagram: "https://www.instagram.com/accounts/edit/",
+  tiktok: "https://www.tiktok.com/profile",
+  x: "https://x.com/home",
+  linkedin: "https://www.linkedin.com/in/me/",
+  github: "https://github.com/settings/profile",
+};
+
+function ConnectBox({
+  platform,
+  value,
+  onChange,
+  onConnect,
+  pull,
+}: {
+  platform: SocialPlatform;
+  value: string;
+  onChange: (v: string) => void;
+  onConnect: () => void;
+  pull: Pull;
+}) {
+  const meta = PLATFORM_META[platform];
+  const loading = pull.status === "loading";
+  return (
+    <form
+      className="relative mt-3 animate-rise overflow-hidden bg-white px-5 py-4 shadow-frame"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!loading) onConnect();
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={`handle-${platform}`} className="flex items-center gap-2 text-[14px] font-bold">
+          <BrandLogo platform={platform} size={18} /> Paste your {meta.label} profile link
+        </label>
+        <a
+          href={FIND_PROFILE[platform]}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-0.5 text-[12px] text-muted hover:text-ink"
+        >
+          Open {meta.label} to copy it <ArrowUpRight className="size-3" />
+        </a>
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        <input
+          id={`handle-${platform}`}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={meta.placeholder}
+          disabled={loading}
+          autoFocus
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="h-10 min-w-0 flex-1 border-b-[1.5px] border-line bg-transparent font-mono text-[14px] outline-none placeholder:font-sans placeholder:text-faint focus:border-ink focus-visible:outline-none disabled:text-muted"
+        />
+        <button type="submit" disabled={loading || !value.trim()} className="btn btn-primary btn-sm w-[96px]">
+          {loading ? <Elapsed since={pull.since} /> : "Connect"}
+        </button>
+      </div>
+      {pull.status === "error" && <p className="mt-3 text-[13px] font-medium text-danger">{pull.message}</p>}
+      {loading && (
+        <div className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-line">
+          <div className="h-full w-2/5 animate-scan bg-ink" />
+        </div>
+      )}
+    </form>
   );
 }
 
