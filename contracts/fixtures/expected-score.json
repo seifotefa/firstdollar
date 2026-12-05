@@ -1,0 +1,23 @@
+{
+  "productId": "sample-product-01",
+  "total": 62,
+  "demand": 82,
+  "fit": 64,
+  "price": 55,
+  "proof": 20,
+  "conversionRate": 0.001,
+  "reasons": [
+    "Demand 82: resume problems are among the most engaged pain points in the niche (sample-yt-03, sample-rd-01, sample-yt-01).",
+    "Fit 64: the guide addresses resumes, but 6 of 12 audience responses say their real blocker is interviews or outreach (sample-rd-03, sample-resp-02, sample-resp-07).",
+    "Price 55: $29 sits above what students say they'd pay for resume help alone ($12-$30) (sample-rd-02, sample-cp-03).",
+    "Proof 20: 10 sales from 10,000 followers is a 0.1% conversion rate; buyers want a follow-on product, not more resume help (sample-resp-07, sample-resp-09)."
+  ],
+  "evidence": [
+    { "signalId": "sample-yt-03", "url": "https://www.youtube.com/watch?v=SAMPLE00003", "quote": "Every bullet says 'worked on' — that tells a recruiter nothing." },
+    { "signalId": "sample-rd-01", "url": "https://www.reddit.com/r/cscareerquestions/comments/sample01/", "quote": "3.6 GPA, two projects, 250 apps, zero interviews. I don't know what to fix." },
+    { "signalId": "sample-yt-01", "url": "https://www.youtube.com/watch?v=SAMPLE00001", "quote": "400 applications, 2 interviews. Nobody was reading past the first line of my resume." },
+    { "signalId": "sample-rd-03", "url": "https://www.reddit.com/r/csMajors/comments/sample03/", "quote": "I can grind LeetCode alone but fall apart when someone is watching." },
+    { "signalId": "sample-rd-02", "url": "https://www.reddit.com/r/csMajors/comments/sample02/", "quote": "Saw a $150 review service. Would pay $30 if it came with real examples that worked." },
+    { "signalId": "sample-cp-03", "url": "https://example.com/sample/competitor-resume-template", "quote": "Simple one-page template. Mixed reviews: 'just a doc, no guidance'." }
+  ]
+}

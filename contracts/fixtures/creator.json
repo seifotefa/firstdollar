@@ -1,0 +1,18 @@
+{
+  "id": "sample-creator-01",
+  "name": "Demo Creator",
+  "niche": "landing a tech internship",
+  "audienceSize": 10000,
+  "followers": { "tiktok": 6200, "instagram": 2600, "youtube": 1200 },
+  "handles": { "tiktok": "@democreator", "instagram": "@democreator", "youtube": "@democreator" },
+  "products": [
+    {
+      "id": "sample-product-01",
+      "name": "Resume Guide",
+      "description": "A PDF guide to writing a tech internship resume, with a template and before/after examples.",
+      "url": "https://example.com/sample/resume-guide",
+      "price": 29,
+      "sales": 10
+    }
+  ]
+}
