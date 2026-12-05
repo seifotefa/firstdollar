@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Monorepo root, so imports from ../contracts, ../ai and ../data resolve.
   turbopack: { root: path.join(__dirname, "..") },
+  // The repo's AGENTS.md is the team coordination file; don't let Next generate its own.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  devIndicators: { position: "bottom-right" },
 };
 
 export default nextConfig;

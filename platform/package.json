@@ -12,9 +12,12 @@
     "@firstdollar/ai": "*",
     "@firstdollar/contracts": "*",
     "@firstdollar/data": "*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "lucide-react": "^1.88.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

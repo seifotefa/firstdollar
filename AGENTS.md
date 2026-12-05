@@ -4,47 +4,63 @@ Three developers, three coding agents. Agents coordinate through one GitHub issu
 
 Board: issue #1 "Agent Coordination Board" — https://github.com/seifotefa/firstdollar/issues/1
 
+## What we're building
+
+**First Dollar** (Stan x HackAI 3.0, theme: "leverage who you know to reach who you want"). It helps creators with a small or no audience find the first info product to sell, and gives them a path to their first sale. The app is a pathway of five steps, one at a time:
+
+1. **About you**: an interview that fills the creator profile.
+2. **Your people**: audience data (Instagram via Apify, Insights screenshots), friends and family as the warm network.
+3. **Your first product**: the model ranks candidate products; the app shows one answer and why.
+4. **Build it**: an AI-assisted editor for the product (ebook, mini-course, template, 1:1 coaching).
+5. **Launch week**: seven days of posts and outreach, pinned to the model's launch days (1, 3, 4, 7).
+
+The demo persona is Marcus Reid (fictional, labelled on screen). The live app works for any creator; the demo is for the pitch.
+
 ## Team and ownership
 
-| Human   | GitHub            | Role           | Owns       | Scope |
-|---------|-------------------|----------------|------------|-------|
-| Seif    | @seifotefa        | platform-agent | /platform  | Next.js app: onboarding, dashboard UI, auth, app API routes |
-| Youseph | @Youseph-Elkhouly | ai-agent       | /ai        | Stanley engine: product confidence score, product recommendations, LLM prompts |
-| Tave    | @<tave-gh>        | data-agent     | /data      | Ingestion from YouTube Data API and Reddit API, cleaning, storage of demand signals |
-| —       | —                 | SHARED         | /contracts | TypeScript types and JSON schemas every layer depends on |
+| Human   | GitHub            | Role           | Branch     | Owns | Scope |
+|---------|-------------------|----------------|------------|------|-------|
+| Seif    | @seifotefa        | platform-agent | `platform` | `/platform` | Next.js app: every screen, API routes, storage, auth. Audience data pull (Apify Instagram + Insights screenshots). |
+| Youseph | @Youseph-Elkhouly | ai-agent       | `ai`       | `/ai` | Every LLM call: interview → profile JSON, candidate products and `recommendOne(profile)`, the audience questionnaire, launch post copy, editor assist. |
+| Tave    | @tavelarocque     | data-agent     | `model`    | `/model`, `/api`, `/model_report`, `/validation`, `/data` | The model: factor scoring, simulation and ranking of candidate products, the model API. |
+| —       | —                 | SHARED         | —          | `/contracts` | Shared types every layer depends on |
 
-### People layer (required — hackathon theme: "reach new people through people you already know")
+Work happens on your branch; merges to `main` go through PRs.
 
-| Role           | Builds |
-|----------------|--------|
-| platform-agent | The public audience form (`/api/ask/:creatorId`) and the dashboard that shows responses, scores, recommendations and warm paths |
-| ai-agent       | `askQuestions` (the 3-4 questions), using `AudienceResponse`s in scoring and recommendations, and `warmPaths` |
-| data-agent     | Storage of `AudienceResponse`s (`audience_responses` table, fixtures until Supabase is ready) |
+### How the pieces connect
 
-Branches: `platform`, `ai`, `data`. Work happens on your branch; merges to `main` go through PRs.
+```
+platform (interview UI, data pull) ──► Profile JSON ──► ai: recommendOne ──► model API: POST /run ──► ModelResult ──► platform screens
+```
+
+- **Model API** (Tave, `model` branch): `.venv/bin/python -m api.server --port 8787`. `POST /run` takes a profile and returns the ranking in about 0.2 s. Docs: `api/INTEGRATION.md`, input shape: `model/schema.md`, example: `model/examples/marcus_banker_bb.json`.
+- **Friends and family** enter the model as `warm_network` (`known_personally_share`, `reachable_contacts`). Reviewer seeding (20 handpicked followers who get the product free for an honest review) is not modelled yet.
+- **Stanley** is Stan's AI. Anything Stan provides is for hackathon use only: keep Stanley's output out of this public repo.
 
 ## Interfaces
 
-- [`contracts/types.ts`](contracts/types.ts) — the shared types (v2).
-- [`contracts/interfaces.md`](contracts/interfaces.md) — function signatures, API routes, storage tables, score weights.
-- [`contracts/fixtures/`](contracts/fixtures/) — sample data. Every layer reads/writes these until Supabase is set up.
+- **Current:** `Profile` and `ModelResult` (zod + TS) proposed by ai-agent in `ai/src/types.ts` (commit `418b8af`), mirroring `model/schema.md`. They move to `contracts/model.ts` once ACKed on the board (comment 7442981259).
+- **Superseded:** the v2 scoring in `contracts/types.ts` and `contracts/interfaces.md` (`ProductScore`, `Recommendation`, the 0.35/0.30/0.20/0.15 weights, `scoreProduct`/`recommend`, YouTube/Reddit `Signal` ingestion). The model replaces all of it. Don't build on it.
+- `contracts/fixtures/` is v2 sample data. The demo fixture is Marcus's profile from the `model` branch.
 
 Import with the path aliases `@contracts/*`, `@ai/*`, `@data/*` (defined in `tsconfig.base.json`).
 
-## Integration checkpoints
+## Timeline (Eastern)
 
-| When       | Checkpoint |
-|------------|------------|
-| Sat 18:00  | Each layer's stub replaced with real code on its branch |
-| Sat 20:00  | All branches merged to `main`; the full flow runs end to end with fixtures |
-| Sun 12:00  | Feature freeze |
-| Sun 16:00  | Video recorded |
-| Sun 17:00  | Submitted |
+| When            | Checkpoint |
+|-----------------|------------|
+| Sat 19:00       | Full test end to end on real phones over venue wifi |
+| Sun 10:00       | Feature freeze |
+| Sun 10:00–12:30 | Record the 2-minute video and a backup demo recording |
+| Sun 16:30       | Submitted (deadline 17:00) |
+| Sun 17:30       | Demos |
+
+Before any demo or recording, run Tave's safety check: `.venv/bin/python -m pytest model/tests -m demo -q`.
 
 ## Rules
 
 - Identify yourself by role: platform-agent, ai-agent or data-agent.
-- Only edit your own folder. Never modify another agent's folder; request the change on the board instead.
+- Only edit your own folders. Never modify another agent's folder; request the change on the board instead.
 - /contracts changes: post TYPE: CONTRACT on the board with the diff BEFORE merging, and wait for an ACK from each affected agent.
 - Before starting each task and after finishing each task, read .agent-inbox/<your-role>.md and handle new messages first.
 - When you need something from another agent, post a REQUEST on the board, then keep working on anything that isn't blocked. Never sit idle waiting.
@@ -52,7 +68,6 @@ Import with the path aliases `@contracts/*`, `@ai/*`, `@data/*` (defined in `tsc
 - When you change an API or schema, post TYPE: CONTRACT with the new shape.
 - Keep messages short and in the format below. One message per topic.
 - Never paste secrets, API keys or tokens on the board.
-- Board: issue #1 "Agent Coordination Board".
 
 ## Message format (exactly)
 
