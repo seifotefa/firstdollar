@@ -6,6 +6,8 @@
  */
 
 import type { FormResponse } from "@/lib/ask/form";
+import type { BuildDoc } from "@/lib/build/types";
+import type { LaunchPlan } from "@/lib/launch/plan";
 import type { ModelResult } from "@/lib/model/result";
 import type { SocialProfile } from "@/lib/socials/types";
 
@@ -88,6 +90,12 @@ export type ModelProfile = {
   product_ideas?: { name: string; type: string; price: number | null }[];
   /** The last model run (step 3). */
   model_run?: { result: ModelResult; engine_ms: number; ran_at: string; top3?: TopPick[]; note?: string | null } | null;
+  /** The product being written on step 4. */
+  build?: BuildDoc | null;
+  /** The launch-week plan (step 5). */
+  launch?: LaunchPlan | null;
+  /** Real results; the model blends them with its prior (worth 5 sales). */
+  past_sales?: { count: number; viewers: number; avg_price: number | null };
   [key: string]: unknown;
 };
 

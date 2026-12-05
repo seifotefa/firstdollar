@@ -20,7 +20,7 @@ export const PRODUCT_TYPES = [
 ] as const;
 
 /** Fields the platform keeps on the profile that the model doesn't read. */
-const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run"] as const;
+const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch"] as const;
 
 export type InputLine = { label: string; value: string; source: string };
 

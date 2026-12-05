@@ -145,3 +145,115 @@
     @apply h-full bg-white;
   }
 }
+
+/* ---------- Step 4 editor (TipTap) ---------- */
+.doc {
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--color-ink);
+  outline: none;
+  caret-color: var(--color-ink);
+}
+.doc > * + * { margin-top: 0.75em; }
+.doc h2 {
+  margin-top: 2.2em;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+.doc > h2:first-child { margin-top: 0; }
+.doc h3 { margin-top: 1.6em; font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
+.doc h2 + *, .doc h3 + * { margin-top: 0.5em; }
+.doc ul, .doc ol { padding-left: 1.4em; }
+.doc ul { list-style: disc; }
+.doc ol { list-style: decimal; }
+.doc li > p { margin: 0; }
+.doc li + li { margin-top: 0.2em; }
+.doc li::marker { color: var(--color-muted); }
+.doc a { text-decoration: underline; text-underline-offset: 3px; }
+.doc strong { font-weight: 700; }
+.doc mark { background: #ececea; color: inherit; padding: 0 2px; }
+.doc blockquote { border-left: 3px solid var(--color-ink); padding-left: 1em; font-style: italic; }
+.doc hr { border: 0; border-top: 1px solid var(--color-line); margin: 2em 0; }
+.doc code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color-hover); padding: 1px 4px; }
+
+.doc ul[data-type="taskList"] { list-style: none; padding-left: 0.1em; }
+.doc ul[data-type="taskList"] li { display: flex; gap: 0.6em; align-items: flex-start; }
+.doc ul[data-type="taskList"] li > label { flex: none; margin-top: 0.32em; }
+.doc ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+.doc ul[data-type="taskList"] input[type="checkbox"] {
+  appearance: none; width: 15px; height: 15px; border: 1.5px solid var(--color-ink); display: grid; place-items: center; cursor: pointer; margin: 0;
+}
+.doc ul[data-type="taskList"] input[type="checkbox"]:checked { background: var(--color-ink); }
+.doc ul[data-type="taskList"] input[type="checkbox"]:checked::after { content: ""; width: 7px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.doc ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--color-muted); text-decoration: line-through; }
+
+.doc .tableWrapper { overflow-x: auto; margin: 1em 0; }
+.doc table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 14.5px; line-height: 1.5; }
+.doc th, .doc td { border: 1px solid var(--color-ink); padding: 6px 9px; vertical-align: top; position: relative; min-width: 60px; }
+.doc th { background: var(--color-ink); color: #fff; text-align: left; font-weight: 700; }
+.doc td p, .doc th p { margin: 0; }
+.doc .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgba(10, 10, 10, 0.08); pointer-events: none; }
+
+/* Writer's notes: what a section needs. Never printed. */
+.doc div[data-type="note"] {
+  background: var(--color-sidebar);
+  border-left: 3px solid var(--color-line);
+  padding: 0.7em 1em;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+.doc div[data-type="note"] strong { color: var(--color-ink-soft); font-weight: 600; }
+.doc div[data-type="note"] > * + * { margin-top: 0.35em; }
+.doc div[data-type="note"] ul { padding-left: 1.2em; }
+.doc div[data-type="note"]::before {
+  content: "Note · not printed";
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+  margin-bottom: 0.4em;
+}
+
+.doc div[data-type="page-break"] {
+  height: 24px;
+  margin: 1.5em 0;
+  border-top: 1.5px dashed var(--color-line);
+  position: relative;
+}
+.doc div[data-type="page-break"]::after {
+  content: "Page break";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.doc .ProseMirror-selectednode { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* A gap the creator still has to fill: [ADD: ...] */
+.gap { background: #fde8eb; color: var(--color-danger); padding: 0 2px; font-weight: 500; }
+
+.doc .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-faint);
+}
+.doc p.is-empty::before { font-style: normal; }
+
+/* The assistant's suggestion preview: same type, smaller. */
+.doc-preview { font-size: 14px; line-height: 1.6; }
+.doc-preview h3 { font-size: 15px; margin-top: 0.8em; }
+.doc-preview > * + * { margin-top: 0.6em; }

@@ -1,5 +1,5 @@
-import { ComingNext } from "@/components/step/ComingNext";
+import { LaunchWeek } from "@/components/launch/LaunchWeek";
 
 export default function Page() {
-  return <ComingNext step="launch" />;
+  return <LaunchWeek />;
 }
