@@ -8,16 +8,15 @@
  */
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { VoiceOnboarding } from "@firstdollar/ai/voice/ui/VoiceOnboarding";
 import { interviewOf, spokenPicks, type PickSummary, type VoiceOnboardingState, type VoiceStep } from "@firstdollar/ai/voice/state";
 import type { UploadFile, VoiceActions } from "@firstdollar/ai/voice/tools";
-import { PageHeader } from "@/components/shell/PageHeader";
 import { generateQuestions } from "@/lib/ask/questions";
 import { STEPS, type StepId } from "@/lib/pathway";
 import { useProfile } from "@/lib/profile/store";
 import type { ModelProfile, TopPick } from "@/lib/profile/types";
 import type { SocialProfile } from "@/lib/socials/types";
 import { AboutYou } from "./AboutYou";
+import { VoiceChat } from "./VoiceChat";
 
 const toBlob = (f: UploadFile) => {
   const bin = atob(f.bytesBase64);
@@ -161,24 +160,12 @@ function Voice({ onType }: { onType: () => void }) {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <PageHeader title="About you" />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[820px] px-6 pt-10 pb-24">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="display text-[36px] leading-[0.95] sm:text-[44px]">Talk it through</h1>
-            <button type="button" onClick={onType} className="btn btn-secondary btn-sm">
-              Type instead
-            </button>
-          </div>
-          <VoiceOnboarding
-            onState={onState}
-            onStep={onStep}
-            actions={actions}
-            onHandoff={(target) => router.push(target === "editor" ? "/build" : "/launch")}
-          />
-        </div>
-      </div>
-    </div>
+    <VoiceChat
+      onType={onType}
+      onState={onState}
+      onStep={onStep}
+      actions={actions}
+      onHandoff={(target) => router.push(target === "editor" ? "/build" : "/launch")}
+    />
   );
 }

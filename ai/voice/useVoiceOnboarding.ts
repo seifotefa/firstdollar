@@ -238,6 +238,11 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     progress: progress(state),
     status: conversation.status,
     isSpeaking: conversation.isSpeaking,
+    /** Live mic / speaker levels (0-1) for a visualizer; 0 when not connected. */
+    levels: () =>
+      conversation.status === "connected"
+        ? { input: conversation.getInputVolume(), output: conversation.getOutputVolume() }
+        : { input: 0, output: 0 },
     uploadKind,
     error,
     notice,
