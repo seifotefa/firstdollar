@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Check,
   ChevronDown,
   X,
 } from "lucide-react";
@@ -12,6 +13,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { ResumeCard } from "./ResumeCard";
 import { AskYourPeople } from "./AskYourPeople";
+import { BrandLogo } from "./BrandLogo";
 import { nextStep } from "@/lib/pathway";
 import { useProfile } from "@/lib/profile/store";
 import type { ModelProfile } from "@/lib/profile/types";
@@ -39,9 +41,14 @@ const pct = (n: number | null | undefined) =>
   n == null ? "—" : n > 0 && n < 0.0001 ? "<0.01%" : `${(n * 100).toFixed(n < 0.01 ? 2 : 1)}%`;
 
 export function YourPeople() {
+  const { profile, patchProfile } = useProfile();
+  const saveAudience = () => {
+    const real = (profile.socials ?? []).filter((s) => s.source !== "demo");
+    if (real.length) patchProfile({ audience: toAudience(real, profile.audience) });
+  };
   return (
     <div className="flex h-full flex-col">
-      <PageHeader title="Your people" />
+      <PageHeader title="Your people" beforeNext={saveAudience} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <StepGate step="people">
           <Socials />
@@ -66,6 +73,12 @@ function Socials() {
     return start;
   });
   const [pulls, setPulls] = useState<Partial<Record<SocialPlatform, Pull>>>({});
+  // One handle for every platform (most creators use the same one); per-platform overrides above.
+  const [handle, setHandle] = useState(
+    () => socials.find((s) => s.source !== "demo")?.handle ?? "",
+  );
+  const [skipped, setSkipped] = useState<SocialPlatform[]>([]);
+  const [editing, setEditing] = useState<SocialPlatform | null>(null);
 
   const byPlatform = (p: SocialPlatform) =>
     socials.find((s) => s.platform === p);
@@ -77,8 +90,8 @@ function Socials() {
     patchProfile({ socials: next });
   };
 
-  async function pull(platform: SocialPlatform) {
-    const handle = parseHandle(platform, handles[platform]);
+  async function pull(platform: SocialPlatform, raw = handles[platform]) {
+    const handle = parseHandle(platform, raw);
     if (!handle) {
       setPulls((p) => ({
         ...p,
@@ -116,11 +129,20 @@ function Socials() {
     }
   }
 
-  function pullAll() {
+  /** The one click: read every platform that isn't skipped or already connected. */
+  function connectAll() {
+    if (!handle.trim()) return;
+    setEditing(null);
     for (const p of SOCIAL_PLATFORMS) {
-      if (handles[p].trim() && pulls[p]?.status !== "loading") void pull(p);
+      if (skipped.includes(p) || byPlatform(p) || pulls[p]?.status === "loading") continue;
+      const raw = handles[p].trim() || handle;
+      setHandles((h) => ({ ...h, [p]: raw }));
+      void pull(p, raw);
     }
   }
+
+  const toggle = (p: SocialPlatform) =>
+    setSkipped((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p]));
 
   function remove(platform: SocialPlatform) {
     save(latest.current.filter((s) => s.platform !== platform));
@@ -137,9 +159,8 @@ function Socials() {
   }
 
   const loading = SOCIAL_PLATFORMS.some((p) => pulls[p]?.status === "loading");
-  const pending = SOCIAL_PLATFORMS.filter(
-    (p) =>
-      handles[p].trim() && !byPlatform(p) && pulls[p]?.status !== "loading",
+  const todo = SOCIAL_PLATFORMS.filter(
+    (p) => !skipped.includes(p) && !byPlatform(p) && pulls[p]?.status !== "loading",
   );
   const primary = primarySocial(socials);
   const totalFollowers = socials.reduce((sum, s) => sum + s.followers, 0);
@@ -152,9 +173,9 @@ function Socials() {
         follows you?
       </h1>
       <p className="mt-5 max-w-[540px] text-[15px] leading-6 text-muted">
-        Add the accounts you post on. We read your public numbers, followers and
-        views on recent posts, so the model knows how many people your first
-        product can reach. Nothing about individual followers.
+        Type your handle once and connect every account in one click. We read
+        public numbers only, followers and views on recent posts, so the model
+        knows how many people your first product can reach.
       </p>
 
       {socials.length > 0 && (
@@ -171,35 +192,97 @@ function Socials() {
         </div>
       )}
 
-      <div className="mt-8 space-y-3">
-        {SOCIAL_PLATFORMS.map((p) => (
-          <PlatformRow
-            key={p}
-            platform={p}
-            value={handles[p]}
-            onChange={(v) => setHandles((h) => ({ ...h, [p]: v }))}
-            onPull={() => pull(p)}
-            onRemove={() => remove(p)}
-            pull={pulls[p] ?? { status: "idle" }}
-            result={byPlatform(p)}
-            primary={primary?.platform === p && socials.length > 1}
-          />
-        ))}
-      </div>
+      <form
+        className="frame mt-8"
+        onSubmit={(e) => {
+          e.preventDefault();
+          connectAll();
+        }}
+      >
+        <div className="frame-inner p-5 sm:p-6">
+          <label htmlFor="handle-all" className="eyebrow">
+            Your handle
+          </label>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <div className="flex h-12 min-w-0 flex-1 items-center border-b-[1.5px] border-line focus-within:border-ink">
+              <span className="font-mono text-[18px] text-faint">@</span>
+              <input
+                id="handle-all"
+                value={handle}
+                onChange={(e) => setHandle(e.target.value.replace(/^@/, ""))}
+                placeholder="yourhandle"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="h-full min-w-0 flex-1 bg-transparent pl-1 font-mono text-[18px] outline-none placeholder:text-faint focus-visible:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!handle.trim() || !todo.length}
+              className="btn btn-primary h-12 px-6 text-[15px]"
+            >
+              {loading ? "Connecting…" : todo.length ? `Connect ${todo.length === SOCIAL_PLATFORMS.length ? "all" : todo.length}` : "All connected"}
+              {!loading && todo.length > 0 && <ArrowRight className="size-4" strokeWidth={2.5} />}
+            </button>
+          </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="eyebrow text-faint">Each account takes 10–60 s to read · read once, then saved</p>
-        {pending.length > 1 && (
-          <button
-            type="button"
-            onClick={pullAll}
-            disabled={loading}
-            className="btn btn-secondary btn-sm"
-          >
-            Pull all {pending.length}
-          </button>
-        )}
-      </div>
+          <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {SOCIAL_PLATFORMS.map((p) => (
+              <PlatformTile
+                key={p}
+                platform={p}
+                pull={pulls[p] ?? { status: "idle" }}
+                result={byPlatform(p)}
+                skipped={skipped.includes(p)}
+                custom={Boolean(handles[p].trim() && handles[p].trim() !== handle.trim())}
+                onToggle={() => toggle(p)}
+                onEdit={() => setEditing((e) => (e === p ? null : p))}
+              />
+            ))}
+          </ul>
+          {[...new Set(SOCIAL_PLATFORMS.flatMap((p) => { const x = pulls[p]; return x?.status === "error" ? [x.message] : []; }))].map((m) => (
+            <p key={m} className="mt-3 text-[13px] font-medium text-danger">
+              {m}
+            </p>
+          ))}
+          <p className="mt-4 text-[12px] text-faint">
+            Tap a platform to skip it · different handle on one? Use its edit link · each takes 10–60 s, read once, then saved
+          </p>
+        </div>
+      </form>
+
+      {editing && !byPlatform(editing) && (
+        <div className="mt-3">
+          <PlatformRow
+            platform={editing}
+            value={handles[editing]}
+            onChange={(v) => setHandles((h) => ({ ...h, [editing]: v }))}
+            onPull={() => pull(editing)}
+            onRemove={() => remove(editing)}
+            pull={pulls[editing] ?? { status: "idle" }}
+            primary={false}
+          />
+        </div>
+      )}
+
+      {socials.length > 0 && (
+        <div className="mt-6 space-y-3">
+          {SOCIAL_PLATFORMS.filter((p) => byPlatform(p)).map((p) => (
+            <PlatformRow
+              key={p}
+              platform={p}
+              value={handles[p]}
+              onChange={(v) => setHandles((h) => ({ ...h, [p]: v }))}
+              onPull={() => pull(p)}
+              onRemove={() => remove(p)}
+              pull={pulls[p] ?? { status: "idle" }}
+              result={byPlatform(p)}
+              primary={primary?.platform === p && socials.length > 1}
+            />
+          ))}
+        </div>
+      )}
 
       <Section
         title="Your track record"
@@ -293,7 +376,7 @@ function PlatformRow({
       <div className="frame animate-rise">
         <div className="frame-inner px-5 pt-5 pb-4">
           <div className="flex items-start gap-4">
-            <Badge platform={platform} />
+            <LogoBadge platform={platform} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <span className="text-[16px] font-bold tracking-[-0.01em]">
@@ -340,7 +423,7 @@ function PlatformRow({
       }}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
-        <Badge platform={platform} muted={!loading} />
+        <LogoBadge platform={platform} />
         <label
           className="flex-1 text-[15px] font-bold sm:w-[76px] sm:flex-none"
           htmlFor={`handle-${platform}`}
@@ -379,6 +462,84 @@ function PlatformRow({
         </p>
       )}
     </form>
+  );
+}
+
+function PlatformTile({
+  platform,
+  pull,
+  result,
+  skipped,
+  custom,
+  onToggle,
+  onEdit,
+}: {
+  platform: SocialPlatform;
+  pull: Pull;
+  result?: SocialProfile;
+  skipped: boolean;
+  custom: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+}) {
+  const loading = pull.status === "loading";
+  const failed = pull.status === "error";
+  const locked = loading || Boolean(result);
+  return (
+    <li
+      className={`relative flex flex-col items-center gap-2 px-2 pt-4 pb-3 text-center transition-[box-shadow,opacity] ${
+        result ? "shadow-[inset_0_0_0_1.5px_var(--color-ink)]" : "shadow-[inset_0_0_0_1px_var(--color-line)]"
+      } ${skipped ? "opacity-40" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={locked}
+        aria-pressed={!skipped}
+        aria-label={`${PLATFORM_META[platform].label}: ${skipped ? "skipped, tap to include" : "included, tap to skip"}`}
+        className="absolute inset-0 enabled:cursor-pointer enabled:hover:bg-hover/60"
+      />
+      <span className={`pointer-events-none relative ${skipped ? "grayscale" : ""}`}>
+        <BrandLogo platform={platform} size={28} />
+        {result && (
+          <span className="absolute -right-2 -bottom-1 grid size-4 place-items-center rounded-full bg-ink text-white">
+            <Check className="size-2.5" strokeWidth={3.5} />
+          </span>
+        )}
+      </span>
+      <span className="pointer-events-none relative text-[13px] font-semibold">{PLATFORM_META[platform].label}</span>
+      <span
+        className={`pointer-events-none relative h-4 font-mono text-[11px] tabular-nums ${failed ? "text-danger" : "text-muted"}`}
+      >
+        {loading ? (
+          <Elapsed since={pull.since} />
+        ) : result ? (
+          `${fmt(result.followers)} followers`
+        ) : failed ? (
+          "Couldn't read"
+        ) : skipped ? (
+          "Skipped"
+        ) : custom ? (
+          "Own handle"
+        ) : (
+          "Ready"
+        )}
+      </span>
+      {!locked && !skipped && (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="relative text-[11px] text-faint underline-offset-2 hover:text-ink hover:underline"
+        >
+          {failed ? "Fix handle" : "Edit"}
+        </button>
+      )}
+      {loading && (
+        <span className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-line">
+          <span className="block h-full w-2/5 animate-scan bg-ink" />
+        </span>
+      )}
+    </li>
   );
 }
 
@@ -489,29 +650,10 @@ function Elapsed({ since }: { since: number }) {
   );
 }
 
-const BADGE: Record<SocialPlatform, string> = {
-  instagram: "IG",
-  tiktok: "TT",
-  x: "X",
-  linkedin: "IN",
-  github: "GH",
-};
-
-function Badge({
-  platform,
-  muted,
-}: {
-  platform: SocialPlatform;
-  muted?: boolean;
-}) {
+function LogoBadge({ platform }: { platform: SocialPlatform }) {
   return (
-    <span
-      aria-hidden
-      className={`cut-xs grid size-10 shrink-0 place-items-center font-mono text-[13px] font-bold ${
-        muted ? "bg-hover text-ink" : "bg-ink text-white"
-      }`}
-    >
-      {BADGE[platform]}
+    <span aria-hidden className="cut-xs grid size-10 shrink-0 place-items-center bg-hover">
+      <BrandLogo platform={platform} size={20} />
     </span>
   );
 }

@@ -213,6 +213,7 @@ export function Workspace() {
     <div className="flex h-full flex-col">
       <PageHeader
         title="Build it"
+        next={false}
         actions={
           <>
             <span className="eyebrow hidden sm:inline">{saved === "saving" ? "Saving…" : "Saved"}</span>
