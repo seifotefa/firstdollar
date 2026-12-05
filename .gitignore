@@ -6,3 +6,6 @@ __pycache__/
 .venv/
 .DS_Store
 .pytest_cache/
+
+# Raw screenshots of platform dashboards: never commit
+model/examples/raw/
