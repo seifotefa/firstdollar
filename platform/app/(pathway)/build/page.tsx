@@ -1,5 +1,5 @@
-import { ComingNext } from "@/components/step/ComingNext";
+import { BuildIt } from "@/components/build/BuildIt";
 
 export default function Page() {
-  return <ComingNext step="build" />;
+  return <BuildIt />;
 }
