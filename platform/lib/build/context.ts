@@ -21,9 +21,11 @@ export function creatorContext(p: ModelProfile): AssistCreator {
   };
 }
 
-/** The model's tickets in rank order, feasible first. */
+/** The products in the order step 3 shows them: its top 3 first (fastest first dollar), then the rest by model rank. */
 export function rankedTickets(p: ModelProfile): Ticket[] {
-  return [...(p.model_run?.result.tickets ?? [])].sort((a, b) => a.rank - b.rank);
+  const top = (p.model_run?.top3 ?? []).map((t) => t.name);
+  const at = (t: Ticket) => (top.includes(t.name) ? top.indexOf(t.name) : top.length + t.rank);
+  return [...(p.model_run?.result.tickets ?? [])].sort((a, b) => at(a) - at(b));
 }
 
 export const toBuildProduct = (t: Ticket): BuildProduct => ({
