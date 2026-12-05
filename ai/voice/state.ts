@@ -122,17 +122,29 @@ export function addTurn(s: VoiceOnboardingState, role: Turn["role"], text: strin
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z0-9']{3,}/g) ?? []);
 
 /**
- * save_answer: the answer is the user's own turns since the last save. If there are none (they
- * answered this earlier, in the same breath as another question), use the user turn that best
- * matches the agent's summary. The summary itself is never used as interview text.
+ * save_answer: the answer is the user's own turns, matched to the agent's summary. The agent may
+ * save late (after the next answer), so among the not-yet-assigned user turns we keep the ones
+ * whose words overlap the summary; if none overlap, the oldest unassigned turn. If every turn is
+ * assigned (they answered this in the same breath as another question), the best match overall.
+ * The summary itself is never used as interview text.
  */
 export function saveAnswer(s: VoiceOnboardingState, key: AnswerKey, summary: string, now: string): { state: VoiceOnboardingState; turns: number[] } {
   const user = s.transcript.filter((t) => t.role === "user");
-  let turns = user.filter((t) => t.i > s.lastSavedTurn).map((t) => t.i);
-  if (!turns.length && user.length) {
-    const want = words(summary);
-    const best = [...user].sort((a, b) => [...words(b.text)].filter((w) => want.has(w)).length - [...words(a.text)].filter((w) => want.has(w)).length)[0];
-    if ([...words(best.text)].some((w) => want.has(w))) turns = [best.i];
+  const assigned = new Set(Object.values(s.answers).flatMap((a) => a?.turns ?? []));
+  const want = words(summary);
+  const score = (text: string) => {
+    const w = words(text);
+    return w.size ? [...w].filter((x) => want.has(x)).length / Math.sqrt(w.size) : 0;
+  };
+  const unassigned = user.filter((t) => !assigned.has(t.i));
+  let turns: number[] = [];
+  if (unassigned.length) {
+    const scored = unassigned.map((t) => ({ i: t.i, sc: score(t.text) }));
+    const top = Math.max(...scored.map((x) => x.sc));
+    turns = top > 0 ? scored.filter((x) => x.sc >= top * 0.5).map((x) => x.i) : [unassigned[0].i];
+  } else if (user.length) {
+    const best = [...user].sort((a, b) => score(b.text) - score(a.text))[0];
+    if (score(best.text) > 0) turns = [best.i];
   }
   const prev = s.answers[key]?.turns ?? [];
   const merged = [...new Set([...prev, ...turns])].sort((a, b) => a - b);

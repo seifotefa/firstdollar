@@ -18,9 +18,19 @@
     "ping"
   ],
   "overrides": {
-    "agent": { "first_message": true, "language": false, "prompt": { "prompt": false } },
-    "tts": { "voice_id": true },
-    "conversation": { "text_only": true }
+    "agent": {
+      "first_message": true,
+      "language": false,
+      "prompt": {
+        "prompt": false
+      }
+    },
+    "tts": {
+      "voice_id": true
+    },
+    "conversation": {
+      "text_only": true
+    }
   },
   "tools": [
     {
@@ -34,12 +44,33 @@
           "key": {
             "type": "string",
             "description": "Which question this answers.",
-            "enum": ["life_story", "work", "skills", "what_people_ask_me", "challenges", "platforms", "credibility", "goal", "hours_per_week", "calls", "network", "past_sales", "audience"]
+            "enum": [
+              "life_story",
+              "work",
+              "skills",
+              "what_people_ask_me",
+              "challenges",
+              "platforms",
+              "credibility",
+              "goal",
+              "hours_per_week",
+              "calls",
+              "network",
+              "past_sales",
+              "audience"
+            ]
           },
-          "text": { "type": "string", "description": "A short summary of their answer." }
+          "text": {
+            "type": "string",
+            "description": "A short summary of their answer."
+          }
         },
-        "required": ["key", "text"]
-      }
+        "required": [
+          "key",
+          "text"
+        ]
+      },
+      "pre_tool_speech": "off"
     },
     {
       "name": "update_field",
@@ -49,12 +80,26 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "path": { "type": "string", "description": "Field path, e.g. constraints.hours_per_week, warm_network.reachable_contacts, build.key_ideas." },
-          "value": { "type": "string", "description": "The value as text. Numbers as digits, yes/no as true/false, lists as a JSON array." },
-          "source": { "type": "string", "description": "Where it came from, usually \"voice interview\"." }
+          "path": {
+            "type": "string",
+            "description": "Field path, e.g. constraints.hours_per_week, warm_network.reachable_contacts, build.key_ideas."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value as text. Numbers as digits, yes/no as true/false, lists as a JSON array."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from, usually \"voice interview\"."
+          }
         },
-        "required": ["path", "value", "source"]
-      }
+        "required": [
+          "path",
+          "value",
+          "source"
+        ]
+      },
+      "pre_tool_speech": "off"
     },
     {
       "name": "request_upload",
@@ -64,9 +109,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "kind": { "type": "string", "enum": ["resume", "linkedin_pdf", "insights_screenshots"], "description": "What to upload." }
+          "kind": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "linkedin_pdf",
+              "insights_screenshots"
+            ],
+            "description": "What to upload."
+          }
         },
-        "required": ["kind"]
+        "required": [
+          "kind"
+        ]
       }
     },
     {
@@ -77,10 +132,19 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "handle": { "type": "string", "description": "Their Instagram handle, without @." },
-          "consent": { "type": "boolean", "description": "True only if they explicitly agreed." }
+          "handle": {
+            "type": "string",
+            "description": "Their Instagram handle, without @."
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "True only if they explicitly agreed."
+          }
         },
-        "required": ["handle", "consent"]
+        "required": [
+          "handle",
+          "consent"
+        ]
       }
     },
     {
@@ -88,14 +152,23 @@
       "description": "Get the link to the short audience questionnaire the creator can share with friends and followers. Also shows it on screen.",
       "expects_response": true,
       "response_timeout_secs": 10,
-      "parameters": { "type": "object", "properties": {}, "required": [] }
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
     },
     {
       "name": "get_progress",
       "description": "Get the current step, percent complete and the missing fields in priority order.",
       "expects_response": true,
       "response_timeout_secs": 10,
-      "parameters": { "type": "object", "properties": {}, "required": [] }
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "pre_tool_speech": "off"
     },
     {
       "name": "run_recommendations",
@@ -103,7 +176,11 @@
       "expects_response": true,
       "response_timeout_secs": -1,
       "pre_tool_speech": "force",
-      "parameters": { "type": "object", "properties": {}, "required": [] }
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
     },
     {
       "name": "choose_product",
@@ -112,8 +189,15 @@
       "response_timeout_secs": 10,
       "parameters": {
         "type": "object",
-        "properties": { "rank": { "type": "integer", "description": "1, 2 or 3." } },
-        "required": ["rank"]
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "description": "1, 2 or 3."
+          }
+        },
+        "required": [
+          "rank"
+        ]
       }
     },
     {
@@ -124,9 +208,21 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "step": { "type": "string", "enum": ["about", "people", "product", "build", "launch"], "description": "The step to move to." }
+          "step": {
+            "type": "string",
+            "enum": [
+              "about",
+              "people",
+              "product",
+              "build",
+              "launch"
+            ],
+            "description": "The step to move to."
+          }
         },
-        "required": ["step"]
+        "required": [
+          "step"
+        ]
       }
     },
     {
@@ -137,11 +233,30 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "type": { "type": "string", "enum": ["profile", "progress", "strength", "reach", "pick", "questionnaire", "outline", "launch"], "description": "Which card." },
-          "data": { "type": "string", "description": "Optional JSON, e.g. {\"rank\": 1} for a pick." }
+          "type": {
+            "type": "string",
+            "enum": [
+              "profile",
+              "progress",
+              "strength",
+              "reach",
+              "pick",
+              "questionnaire",
+              "outline",
+              "launch"
+            ],
+            "description": "Which card."
+          },
+          "data": {
+            "type": "string",
+            "description": "Optional JSON, e.g. {\"rank\": 1} for a pick."
+          }
         },
-        "required": ["type"]
-      }
+        "required": [
+          "type"
+        ]
+      },
+      "pre_tool_speech": "off"
     }
   ]
 }
