@@ -20,22 +20,31 @@ A pathway of five steps, one at a time:
 
 ## How to run
 
-Requires Node.js 22+. The model needs Python 3 and numpy.
+Requires Node.js 22+, Python 3 (the model needs numpy), and for the AI steps the `claude` CLI logged in (Claude Code), or `LLM_BACKEND=api` with `ANTHROPIC_API_KEY`.
 
 ```bash
-cp .env.example platform/.env.local   # fill in what you have
+cp .env.example platform/.env.local   # fill in what you have; the app reads platform/.env.local
 npm install
-npm run dev -w platform               # http://localhost:3000
+npm run model:setup                   # once: Python venv for the model
+npm run demo                          # model API on :8787 + app on http://localhost:3000
 ```
 
-The model API runs from the `model` branch:
+Or in two terminals: `npm run model` and `npm run dev`.
+
+- Step 1 is the FirstDollar voice agent (ElevenLabs). It needs `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` in `platform/.env.local`. Run `npm run voice:sync -w ai` once to create or update the agent; that command reads the repo-root `.env.local`. "Type instead" opens the text interview.
+- Open `http://localhost:3000/about?demo` to show the demo button, which plays the interview as Marcus Reid (a fictional persona). The demo needs no LLM calls.
+- Checks: `npm run typecheck`, `npm run check -w ai`, `.venv/bin/python -m pytest model/tests -m demo -q`.
+
+### Public URL for phones (demo weekend)
+
+The mic needs HTTPS. Serve a production build and tunnel it:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r model/requirements.txt
-.venv/bin/python -m api.server --port 8787
+npm run build && (cd platform && npx next start -p 3000)
+cloudflared tunnel --url http://localhost:3000     # prints https://<random>.trycloudflare.com
 ```
 
-Open `http://localhost:3000/about?demo` to show the demo button, which plays the interview as Marcus Reid (a fictional persona).
+Only the app is exposed. The model API stays on `localhost:8787` and is reached through the app's server routes, so it never needs a public URL. The quick-tunnel URL is unguessable and unauthenticated, and changes every time cloudflared restarts. That's fine for the weekend; don't keep it open after.
 
 ## Repo layout
 
