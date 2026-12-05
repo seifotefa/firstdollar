@@ -6,6 +6,7 @@ import {
   ANSWER_KEYS,
   type AnswerKey,
   type Card,
+  type PickSummary,
   STEPS,
   type UploadKind,
   type VoiceOnboardingState,
@@ -37,6 +38,21 @@ export const DEFAULT_ROUTES: VoiceRoutes = {
 
 export type UploadFile = { name: string; mime: string; bytesBase64: string };
 
+/**
+ * Optional host-app actions. When the app provides one, the tool uses it instead of its default
+ * route, so the voice agent writes into the app's own storage (one profile, not two).
+ */
+export type VoiceActions = {
+  /** Pull a public Instagram account; return the model's audience block. */
+  connectInstagram?: (handle: string) => Promise<{ audience: VoiceOnboardingState["audience"]; sources?: Record<string, string> } | { error: string }>;
+  /** Create (or reuse) the audience form; return its public link. */
+  createQuestionnaire?: () => Promise<{ link: string } | { error: string }>;
+  /** Read an uploaded résumé / LinkedIn PDF; return a short spoken summary. */
+  readDocument?: (kind: "resume" | "linkedin_pdf", files: UploadFile[]) => Promise<{ spoken: string; text?: string; name?: string } | { error: string }>;
+  /** Run the recommendations on the app's profile; return the picks and what to say. */
+  recommend?: (state: VoiceOnboardingState) => Promise<{ picks: PickSummary[]; spoken: string } | { error: string; questions?: string[] }>;
+};
+
 export type ToolDeps = {
   get: () => VoiceOnboardingState;
   set: (s: VoiceOnboardingState) => void;
@@ -48,6 +64,7 @@ export type ToolDeps = {
   routes?: Partial<VoiceRoutes>;
   onStep?: (step: VoiceStep) => void;
   onHandoff?: (target: "editor" | "launch_plan", state: VoiceOnboardingState) => void;
+  actions?: VoiceActions;
 };
 
 const PROFILE_PATHS = /^(constraints|warm_network|audience|creator|past_sales)\.[a-z_]+$|^(build|launch)\.[a-z_]+$/;
@@ -116,6 +133,18 @@ export function createVoiceTools(deps: ToolDeps): Record<string, (params: any) =
         card({ type: "profile" });
         return "No upload. Carry on with the questions.";
       }
+      if (kind !== "insights_screenshots" && deps.actions?.readDocument) {
+        const d = await deps.actions.readDocument(kind, files);
+        if ("error" in d) return `The upload didn't work (${d.error}). Carry on with the questions.`;
+        const cur = deps.get();
+        commit({
+          ...cur,
+          documents: d.text ? [...cur.documents, { kind, name: d.name ?? files[0].name, text: d.text }] : cur.documents,
+          card: { type: "profile" },
+          updatedAt: now(),
+        });
+        return d.spoken;
+      }
       const r = await deps.post(routes.upload, { state: deps.get(), kind, files });
       const err = bytesNote(r);
       if (err) return `The upload didn't work (${err}). Carry on with the questions.`;
@@ -127,7 +156,7 @@ export function createVoiceTools(deps: ToolDeps): Record<string, (params: any) =
       if (consent !== true) return "Ask for their consent first. Only call this after a clear yes.";
       const h = String(handle ?? "").replace(/^@/, "").trim();
       if (!/^[\w.]{1,30}$/.test(h)) return "That handle doesn't look right. Ask them to spell it.";
-      const r = await deps.post(routes.instagram, { handle: h, consent: true });
+      const r = deps.actions?.connectInstagram ? await deps.actions.connectInstagram(h) : await deps.post(routes.instagram, { handle: h, consent: true });
       const err = bytesNote(r);
       if (err || !r?.audience) {
         return "Couldn't reach Instagram right now. Ask for their follower count and how many views a typical post gets.";
@@ -148,7 +177,12 @@ export function createVoiceTools(deps: ToolDeps): Record<string, (params: any) =
 
     async share_questionnaire() {
       const s = deps.get();
-      const link = `${deps.origin ?? ""}${routes.questionnaire(s.creatorId)}`;
+      let link = `${deps.origin ?? ""}${routes.questionnaire(s.creatorId)}`;
+      if (deps.actions?.createQuestionnaire) {
+        const q = await deps.actions.createQuestionnaire();
+        if ("error" in q) return `Couldn't make the questionnaire link (${q.error}). Say you'll set it up on the next screen.`;
+        link = q.link;
+      }
       card({ type: "questionnaire", link });
       return `The link is on screen: ${link}. They can share it with friends and followers.`;
     },
@@ -160,6 +194,12 @@ export function createVoiceTools(deps: ToolDeps): Record<string, (params: any) =
     },
 
     async run_recommendations() {
+      if (deps.actions?.recommend) {
+        const a = await deps.actions.recommend(deps.get());
+        if ("error" in a) return a.questions?.length ? `Before I can run it I need: ${a.questions.join(" ")}` : `The model couldn't run (${a.error}). Apologize briefly and offer to try again.`;
+        commit({ ...deps.get(), picks: a.picks, card: { type: "pick", rank: 1 }, updatedAt: now() });
+        return a.spoken;
+      }
       const r = await deps.post(routes.recommend, { state: deps.get() });
       if (r?.questions?.length) return `Before I can run it I need: ${r.questions.join(" ")}`;
       const err = bytesNote(r);

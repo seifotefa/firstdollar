@@ -11,7 +11,10 @@
   "scripts": {
     "dev": "npm run dev -w platform",
     "build": "npm run build -w platform",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "(cd platform && npx next typegen >/dev/null) && npm run typecheck --workspaces --if-present",
+    "model:setup": "python3 -m venv .venv && .venv/bin/pip install -r model/requirements.txt",
+    "model": ".venv/bin/python -m api.server --port 8787",
+    "demo": "trap 'kill 0' EXIT INT TERM; npm run model & npm run dev"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

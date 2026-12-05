@@ -109,7 +109,7 @@ function VoiceOnboardingInner(props: VoiceOnboardingOptions) {
               Allow mic and start talking
             </button>
             <button type="button" onClick={() => v.start("text")} disabled={!v.ready}>
-              Type instead
+              Text chat
             </button>
           </div>
         ) : (
@@ -123,7 +123,7 @@ function VoiceOnboardingInner(props: VoiceOnboardingOptions) {
               Continue
             </button>
             <button type="button" onClick={() => v.start("text")} disabled={!v.ready}>
-              Type instead
+              Text chat
             </button>
           </div>
         )
@@ -131,7 +131,7 @@ function VoiceOnboardingInner(props: VoiceOnboardingOptions) {
         <div>
           <button type="button" onClick={v.stop}>End</button>
           <button type="button" onClick={() => void v.switchMode()}>
-            {s.mode === "voice" ? "Type instead" : "Talk instead"}
+            {s.mode === "voice" ? "Text chat" : "Talk instead"}
           </button>
         </div>
       )}

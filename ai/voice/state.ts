@@ -223,7 +223,7 @@ export function progress(s: VoiceOnboardingState): { step: VoiceStep; stepNumber
 export function contextLine(s: VoiceOnboardingState): string {
   const p = progress(s);
   const need = p.missingThisStep.length ? p.missingThisStep.join(", ") : "nothing; this step is complete";
-  return `[context, do not read aloud] Current step: ${s.step} (${p.line}). Still needed this step, in priority order: ${need}. Creator name: ${s.creatorName ?? "unknown"}. Mode: ${s.mode}.`;
+  return `[context, do not read aloud] Current step: ${s.step} (${p.line}). Still needed this step, in priority order: ${need}. ${s.creatorName ? `Creator name: ${s.creatorName}. ` : ""}Mode: ${s.mode}.`;
 }
 
 /** Greeting for a returning user. */
@@ -237,4 +237,15 @@ export function resumeLine(s: VoiceOnboardingState): string | null {
     launch: "your launch week",
   };
   return `Welcome back${s.creatorName ? `, ${s.creatorName}` : ""}. We were on ${where[s.step]}. Want to pick up there?`;
+}
+
+/** What the agent says about the picks (numbers only from the model). */
+export function spokenPicks(picks: PickSummary[], theses: Record<string, string | undefined>, note?: string): string {
+  const ordinal = ["One", "Two", "Three"];
+  const lines = picks.map((p) => {
+    const days = Math.max(1, Math.round(p.timeToFirstDollarDays));
+    const why = theses[p.name] ?? p.why[0];
+    return `${ordinal[p.rank - 1]}: ${p.name}. About ${days} days to a first dollar, ${Math.round(p.pFirstSale * 100)} percent chance of a sale in 30 days.${p.note ? ` Note: ${p.note}.` : ""} Why: ${why}`;
+  });
+  return `Reveal these one at a time, fastest first. ${lines.join(" ")}${note ? ` Also: ${note}` : ""}`;
 }

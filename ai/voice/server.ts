@@ -11,7 +11,9 @@ import { type ApiResult, isError, toResponse } from "../src/http";
 import { documentText } from "../src/interview";
 import { ProfileIncompleteError, recommendTop3 } from "../src/recommend";
 import { buildVoiceProfile, strongestFactor, validateProfile, viewsPerPost } from "./extract";
-import { type PickSummary, STEPS, type UploadKind, type VoiceOnboardingState, setStep } from "./state";
+import { type PickSummary, STEPS, type UploadKind, type VoiceOnboardingState, setStep, spokenPicks } from "./state";
+
+export { spokenPicks };
 
 export { toResponse, isError };
 
@@ -129,16 +131,6 @@ function pickSummaries(r: Awaited<ReturnType<typeof recommendTop3>>): PickSummar
     why: p.why,
     ...(p.note ? { note: p.note } : {}),
   }));
-}
-
-export function spokenPicks(picks: PickSummary[], theses: Record<string, string | undefined>, note?: string): string {
-  const ordinal = ["One", "Two", "Three"];
-  const lines = picks.map((p) => {
-    const days = Math.max(1, Math.round(p.timeToFirstDollarDays));
-    const why = theses[p.name] ?? p.why[0];
-    return `${ordinal[p.rank - 1]}: ${p.name}. About ${days} days to a first dollar, ${Math.round(p.pFirstSale * 100)} percent chance of a sale in 30 days.${p.note ? ` Note: ${p.note}.` : ""} Why: ${why}`;
-  });
-  return `Reveal these one at a time, fastest first. ${lines.join(" ")}${note ? ` Also: ${note}` : ""}`;
 }
 
 /** POST /api/voice/recommend  body: { state } -> { state, spoken } (or { problems, questions }) */

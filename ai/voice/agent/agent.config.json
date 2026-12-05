@@ -1,6 +1,7 @@
 {
   "name": "FirstDollar",
   "language": "en",
+  "llm": "claude-haiku-5-5",
   "voice_id_default": "cjVigY5qzO86Huf0OWal",
   "dynamic_variable_placeholders": {
     "creator_name": "there"

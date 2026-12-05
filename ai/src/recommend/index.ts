@@ -67,7 +67,9 @@ export function precheck(p: ProfileInput): string[] {
   const a = p.audience;
   if (a?.followers == null) out.push("audience.followers is missing");
   const usablePosts = (a?.posts ?? []).filter((x) => !x.sponsored && x.views > 0 && !(x.tags ?? []).includes("immature")).length;
-  if (!(a?.avg_views_per_post && a.avg_views_per_post > 0) && usablePosts < 10) {
+  // Zero-audience creators run on their warm network instead of views (model/examples/zero_audience.json).
+  const zeroAudience = a?.followers === 0 && (p.warm_network?.reachable_contacts ?? 0) > 0;
+  if (!zeroAudience && !(a?.avg_views_per_post && a.avg_views_per_post > 0) && usablePosts < 10) {
     out.push("audience.avg_views_per_post is missing (or fewer than 10 usable posts)");
   }
   if (p.constraints?.hours_per_week == null) out.push("constraints.hours_per_week is missing");

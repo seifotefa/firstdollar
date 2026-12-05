@@ -15,7 +15,9 @@ import { z } from "zod";
 export const MODEL_SMART = process.env.MODEL_SMART || "claude-sonnet-5-5";
 export const MODEL_FAST = process.env.MODEL_FAST || "claude-haiku-5-5";
 export type Backend = "claude-code" | "codex" | "api";
-export const LLM_BACKEND: Backend = (process.env.LLM_BACKEND as Backend) || "claude-code";
+// Local default: claude -p. Deployed builds (no claude CLI) use the API: set LLM_BACKEND=api + ANTHROPIC_API_KEY.
+export const LLM_BACKEND: Backend =
+  (process.env.LLM_BACKEND as Backend) || (process.env.VERCEL && process.env.ANTHROPIC_API_KEY ? "api" : "claude-code");
 const CONCURRENCY = Number(process.env.LLM_CONCURRENCY) || 4;
 const CLI_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS) || 240_000;
 type Effort = "low" | "medium" | "high";
@@ -23,11 +25,30 @@ type Effort = "low" | "medium" | "high";
 // ---------- availability ----------
 
 let binaryOk: boolean | undefined;
+let warned = false;
+
+/** Which backend is usable, and if none, why (one clear sentence). */
+export function llmStatus(): { ok: boolean; backend: Backend; reason?: string } {
+  if (process.env.FIRSTDOLLAR_OFFLINE === "1") return { ok: false, backend: LLM_BACKEND, reason: "FIRSTDOLLAR_OFFLINE=1" };
+  if (LLM_BACKEND === "api") {
+    return process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
+      ? { ok: true, backend: "api" }
+      : { ok: false, backend: "api", reason: "LLM_BACKEND=api but ANTHROPIC_API_KEY is not set" };
+  }
+  const bin = LLM_BACKEND === "codex" ? "codex" : "claude";
+  binaryOk ??= spawnSync(bin, ["--version"], { stdio: "ignore" }).status === 0;
+  return binaryOk
+    ? { ok: true, backend: LLM_BACKEND }
+    : { ok: false, backend: LLM_BACKEND, reason: `the \`${bin}\` CLI is not installed here; on a server set LLM_BACKEND=api and ANTHROPIC_API_KEY` };
+}
+
 export function llmAvailable(): boolean {
-  if (process.env.FIRSTDOLLAR_OFFLINE === "1") return false;
-  if (LLM_BACKEND === "api") return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  binaryOk ??= spawnSync(LLM_BACKEND === "codex" ? "codex" : "claude", ["--version"], { stdio: "ignore" }).status === 0;
-  return binaryOk;
+  const s = llmStatus();
+  if (!s.ok && !warned && process.env.FIRSTDOLLAR_OFFLINE !== "1") {
+    warned = true;
+    console.warn(`[firstdollar] No LLM backend: ${s.reason}. Falling back to deterministic answers (no interview extraction, no generated ideas).`);
+  }
+  return s.ok;
 }
 
 // ---------- cache ----------

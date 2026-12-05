@@ -12,6 +12,7 @@ import type { ModelResult } from "@/lib/model/result";
 import { nextStep } from "@/lib/pathway";
 import { useProfile } from "@/lib/profile/store";
 import { Answer } from "./Answer";
+import { TopThree } from "./TopThree";
 import { RunView, STAGES } from "./RunView";
 
 type Phase =
@@ -44,20 +45,23 @@ function Engine() {
   const [engineMs, setEngineMs] = useState<number | null>(run?.engine_ms ?? null);
   const results = useRef<HTMLDivElement>(null);
 
-  const inputOrder = useMemo(
-    () => ((input.profile.candidate_products as { name: string }[]) ?? []).map((c) => c.name),
-    [input.profile],
-  );
+  const top3 = run?.top3 ?? [];
+  // Generated ideas exist only in the result: fall back to its ticket order.
+  const inputOrder = useMemo(() => {
+    const own = ((input.profile.candidate_products as { name: string }[]) ?? []).map((c) => c.name);
+    return own.length ? own : (result?.tickets ?? []).map((t) => t.name);
+  }, [input.profile, result]);
   const vouches = summarise(profile.ask?.responses ?? []).vouches.filter((v) => v.public);
   const calls = Boolean(profile.constraints?.calls);
 
   async function start() {
     setPhase({ kind: "running", since: performance.now() });
     try {
-      const res = await fetch("/api/model/run", {
+      // One run: ai's recommendTop3 (POST /api/recommend) returns the 3 picks and the model output.
+      const res = await fetch("/api/recommend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input.profile),
+        body: JSON.stringify(profile),
       });
       const body = await res.json();
       if (!res.ok) {
@@ -66,7 +70,9 @@ function Engine() {
       }
       setResult(body.result);
       setEngineMs(body.engine_ms);
-      patchProfile({ model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString() } });
+      patchProfile({
+        model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString(), top3: body.top3, note: body.note },
+      });
       setPhase({ kind: "replay", stage: 0 });
     } catch {
       setPhase({ kind: "error", message: "Couldn't reach the app server." });
@@ -100,7 +106,7 @@ function Engine() {
   return (
     <div className="mx-auto w-full max-w-[820px] px-6 pt-12 pb-24">
       <h1 className="display text-[44px] leading-[0.95] sm:text-[56px]">What should you sell first?</h1>
-      <p className="mt-4 text-[15px] text-muted">Every idea, simulated 10,000 times.</p>
+      <p className="mt-4 text-[15px] text-muted">Every idea, simulated 10,000 times. The three quickest to a first dollar.</p>
 
       <dl className="mt-10 grid grid-cols-2 border-y border-line sm:grid-cols-4">
         <Tile label="Followers" value={a?.followers ? num(a.followers) : "None yet"} />
@@ -139,7 +145,9 @@ function Engine() {
 
         {hasResult && phase.kind === "answer" && (
           <>
-            <Answer result={result} vouches={vouches} />
+            {top3.length > 0 && <TopThree picks={top3} note={run?.note ?? null} />}
+            <p className="eyebrow mt-14 mb-5">Why #1</p>
+            <Answer result={result} vouches={vouches} pick={top3[0]?.name} />
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"

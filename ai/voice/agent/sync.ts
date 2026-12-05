@@ -30,6 +30,7 @@ export type ToolSpec = {
 export type AgentConfig = {
   name: string;
   language: string;
+  llm: string; // pinned: the ElevenLabs default (deepseek flash) called tools unreliably in live tests
   voice_id_default: string;
   dynamic_variable_placeholders: Record<string, string>;
   client_events: string[];
@@ -53,7 +54,7 @@ export function agentBody(cfg: AgentConfig, toolIds: string[]) {
       agent: {
         first_message: FIRST_MESSAGE,
         language: cfg.language,
-        prompt: { prompt: SYSTEM_PROMPT, tool_ids: toolIds },
+        prompt: { prompt: SYSTEM_PROMPT, llm: cfg.llm, tool_ids: toolIds },
         dynamic_variables: { dynamic_variable_placeholders: cfg.dynamic_variable_placeholders },
       },
       tts: { voice_id: process.env.ELEVENLABS_VOICE_ID || cfg.voice_id_default },

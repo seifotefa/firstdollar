@@ -10,12 +10,11 @@ import {
   type VoiceOnboardingState,
   type VoiceStep,
   addTurn,
-  contextLine,
   newVoiceState,
   progress,
   resumeLine,
 } from "./state";
-import { type UploadFile, type VoiceRoutes, createVoiceTools } from "./tools";
+import { type UploadFile, type VoiceActions, type VoiceRoutes, createVoiceTools } from "./tools";
 
 const STORAGE_KEY = "firstdollar:voice:v1";
 
@@ -28,6 +27,10 @@ export type VoiceOnboardingOptions = {
   sessionId?: string;
   onStep?: (step: VoiceStep) => void;
   onHandoff?: (target: "editor" | "launch_plan", state: VoiceOnboardingState) => void;
+  /** Called on every state change, so the host app can mirror answers into its own profile store. */
+  onState?: (state: VoiceOnboardingState) => void;
+  /** Host-app actions the tools use instead of their default routes (see VoiceActions). */
+  actions?: VoiceActions;
 };
 
 async function postJson(url: string, body: unknown): Promise<any> {
@@ -83,6 +86,7 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
       ref.current = s;
       setStateRaw(s);
       saveLocal(s);
+      optsRef.current.onState?.(s);
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => void postJson(stateRoute, { state: ref.current }), 1500);
     },
@@ -128,14 +132,19 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
         routes: opts.routes,
         onStep: (step) => optsRef.current.onStep?.(step),
         onHandoff: (target, s) => optsRef.current.onHandoff?.(target, s),
+        actions: {
+          connectInstagram: (h) => optsRef.current.actions?.connectInstagram?.(h) ?? postJson("/api/audience/instagram", { handle: h, consent: true }),
+          createQuestionnaire: optsRef.current.actions?.createQuestionnaire ? () => optsRef.current.actions!.createQuestionnaire!() : undefined,
+          readDocument: optsRef.current.actions?.readDocument ? (k, f) => optsRef.current.actions!.readDocument!(k, f) : undefined,
+          recommend: optsRef.current.actions?.recommend ? (st) => optsRef.current.actions!.recommend!(st) : undefined,
+        },
       }),
     [set, opts.routes],
   );
 
   const conversation = useConversation({
-    onConnect: () => {
-      conversationRef.current?.sendContextualUpdate(contextLine(ref.current));
-    },
+    // No contextual update on connect: one sent before the first user turn stops the agent from
+    // calling tools (reproduced live). Context goes out after every tool result instead.
     onMessage: ({ message, role }) => {
       const now = new Date().toISOString();
       if (role === "user") {
@@ -148,6 +157,7 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
       }
     },
     onError: (message) => setError(message),
+    onUnhandledClientToolCall: (call) => console.warn("[firstdollar] unhandled client tool call", call),
   });
   conversationRef.current = conversation;
 
