@@ -73,7 +73,7 @@ export function Composer({ value, onChange, onSend, choices, placeholder, disabl
           e.preventDefault();
           if (canSend) onSend(value);
         }}
-        className="flex items-end gap-1.5 rounded-xl bg-white p-2 shadow-border transition-shadow focus-within:shadow-[0_0_0_1px_rgb(0_0_0/0.24),0_0_0_4px_rgb(0_0_0/0.05)]"
+        className="flex items-end gap-1.5 bg-white p-2 shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-shadow focus-within:shadow-[inset_0_0_0_2px_var(--color-ink),4px_4px_0_var(--color-ink)]"
       >
         <button
           type="button"
@@ -112,7 +112,7 @@ export function Composer({ value, onChange, onSend, choices, placeholder, disabl
           type="submit"
           aria-label="Send"
           disabled={!canSend}
-          className="grid size-8 shrink-0 place-items-center rounded-md bg-ink text-white transition-colors hover:bg-[#383838] disabled:bg-hover disabled:text-faint"
+          className="cut-xs grid size-9 shrink-0 place-items-center bg-ink text-white transition-colors hover:bg-[#2b2b2b] disabled:bg-hover disabled:text-faint"
         >
           <ArrowUp className="size-4" strokeWidth={2} />
         </button>

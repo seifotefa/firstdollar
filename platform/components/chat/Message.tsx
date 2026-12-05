@@ -23,7 +23,7 @@ export function Message({ message }: { message: ChatMessage }) {
   if (message.role === "user") {
     return (
       <div className="flex animate-rise flex-col items-end gap-1.5">
-        <div className="max-w-[80%] rounded-xl bg-bubble px-3.5 py-2 text-[14px] leading-6 whitespace-pre-wrap text-bubble-ink">
+        <div className="cut-sm max-w-[80%] bg-bubble px-4 py-2.5 text-[14px] leading-6 whitespace-pre-wrap text-bubble-ink">
           {message.content}
         </div>
         {message.attachments?.map((name) => (
