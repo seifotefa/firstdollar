@@ -5,6 +5,10 @@
  * Moves to /contracts once the ModelResult/Profile contract is agreed.
  */
 
+import type { FormResponse } from "@/lib/ask/form";
+import type { ModelResult } from "@/lib/model/result";
+import type { SocialProfile } from "@/lib/socials/types";
+
 export type InterviewKey =
   | "work"
   | "what_people_ask_me"
@@ -63,5 +67,26 @@ export type ModelProfile = {
   constraints?: { hours_per_week: number; calls: boolean; income_target?: number | null };
   audience?: Audience;
   candidate_products?: CandidateProduct[];
+  /** Every account pulled on step 2. Display only; the model reads `audience`. */
+  socials?: SocialProfile[];
+  /** Text read from the uploaded résumé (step 2). For the AI step to turn into `experience`. */
+  resume?: { file_name: string; pages: number; text: string; uploaded_at: string } | null;
+  /** The shareable "ask your people" form (step 2). Display and mapping only; the model reads `warm_network`. */
+  ask?: {
+    form_id: string;
+    /** Reads the answers. Kept in this browser only. */
+    secret: string;
+    share_path: string;
+    created_at: string;
+    /** The creator's own count of people they could message directly. */
+    reachable_contacts?: number | null;
+    /** Last answers fetched from the server. */
+    responses?: FormResponse[];
+    opens?: number;
+  } | null;
+  /** Product ideas the creator typed on step 3, when no candidates were generated. */
+  product_ideas?: { name: string; type: string; price: number | null }[];
+  /** The last model run (step 3). */
+  model_run?: { result: ModelResult; engine_ms: number; ran_at: string } | null;
   [key: string]: unknown;
 };
