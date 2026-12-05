@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
 import { hours, money, pct } from "@/lib/model/format";
 import type { ModelResult, Ticket } from "@/lib/model/result";
 import { PRODUCT_TYPES } from "@/lib/model/input";
+import { HowItGotThere } from "./HowItGotThere";
 
 const typeLabel = (t: string) => PRODUCT_TYPES.find((p) => p.value === t)?.label ?? t;
 
@@ -79,19 +80,7 @@ export function Answer({ result, vouches }: { result: ModelResult; vouches: { te
         <ChevronDown className={`size-3.5 transition-transform ${details ? "rotate-180" : ""}`} strokeWidth={2.5} />
         How the model got there
       </button>
-      {details && (
-        <div className="mt-3 animate-rise space-y-1.5 text-[13px] leading-5 text-muted">
-          {top.drivers.steps.map((s) => (
-            <p key={s.key}>
-              <span className="font-mono text-ink">×{s.value.toFixed(2)}</span> {s.reason}
-            </p>
-          ))}
-          {top.key_risk && <p className="pt-2 text-ink">Risk: {top.key_risk}</p>}
-          {result.warnings.map((w, i) => (
-            <p key={i}>{w}</p>
-          ))}
-        </div>
-      )}
+      {details && <HowItGotThere top={top} result={result} />}
     </div>
   );
 }
