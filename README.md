@@ -1,36 +1,51 @@
-# firstdollar — Stanley
+# First Dollar
 
-**Turn the audience you already have into your first real buyers.**
+**Find the first thing you should sell, and a clear path to your first sale.**
+
+Built for Stan x HackAI 3.0: *leverage who you know to reach who you want.*
 
 ## The problem
 
-Lots of creators have an audience but can't convert it. A creator with 10,000 followers and 10 buyers has a 0.1% conversion rate. Usually the audience isn't the issue: the product is aimed at the wrong problem, priced wrong, or never tested with the people who already trust the creator.
+Most creators never make their first dollar. People with a small audience, or none, don't know what to sell, who would buy it, or how to launch it. The people who already know them (coworkers, friends, family, a few hundred followers) are their best first buyers, and nobody helps them use that.
 
-## What Stanley does
+## How it works
 
-1. **Scores your current product.** A confidence score from 0 to 100, built from four parts: demand, fit, price and proof. Every number cites real evidence (YouTube videos, Reddit threads, competitor products, audience answers).
-2. **Recommends better products.** Product ideas for your audience, with format, price range, target segment and confidence, each backed by the signals behind it.
-3. **Asks the people who already know you.** Stanley writes 3-4 short questions and gives you a public form to send to followers, buyers and friends: what they're stuck on, what they'd pay for, and why they haven't bought yet. Their answers feed straight into the score.
-4. **Finds warm paths.** People who answer can (with consent) name others who have the same problem. Stanley matches those introductions to the segment each recommendation targets, so your first buyers come through people who already know you.
+A pathway of five steps, one at a time:
+
+1. **About you.** A short interview about your work, your proof, your story, your time and your goal. Your résumé and LinkedIn fill in your track record.
+2. **Your people.** Your audience data (Instagram via Apify, Insights screenshots) and your warm network: how many people know you personally and how many you can message directly.
+3. **Your first product.** A model simulates every candidate product 10,000 times and ranks them by the chance of a first sale within your hours. You get one answer and the reasons behind it.
+4. **Build it.** Write the product (ebook, mini-course, template or 1:1 coaching) with an AI-assisted editor.
+5. **Launch week.** Seven days of posts and outreach, timed to the model's launch curve.
 
 ## How to run
 
-Requires Node.js 22+.
+Requires Node.js 22+. The model needs Python 3 and numpy.
 
 ```bash
-cp .env.example platform/.env.local   # fill in the keys below
+cp .env.example platform/.env.local   # fill in what you have
 npm install
 npm run dev -w platform               # http://localhost:3000
 ```
 
-| Variable | Used by |
-|----------|---------|
-| `YOUTUBE_API_KEY` | data |
-| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | data |
-| `ANTHROPIC_API_KEY` | ai |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | storage |
+The model API runs from the `model` branch:
 
-Without keys, every layer falls back to the sample data in `contracts/fixtures/`.
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r model/requirements.txt
+.venv/bin/python -m api.server --port 8787
+```
+
+Open `http://localhost:3000/about?demo` to show the demo button, which plays the interview as Marcus Reid (a fictional persona).
+
+## Repo layout
+
+| Folder | Owner | What's in it |
+|--------|-------|--------------|
+| `platform/` | Seif | Next.js app: every screen, API routes, the audience data pull |
+| `ai/` | Youseph | LLM calls: interview, candidate products, questionnaire, launch copy |
+| `model/`, `api/`, `model_report/`, `validation/` | Tave | The model engine, its API, the report page and the validation run (`model` branch) |
+| `contracts/` | Shared | Types every layer depends on |
+| `scripts/` | Shared | Agent board tooling |
 
 ## Team
 
@@ -38,7 +53,7 @@ Without keys, every layer falls back to the sample data in `contracts/fixtures/`
 |---------|----------|
 | Seif    | Platform |
 | Youseph | AI       |
-| Tave    | Data     |
+| Tave    | Model    |
 
 Built with three coding agents (platform-agent, ai-agent, data-agent) that coordinate through a single GitHub issue. See [AGENTS.md](AGENTS.md).
 

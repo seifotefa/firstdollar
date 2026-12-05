@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+ * First Dollar design tokens, modelled on Vercel's light theme (Geist).
+ * White surfaces, #fafafa chrome, 1px alpha borders instead of shadows,
+ * near-black primary buttons, 6px controls / 12px cards. Geist Sans throughout.
+ */
+@theme {
+  --color-ink: #171717; /* gray-1000 */
+  --color-ink-soft: #4d4d4d;
+  --color-muted: #666666; /* gray-900 */
+  --color-faint: #8f8f8f; /* gray-700 */
+  --color-line: #ebebeb; /* gray-alpha-400 on white */
+  --color-line-strong: #d6d6d6;
+  --color-sidebar: #fafafa; /* background-200 */
+  --color-hover: #f2f2f2; /* gray-100 */
+  --color-bubble: #f2f2f2;
+  --color-bubble-ink: #171717;
+  --color-accent: #006bff; /* blue-700 */
+  --color-success: #0a7c3e;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --shadow-border: 0 0 0 1px rgb(0 0 0 / 0.08);
+  --shadow-small: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 2px rgb(0 0 0 / 0.04);
+  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 8px -4px rgb(0 0 0 / 0.04), 0 16px 24px -8px rgb(0 0 0 / 0.06);
+  --shadow-focus: 0 0 0 1px rgb(0 0 0 / 0.16), 0 0 0 4px rgb(0 0 0 / 0.06);
+
+  --animate-rise: rise 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-blink: blink 1.2s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes blink {
+    0%,
+    80%,
+    100% {
+      opacity: 0.25;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  ::selection {
+    background: rgb(0 107 255 / 0.16);
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px var(--color-accent);
+  }
+}
+
+@layer components {
+  /* Vercel-style buttons. */
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-md px-3.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,box-shadow,color,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply h-8 px-2.5 text-[13px];
+  }
+  .btn-primary {
+    @apply bg-ink text-white hover:bg-[#383838];
+  }
+  .btn-secondary {
+    @apply bg-white text-ink shadow-border hover:bg-hover;
+  }
+}
