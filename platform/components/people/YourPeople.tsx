@@ -76,6 +76,8 @@ function Socials() {
   // Which platforms can sign in on this server (null until we've asked).
   const [ready, setReady] = useState<Partial<Record<SocialPlatform, boolean>> | null>(null);
   const popup = useRef<Window | null>(null);
+  // Platforms without sign-in keys: the "paste your profile link" box that's open.
+  const [open, setOpen] = useState<SocialPlatform | null>(null);
 
   const byPlatform = (p: SocialPlatform) =>
     socials.find((s) => s.platform === p);
@@ -128,6 +130,10 @@ function Socials() {
 
   /** One click: sign in on the platform in a popup; the callback posts the account back here. */
   function connect(platform: SocialPlatform) {
+    if (!ready?.[platform]) {
+      setOpen((o) => (o === platform ? null : platform));
+      return;
+    }
     const w = 520;
     const h = 720;
     const win = window.open(
@@ -211,7 +217,7 @@ function Socials() {
         follows you?
       </h1>
       <p className="mt-5 max-w-[540px] text-[15px] leading-6 text-muted">
-        Connect the places you post. You sign in on the platform; we read your
+        Tap the places you post and add your profile link. We read public
         numbers only, followers and views on recent posts, so the model knows
         how many people your first product can reach.
       </p>
@@ -237,17 +243,27 @@ function Socials() {
             platform={p}
             pull={pulls[p] ?? { status: "idle" }}
             result={byPlatform(p)}
-            available={ready ? Boolean(ready[p]) : null}
+            active={open === p}
             onClick={() => connect(p)}
           />
         ))}
       </ul>
-      {[...new Set(SOCIAL_PLATFORMS.flatMap((p) => { const x = pulls[p]; return x?.status === "error" ? [x.message] : []; }))].map((m) => (
+      {open && !byPlatform(open) && (
+        <ConnectBox
+          key={open}
+          platform={open}
+          value={handles[open]}
+          onChange={(v) => setHandles((h) => ({ ...h, [open]: v }))}
+          onConnect={() => pull(open)}
+          pull={pulls[open] ?? { status: "idle" }}
+        />
+      )}
+      {[...new Set(SOCIAL_PLATFORMS.flatMap((p) => { const x = pulls[p]; return x?.status === "error" && p !== open ? [x.message] : []; }))].map((m) => (
         <p key={m} className="mt-3 text-[13px] font-medium text-danger">
           {m}
         </p>
       ))}
-      <p className="mt-3 text-[12px] text-faint">Opens a sign-in window · we only read public numbers · disconnect any time</p>
+      <p className="mt-3 text-[12px] text-faint">We only read public numbers · each account takes 10–60 s · remove any time</p>
 
       {socials.length > 0 && (
         <div className="mt-6 space-y-3">
@@ -452,32 +468,30 @@ function PlatformTile({
   platform,
   pull,
   result,
-  available,
+  active,
   onClick,
 }: {
   platform: SocialPlatform;
   pull: Pull;
   result?: SocialProfile;
-  /** null while we check the server. */
-  available: boolean | null;
+  active: boolean;
   onClick: () => void;
 }) {
   const loading = pull.status === "loading";
-  const off = available === false;
   return (
     <li>
       <button
         type="button"
         onClick={onClick}
-        disabled={Boolean(result) || loading || !available}
-        title={off ? `${PLATFORM_META[platform].label} sign-in isn't set up on this server yet` : undefined}
+        disabled={Boolean(result) || loading}
+        aria-expanded={active}
         className={`relative flex w-full flex-col items-center gap-2 overflow-hidden bg-white px-2 pt-5 pb-4 text-center transition-shadow ${
-          result || loading
+          result || loading || active
             ? "shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
             : "shadow-[inset_0_0_0_1px_var(--color-line)] enabled:hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
-        } ${off ? "opacity-45" : ""}`}
+        }`}
       >
-        <span className={`relative ${off ? "grayscale" : ""}`}>
+        <span className="relative">
           <BrandLogo platform={platform} size={30} />
           {result && (
             <span className="absolute -right-2 -bottom-1 grid size-4 place-items-center rounded-full bg-ink text-white">
@@ -491,9 +505,11 @@ function PlatformTile({
             {platform === "linkedin" && !result.followers ? "Connected" : `${fmt(result.followers)} followers`}
           </span>
         ) : loading ? (
-          <span className="h-7 font-mono text-[11px] leading-7 text-muted">Signing in…</span>
-        ) : off ? (
-          <span className="h-7 font-mono text-[11px] leading-7 text-faint">Not set up</span>
+          <span className="h-7 font-mono text-[11px] leading-7 text-muted">
+            <Elapsed since={pull.since} />
+          </span>
+        ) : pull.status === "error" ? (
+          <span className="h-7 font-mono text-[11px] leading-7 text-danger">Try again</span>
         ) : (
           <span className="inline-flex h-7 items-center bg-ink px-3 text-[12px] font-semibold text-white">Connect</span>
         )}
@@ -504,6 +520,78 @@ function PlatformTile({
         )}
       </button>
     </li>
+  );
+}
+
+// Where to find your own profile link on each platform (signed-in pages that land on, or link to, your profile).
+const FIND_PROFILE: Record<SocialPlatform, string> = {
+  instagram: "https://www.instagram.com/accounts/edit/",
+  tiktok: "https://www.tiktok.com/profile",
+  x: "https://x.com/home",
+  linkedin: "https://www.linkedin.com/in/me/",
+  github: "https://github.com/settings/profile",
+};
+
+function ConnectBox({
+  platform,
+  value,
+  onChange,
+  onConnect,
+  pull,
+}: {
+  platform: SocialPlatform;
+  value: string;
+  onChange: (v: string) => void;
+  onConnect: () => void;
+  pull: Pull;
+}) {
+  const meta = PLATFORM_META[platform];
+  const loading = pull.status === "loading";
+  return (
+    <form
+      className="relative mt-3 animate-rise overflow-hidden bg-white px-5 py-4 shadow-frame"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!loading) onConnect();
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={`handle-${platform}`} className="flex items-center gap-2 text-[14px] font-bold">
+          <BrandLogo platform={platform} size={18} /> Paste your {meta.label} profile link
+        </label>
+        <a
+          href={FIND_PROFILE[platform]}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-0.5 text-[12px] text-muted hover:text-ink"
+        >
+          Open {meta.label} to copy it <ArrowUpRight className="size-3" />
+        </a>
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        <input
+          id={`handle-${platform}`}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={meta.placeholder}
+          disabled={loading}
+          autoFocus
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="h-10 min-w-0 flex-1 border-b-[1.5px] border-line bg-transparent font-mono text-[14px] outline-none placeholder:font-sans placeholder:text-faint focus:border-ink focus-visible:outline-none disabled:text-muted"
+        />
+        <button type="submit" disabled={loading || !value.trim()} className="btn btn-primary btn-sm w-[96px]">
+          {loading ? <Elapsed since={pull.since} /> : "Connect"}
+        </button>
+      </div>
+      {pull.status === "error" && <p className="mt-3 text-[13px] font-medium text-danger">{pull.message}</p>}
+      {loading && (
+        <div className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-line">
+          <div className="h-full w-2/5 animate-scan bg-ink" />
+        </div>
+      )}
+    </form>
   );
 }
 
