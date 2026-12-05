@@ -17,15 +17,15 @@ export function MobileProgress() {
 
   return (
     <div className="border-b border-line bg-sidebar px-4 py-3 md:hidden">
-      <div className="flex items-center gap-2.5">
-        <Logo size={20} />
-        <span className="text-[14px] font-medium">
-          Step {index + 1} of {STEPS.length}: {STEPS[index].title}
+      <div className="flex items-center justify-between gap-3">
+        <Logo height={24} />
+        <span className="eyebrow text-ink">
+          {String(index + 1).padStart(2, "0")} · {STEPS[index].title}
         </span>
       </div>
-      <div className="mt-2.5 flex gap-1">
+      <div className="mt-3 flex gap-[3px]">
         {STEPS.map((s, i) => (
-          <span key={s.id} className={`h-1 flex-1 rounded-full ${i < doneCount ? "bg-ink" : "bg-line"}`} />
+          <span key={s.id} className={`h-1 flex-1 ${i < doneCount ? "bg-ink" : "bg-line"}`} />
         ))}
       </div>
     </div>

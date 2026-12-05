@@ -1,5 +1,5 @@
-import { AboutYou } from "@/components/about/AboutYou";
+import { About } from "@/components/about/About";
 
 export default function Page() {
-  return <AboutYou />;
+  return <About />;
 }

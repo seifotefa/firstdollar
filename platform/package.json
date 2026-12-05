@@ -13,11 +13,21 @@
     "@firstdollar/contracts": "*",
     "@firstdollar/data": "*",
     "@tailwindcss/postcss": "^4.3.5",
+    "@tiptap/extension-highlight": "^3.35.1",
+    "@tiptap/extension-table": "^3.35.1",
+    "@tiptap/extension-task-item": "^3.35.1",
+    "@tiptap/extension-task-list": "^3.35.1",
+    "@tiptap/extension-typography": "^3.35.1",
+    "@tiptap/extensions": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "lucide-react": "^1.88.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "unpdf": "^2.2.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

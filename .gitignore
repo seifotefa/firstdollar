@@ -3,6 +3,7 @@
 msg.md
 node_modules/
 .next/
+.next-alt/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
