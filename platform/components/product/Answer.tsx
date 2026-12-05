@@ -19,9 +19,18 @@ function firstSaleDay(t: Ticket): number | null {
 }
 
 /** The model's pick: what it is, how likely, and the few things that decided it. */
-export function Answer({ result, vouches }: { result: ModelResult; vouches: { text: string; first_name: string }[] }) {
+export function Answer({
+  result,
+  vouches,
+  pick,
+}: {
+  result: ModelResult;
+  vouches: { text: string; first_name: string }[];
+  /** Which ticket to explain (top-3 #1). Defaults to the model's rank 1. */
+  pick?: string;
+}) {
   const [details, setDetails] = useState(false);
-  const top = [...result.tickets].sort((a, b) => a.rank - b.rank)[0];
+  const top = (pick && result.tickets.find((t) => t.name === pick)) || [...result.tickets].sort((a, b) => a.rank - b.rank)[0];
   if (!top) return null;
 
   const steps = top.drivers.steps.filter((s) => Math.abs(s.value - 1) > 0.04);

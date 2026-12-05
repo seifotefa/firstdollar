@@ -1,0 +1,79 @@
+{
+  "seed": 42,
+  "cases": {
+    "marcus": {
+      "profile": "marcus_banker_bb.json",
+      "flags": [],
+      "top": [
+        {
+          "rank": 1,
+          "name": "The 4-Hour Banker Program",
+          "p_sale_pct": "88.2",
+          "expected_revenue": "580"
+        },
+        {
+          "rank": 2,
+          "name": "45-Minute Family Meal Prep system",
+          "p_sale_pct": "88.0",
+          "expected_revenue": "296"
+        },
+        {
+          "rank": 3,
+          "name": "Training Through a Deal Week: live session",
+          "p_sale_pct": "82.2",
+          "expected_revenue": "289"
+        },
+        {
+          "rank": 4,
+          "name": "Deal Week Accountability Circle",
+          "p_sale_pct": "82.6",
+          "expected_revenue": "252"
+        },
+        {
+          "rank": 5,
+          "name": "Non-Target to IB: recruiting mini course",
+          "p_sale_pct": "52.0",
+          "expected_revenue": "315"
+        }
+      ]
+    },
+    "marcus_ai_assisted": {
+      "profile": "marcus_banker_bb.json",
+      "flags": [
+        "--ai-assisted"
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "name": "The 4-Hour Banker Program",
+          "p_sale_pct": "88.2",
+          "expected_revenue": "580"
+        },
+        {
+          "rank": 2,
+          "name": "45-Minute Family Meal Prep system",
+          "p_sale_pct": "88.0",
+          "expected_revenue": "296"
+        },
+        {
+          "rank": 3,
+          "name": "Training Through a Deal Week: live session",
+          "p_sale_pct": "82.2",
+          "expected_revenue": "289"
+        },
+        {
+          "rank": 4,
+          "name": "Deal Week Accountability Circle",
+          "p_sale_pct": "82.6",
+          "expected_revenue": "252"
+        },
+        {
+          "rank": 5,
+          "name": "Non-Target to IB: recruiting mini course",
+          "p_sale_pct": "52.0",
+          "expected_revenue": "315"
+        }
+      ]
+    }
+  }
+}
