@@ -4,7 +4,7 @@
  * demos; swap for Supabase when storage is set up.
  */
 
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { FormAnswers, FormResponse, NetworkNode, PublicForm } from "./form";
@@ -328,22 +328,36 @@ let stageLock: Promise<{ id: string; secret: string }> | null = null;
 /**
  * The one form the live demo uses all day: every "Load Seif's demo" (any browser) points at it
  * and /qr sends phones to it, so answers from tests and both judging rounds pile up in one place.
- * Made once from the snapshot's forms (the sample answers), then kept on the volume.
+ * Made once from the snapshot's forms (the sample answers), then kept on the volume. When the
+ * snapshot changes (a redeploy with new sample answers), it's remade from the new snapshot and
+ * every real answer so far carries over, so the room's answers are never lost.
  */
 export function stageForm(forms: unknown[], rootId: string): Promise<{ id: string; secret: string }> {
+  const seed = createHash("sha256").update(JSON.stringify(forms)).digest("hex").slice(0, 16);
   const run = async () => {
+    let old: StoredForm | null = null;
     try {
-      const ptr = JSON.parse(await fs.readFile(STAGE_FILE, "utf8")) as { id: string; secret: string };
+      const ptr = JSON.parse(await fs.readFile(STAGE_FILE, "utf8")) as { id: string; secret: string; seed?: string };
       const form = await read(ptr.id);
-      if (form && form.secret === ptr.secret) return ptr;
+      if (form && form.secret === ptr.secret) {
+        if (ptr.seed === seed) return { id: ptr.id, secret: ptr.secret };
+        old = form;
+      }
     } catch {
       /* no stage form yet */
     }
     const map = await cloneForms(forms);
     const root = map.get(rootId);
     if (!root) throw new Error("The demo snapshot has no form to copy.");
+    if (old) {
+      // Keep the real answers (anything that isn't one of the snapshot's sample answers).
+      const fresh = await read(root.id);
+      const seeds = new Set((fresh?.responses ?? []).map((r) => r.id));
+      const real = old.responses.filter((r) => !seeds.has(r.id)).map((r) => ({ ...r, form_id: root.id }));
+      if (fresh) await serial(() => write({ ...fresh, opens: Math.max(fresh.opens ?? 0, old!.opens ?? 0), responses: [...fresh.responses, ...real] }));
+    }
     await fs.mkdir(DIR, { recursive: true });
-    await fs.writeFile(STAGE_FILE, JSON.stringify(root));
+    await fs.writeFile(STAGE_FILE, JSON.stringify({ ...root, seed }));
     return root;
   };
   // One at a time, so two loads at once can't make two stage forms.

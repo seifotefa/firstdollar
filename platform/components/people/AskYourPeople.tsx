@@ -114,7 +114,8 @@ export function AskYourPeople() {
             </a>
           </div>
           <ShareBar url={shareUrl} name={profile.creator?.name ?? ""} />
-          {!ask.has_intro && (
+          {/* Not on the live demo form: a new link would leave the QR code's form behind. */}
+          {!ask.has_intro && !ask.demo && (
             <div className="mt-4 border-t border-line pt-4">
               <p className="text-[13px] leading-5">
                 <span className="font-bold">This link doesn&apos;t ask for intros.</span> Add who you want to reach.

@@ -33,7 +33,7 @@
     "reachable_contacts": null,
     "responses": [
      {
-      "tie": "follower",
+      "tie": "close",
       "help_with": "",
       "would_buy": "yes",
       "price": null,
@@ -69,7 +69,7 @@
       "created_at": "2026-12-06T17:32:06.784Z"
      },
      {
-      "tie": "follower",
+      "tie": "close",
       "help_with": "",
       "would_buy": "yes",
       "price": null,
@@ -105,7 +105,7 @@
       "created_at": "2026-12-06T17:32:06.794Z"
      },
      {
-      "tie": "follower",
+      "tie": "friend",
       "help_with": "",
       "would_buy": "yes",
       "price": null,
@@ -141,7 +141,7 @@
       "created_at": "2026-12-06T17:32:06.803Z"
      },
      {
-      "tie": "follower",
+      "tie": "friend",
       "help_with": "",
       "would_buy": "yes",
       "price": null,
@@ -177,7 +177,7 @@
       "created_at": "2026-12-06T17:32:06.811Z"
      },
      {
-      "tie": "follower",
+      "tie": "friend",
       "help_with": "",
       "would_buy": "maybe",
       "price": null,
@@ -213,7 +213,7 @@
       "created_at": "2026-12-06T17:32:06.819Z"
      },
      {
-      "tie": "follower",
+      "tie": "acquaintance",
       "help_with": "",
       "would_buy": "yes",
       "price": null,
@@ -249,7 +249,7 @@
       "created_at": "2026-12-06T17:32:06.825Z"
      },
      {
-      "tie": "follower",
+      "tie": "acquaintance",
       "help_with": "",
       "would_buy": "yes",
       "price": null,
@@ -285,7 +285,7 @@
       "created_at": "2026-12-06T17:32:06.831Z"
      },
      {
-      "tie": "follower",
+      "tie": "acquaintance",
       "help_with": "",
       "would_buy": "maybe",
       "price": null,
@@ -862,20 +862,20 @@
        "price_source": "profile",
        "resimulated": true,
        "revenue": {
-        "mean": 367.03,
+        "mean": 360.51,
         "median": 75,
         "p10": 0,
         "p90": 540,
-        "std": 2452.11
+        "std": 2392.69
        },
-       "expected_sales": 24.469,
-       "p_at_least_one_sale": 0.8879,
+       "expected_sales": 24.034,
+       "p_at_least_one_sale": 0.8869,
        "p_hit_income_target": null,
        "creator_hours": 5,
-       "revenue_per_creator_hour": 73.41,
+       "revenue_per_creator_hour": 72.1,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 4.0402,
+       "outreach_expected_sales": 4.0227,
        "hours": {
         "parts": [
          {
@@ -901,13 +901,13 @@
          7
         ],
         "expected_sales": [
-         9.7876,
-         3.6704,
-         2.4469,
-         2.4469,
-         2.2022,
-         1.9575,
-         1.9575
+         9.6136,
+         3.6051,
+         2.4034,
+         2.4034,
+         2.1631,
+         1.9227,
+         1.9227
         ],
         "cart_close_day": null
        },
@@ -926,68 +926,68 @@
          {
           "key": "fit",
           "label": "Fit",
-          "value": 1.108,
-          "rate_after": 0.00026786484932455945,
-          "reason": "Interview fit score 0.61, give or take 0.12 (0.5 is neutral): a strong match between this person and this product."
+          "value": 1.073,
+          "rate_after": 0.00025940341455347673,
+          "reason": "Interview fit score 0.57, give or take 0.13 (0.5 is neutral): a strong match between this person and this product."
          },
          {
           "key": "experience",
           "label": "Experience",
-          "value": 0.9941773764802945,
-          "rate_after": 0.00026630517315277987,
-          "reason": "Experience: x0.99 (Co-op (Backboard) - AI engineering and building in public, 0 yrs, claimed, no outcomes listed; Content creator (building in public), 0 yrs, claimed, 2000 followers, 500000 impressions generated over the summer (lower bound of stated 500,000-600,000 range)). Experience score 0.00 for this product; the download format leans on expertise at 0.25, so fit moves from 0.61 to 0.60. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          "value": 0.9939874493384591,
+          "rate_after": 0.00025784373838169726,
+          "reason": "Experience: x0.99 (Co-op (Backboard) - AI engineering and building in public, 0 yrs, claimed, no outcomes listed; Content creator (building in public), 0 yrs, claimed, 2000 followers, 500000 impressions generated over the summer (lower bound of stated 500,000-600,000 range)). Experience score 0.00 for this product; the download format leans on expertise at 0.25, so fit moves from 0.57 to 0.57. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
          },
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 0.945543244498276,
-          "rate_after": 0.00025180305744955465,
-          "reason": "Fit 0.60 shrunk to 0.54, toward the mean of the 5 download candidates (0.50), keeping 39% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 0.9566335418064017,
+          "rate_after": 0.0002466619686806863,
+          "reason": "Fit 0.57 shrunk to 0.52, toward the mean of the 5 download candidates (0.49), keeping 36% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1.422,
-          "rate_after": 0.0003580639476932667,
+          "rate_after": 0.0003507533194639359,
           "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.84,
-          "rate_after": 0.000300773716062344,
+          "rate_after": 0.0002946327883497062,
           "reason": "Targets Student hackers who want to win hackathons and build AI projects: 42% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.000300773716062344,
+          "rate_after": 0.0002946327883497062,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.000302052004355609,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 4.04 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x1.62 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.00029588497770019245,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 4.02 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x1.59 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.000302052004355609,
-          "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.25 is inside the 0.33 to 3 band: no adjustment."
+          "rate_after": 0.00029588497770019245,
+          "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.22 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.000302052004355609,
+          "rate_after": 0.00029588497770019245,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.00030205200435560905,
+        "final_rate": 0.00029588497770019245,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -1073,6 +1073,7 @@
          45,
          45,
          45,
+         45,
          60,
          60,
          60,
@@ -1086,9 +1087,8 @@
          60,
          60,
          60,
-         75,
-         75,
-         75,
+         60,
+         60,
          75,
          75
         ],
@@ -1102,14 +1102,15 @@
          255,
          285,
          315,
-         345,
+         330,
          360,
-         376.5,
+         375,
+         390,
          405,
          420,
          435,
-         435,
          450,
+         451.5,
          465,
          480,
          480,
@@ -1117,8 +1118,7 @@
          495,
          510,
          510,
-         525,
-         525,
+         511.5,
          525,
          525,
          526.5,
@@ -1126,8 +1126,8 @@
          540
         ]
        },
-       "fit_score": 0.608,
-       "fit_after_experience": 0.6015,
+       "fit_score": 0.573,
+       "fit_after_experience": 0.5665,
        "experience": {
         "applied": true,
         "score": 0,
@@ -1142,9 +1142,9 @@
          "sd": 0.0285
         },
         "factor": 0.414,
-        "fit_before": 0.608,
-        "fit_after": 0.6015,
-        "multiplier": 0.9942,
+        "fit_before": 0.573,
+        "fit_after": 0.5665,
+        "multiplier": 0.994,
         "careers": [
          {
           "title": "Co-op (Backboard) - AI engineering and building in public",
@@ -1248,45 +1248,45 @@
          }
         ]
        },
-       "fit_sd": 0.124,
+       "fit_sd": 0.133,
        "fit_source": "mean_sd",
        "fit_basis": "form, 8 answers, close friends at half weight",
        "fit_shrinkage": {
-        "shrunk": 0.5416,
-        "sd_after": 0.0778,
-        "target": 0.5025,
+        "shrunk": 0.5203,
+        "sd_after": 0.0799,
+        "target": 0.4941,
         "target_source": "the mean of the 5 download candidates",
-        "weight_on_score": 0.3941,
+        "weight_on_score": 0.3612,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.1497,
-       "ranking_metric_value": 0.887949,
+       "sharpe_like": 0.1507,
+       "ranking_metric_value": 0.886919,
        "selection_run": {
         "revenue": {
-         "mean": 355.62,
+         "mean": 352.47,
          "median": 75,
          "p10": 0,
-         "p90": 540,
-         "std": 4702.18
+         "p90": 510,
+         "std": 5047.17
         },
-        "expected_sales": 23.708,
-        "p_at_least_one_sale": 0.8887,
+        "expected_sales": 23.498,
+        "p_at_least_one_sale": 0.8877,
         "p_hit_income_target": null,
         "creator_hours": 5,
-        "revenue_per_creator_hour": 71.12,
-        "sharpe_like": 0.0756,
-        "ranking_metric_value": 0.888671
+        "revenue_per_creator_hour": 70.49,
+        "sharpe_like": 0.0698,
+        "ranking_metric_value": 0.887673
        },
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 20.4244,
-        "warm_expected_sales": 4.0446,
-        "warm_share": 0.1653
+        "social_expected_sales": 20.0061,
+        "warm_expected_sales": 4.0279,
+        "warm_share": 0.1676
        },
-       "outreach_scale": 1.6161,
+       "outreach_scale": 1.5931,
        "sanity": {
-        "purchases_per_1000": 0.3021,
+        "purchases_per_1000": 0.2959,
         "cold_traffic": 0.01,
         "warm_email": 186
        },
@@ -1310,21 +1310,21 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 2.4547,
-        "fit_factor": 1.0416,
+        "fit_factor": 1.0203,
         "format_factor": 1.422,
         "segment_share_used": 0.42,
         "segment_factor": 0.84,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 1.2494,
+        "stacked_multiplier": 1.2239,
         "clip_factor": 1,
-        "prior_mean": 0.000302052,
+        "prior_mean": 0.000295885,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 16553.4,
-        "posterior_mean": 0.000302052,
+        "prior_pseudo_viewers": 16898.5,
+        "posterior_mean": 0.000295885,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 16548.4
+        "beta": 16893.5
        },
        "key_risk_source": "model"
       },
@@ -1340,20 +1340,20 @@
        "price_source": "profile",
        "resimulated": true,
        "revenue": {
-        "mean": 282.25,
+        "mean": 279.47,
         "median": 48,
         "p10": 0,
-        "p90": 420,
-        "std": 2402.05
+        "p90": 408,
+        "std": 2346.26
        },
-       "expected_sales": 23.521,
+       "expected_sales": 23.289,
        "p_at_least_one_sale": 0.8814,
        "p_hit_income_target": null,
        "creator_hours": 5,
-       "revenue_per_creator_hour": 56.45,
+       "revenue_per_creator_hour": 55.89,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 3.8751,
+       "outreach_expected_sales": 3.8903,
        "hours": {
         "parts": [
          {
@@ -1379,13 +1379,13 @@
          7
         ],
         "expected_sales": [
-         9.4084,
-         3.5282,
-         2.3521,
-         2.3521,
-         2.1169,
-         1.8817,
-         1.8817
+         9.3156,
+         3.4933,
+         2.3289,
+         2.3289,
+         2.096,
+         1.8631,
+         1.8631
         ],
         "cart_close_day": null
        },
@@ -1404,68 +1404,68 @@
          {
           "key": "fit",
           "label": "Fit",
-          "value": 1,
-          "rate_after": 0.0002417552791737901,
-          "reason": "Interview fit score 0.50, give or take 0.12: neutral."
+          "value": 0.98,
+          "rate_after": 0.00023692017359031427,
+          "reason": "Interview fit score 0.48, give or take 0.13 (0.5 is neutral): a weak match between this person and this product."
          },
          {
           "key": "experience",
           "label": "Experience",
-          "value": 0.9935485331401666,
-          "rate_after": 0.0002401956030020106,
-          "reason": "Experience: x0.99 (Co-op (Backboard) - AI engineering and building in public, 0 yrs, claimed, no outcomes listed; Content creator (building in public), 0 yrs, claimed, 2000 followers, 500000 impressions generated over the summer (lower bound of stated 500,000-600,000 range)). Experience score 0.00 for this product; the download format leans on expertise at 0.25, so fit moves from 0.50 to 0.49. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          "value": 0.9934168705511903,
+          "rate_after": 0.00023536049741853477,
+          "reason": "Experience: x0.99 (Co-op (Backboard) - AI engineering and building in public, 0 yrs, claimed, no outcomes listed; Content creator (building in public), 0 yrs, claimed, 2000 followers, 500000 impressions generated over the summer (lower bound of stated 500,000-600,000 range)). Experience score 0.00 for this product; the download format leans on expertise at 0.25, so fit moves from 0.48 to 0.47. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
          },
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 1.0054887522434273,
-          "rate_after": 0.00024151397715684923,
-          "reason": "Fit 0.49 shrunk to 0.50, toward the mean of the 5 download candidates (0.50), keeping 39% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 1.013517787786675,
+          "rate_after": 0.0002385420506760048,
+          "reason": "Fit 0.47 shrunk to 0.49, toward the mean of the 5 download candidates (0.49), keeping 36% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1.422,
-          "rate_after": 0.0003434328755170396,
+          "rate_after": 0.0003392067960612788,
           "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.84,
-          "rate_after": 0.00028848361543431323,
+          "rate_after": 0.0002849337086914742,
           "reason": "Targets Student hackers who want to win hackathons and build AI projects: 42% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.00028848361543431323,
+          "rate_after": 0.0002849337086914742,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.0002897096707999091,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 3.88 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x1.55 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.000286144676953413,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 3.89 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x1.54 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.0002897096707999091,
-          "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.20 is inside the 0.33 to 3 band: no adjustment."
+          "rate_after": 0.000286144676953413,
+          "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 1.18 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.0002897096707999091,
+          "rate_after": 0.000286144676953413,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.00028970967079990914,
+        "final_rate": 0.000286144676953413,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -1580,32 +1580,32 @@
          192,
          216,
          240,
-         264,
+         252,
          276,
+         288,
          300,
          312,
          324,
          336,
-         336,
+         348,
          348,
          360,
-         360,
+         372,
          372,
          384,
          384,
+         385.2,
+         396,
+         396,
          396,
          396,
          408,
          408,
-         408,
-         408,
-         420,
-         420,
-         420
+         408
         ]
        },
-       "fit_score": 0.5,
-       "fit_after_experience": 0.4935,
+       "fit_score": 0.48,
+       "fit_after_experience": 0.4735,
        "experience": {
         "applied": true,
         "score": 0,
@@ -1620,9 +1620,9 @@
          "sd": 0.0285
         },
         "factor": 0.414,
-        "fit_before": 0.5,
-        "fit_after": 0.4935,
-        "multiplier": 0.9935,
+        "fit_before": 0.48,
+        "fit_after": 0.4735,
+        "multiplier": 0.9934,
         "careers": [
          {
           "title": "Co-op (Backboard) - AI engineering and building in public",
@@ -1726,45 +1726,45 @@
          }
         ]
        },
-       "fit_sd": 0.124,
+       "fit_sd": 0.133,
        "fit_source": "mean_sd",
        "fit_basis": "form, 8 answers, close friends at half weight",
        "fit_shrinkage": {
-        "shrunk": 0.499,
-        "sd_after": 0.0778,
-        "target": 0.5025,
+        "shrunk": 0.4867,
+        "sd_after": 0.0799,
+        "target": 0.4941,
         "target_source": "the mean of the 5 download candidates",
-        "weight_on_score": 0.3941,
+        "weight_on_score": 0.3612,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.1175,
-       "ranking_metric_value": 0.881431,
+       "sharpe_like": 0.1191,
+       "ranking_metric_value": 0.881432,
        "selection_run": {
         "revenue": {
-         "mean": 253.98,
+         "mean": 252.29,
          "median": 48,
          "p10": 0,
          "p90": 408,
-         "std": 1640.32
+         "std": 1648.87
         },
-        "expected_sales": 21.165,
+        "expected_sales": 21.024,
         "p_at_least_one_sale": 0.8831,
         "p_hit_income_target": null,
         "creator_hours": 5,
-        "revenue_per_creator_hour": 50.8,
-        "sharpe_like": 0.1548,
-        "ranking_metric_value": 0.88306
+        "revenue_per_creator_hour": 50.46,
+        "sharpe_like": 0.153,
+        "ranking_metric_value": 0.883052
        },
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 19.6431,
-        "warm_expected_sales": 3.8779,
-        "warm_share": 0.1649
+        "social_expected_sales": 19.396,
+        "warm_expected_sales": 3.893,
+        "warm_share": 0.1672
        },
-       "outreach_scale": 1.5501,
+       "outreach_scale": 1.5407,
        "sanity": {
-        "purchases_per_1000": 0.2897,
+        "purchases_per_1000": 0.2861,
         "cold_traffic": 0.01,
         "warm_email": 186
        },
@@ -1788,21 +1788,21 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 2.8063,
-        "fit_factor": 0.999,
+        "fit_factor": 0.9867,
         "format_factor": 1.422,
         "segment_share_used": 0.42,
         "segment_factor": 0.84,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 1.1984,
+        "stacked_multiplier": 1.1836,
         "clip_factor": 1,
-        "prior_mean": 0.00028971,
+        "prior_mean": 0.000286145,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 17258.7,
-        "posterior_mean": 0.00028971,
+        "prior_pseudo_viewers": 17473.7,
+        "posterior_mean": 0.000286145,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 17253.7
+        "beta": 17468.7
        },
        "key_risk_source": "model"
       },
@@ -1818,20 +1818,20 @@
        "price_source": "profile",
        "resimulated": false,
        "revenue": {
-        "mean": 422.67,
+        "mean": 425.61,
         "median": 87,
         "p10": 0,
         "p90": 638,
-        "std": 3567.11
+        "std": 3584.24
        },
-       "expected_sales": 14.575,
-       "p_at_least_one_sale": 0.8183,
+       "expected_sales": 14.676,
+       "p_at_least_one_sale": 0.8207,
        "p_hit_income_target": null,
        "creator_hours": 12,
-       "revenue_per_creator_hour": 35.22,
+       "revenue_per_creator_hour": 35.47,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 2.505,
+       "outreach_expected_sales": 2.5517,
        "hours": {
         "parts": [
          {
@@ -1857,13 +1857,13 @@
          7
         ],
         "expected_sales": [
-         5.83,
-         2.1862,
-         1.4575,
-         1.4575,
-         1.3117,
-         1.166,
-         1.166
+         5.8704,
+         2.2014,
+         1.4676,
+         1.4676,
+         1.3208,
+         1.1741,
+         1.1741
         ],
         "cart_close_day": null
        },
@@ -1882,68 +1882,68 @@
          {
           "key": "fit",
           "label": "Fit",
-          "value": 0.923,
-          "rate_after": 0.00022314012267740825,
-          "reason": "Interview fit score 0.42, give or take 0.12 (0.5 is neutral): a weak match between this person and this product."
+          "value": 0.9359999999999999,
+          "rate_after": 0.0002262829413066675,
+          "reason": "Interview fit score 0.44, give or take 0.13 (0.5 is neutral): a weak match between this person and this product."
          },
          {
           "key": "experience",
           "label": "Experience",
-          "value": 0.9930103284292162,
-          "rate_after": 0.00022158044650562878,
-          "reason": "Experience: x0.99 (Co-op (Backboard) - AI engineering and building in public, 0 yrs, claimed, no outcomes listed; Content creator (building in public), 0 yrs, claimed, 2000 followers, 500000 impressions generated over the summer (lower bound of stated 500,000-600,000 range)). Experience score 0.00 for this product; the download format leans on expertise at 0.25, so fit moves from 0.42 to 0.42. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
+          "value": 0.9931074072010327,
+          "rate_after": 0.00022472326513488803,
+          "reason": "Experience: x0.99 (Co-op (Backboard) - AI engineering and building in public, 0 yrs, claimed, no outcomes listed; Content creator (building in public), 0 yrs, claimed, 2000 followers, 500000 impressions generated over the summer (lower bound of stated 500,000-600,000 range)). Experience score 0.00 for this product; the download format leans on expertise at 0.25, so fit moves from 0.44 to 0.43. ASSUMPTION: the relevance, seniority, outcome and loading weights and the size of the fit shift are our own choices. The tenure curve follows Lagakos et al. 2018 and the verification weights a sourced range."
          },
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 1.0568542833008931,
-          "rate_after": 0.0002341782439851982,
-          "reason": "Fit 0.42 shrunk to 0.47, toward the mean of the 5 download candidates (0.50), keeping 39% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 1.0443972896998652,
+          "rate_after": 0.00023470036903938126,
+          "reason": "Fit 0.43 shrunk to 0.47, toward the mean of the 5 download candidates (0.49), keeping 36% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1.422,
-          "rate_after": 0.00033300146294695186,
+          "rate_after": 0.0003337439247740001,
           "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.56,
-          "rate_after": 0.00018648081925029306,
+          "rate_after": 0.00018689659787344008,
           "reason": "Targets Aspiring AI engineers who want to ship with agents and AI tools: 28% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.00018648081925029306,
+          "rate_after": 0.00018689659787344008,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.0001872733627321068,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 2.50 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x1.00 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.00018769090841440223,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 2.55 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x1.01 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.0001872733627321068,
-          "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.77 is inside the 0.33 to 3 band: no adjustment."
+          "rate_after": 0.00018769090841440223,
+          "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.78 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.0001872733627321068,
+          "rate_after": 0.00018769090841440223,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.00018727336273210678,
+        "final_rate": 0.00018769090841440228,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -2060,10 +2060,9 @@
          377,
          406,
          435,
-         435,
+         464,
          464,
          493,
-         493,
          522,
          522,
          551,
@@ -2071,6 +2070,7 @@
          580,
          580,
          580,
+         609,
          609,
          609,
          609,
@@ -2082,8 +2082,8 @@
          638
         ]
        },
-       "fit_score": 0.423,
-       "fit_after_experience": 0.4165,
+       "fit_score": 0.436,
+       "fit_after_experience": 0.4295,
        "experience": {
         "applied": true,
         "score": 0,
@@ -2098,9 +2098,9 @@
          "sd": 0.0285
         },
         "factor": 0.414,
-        "fit_before": 0.423,
-        "fit_after": 0.4165,
-        "multiplier": 0.993,
+        "fit_before": 0.436,
+        "fit_after": 0.4295,
+        "multiplier": 0.9931,
         "careers": [
          {
           "title": "Co-op (Backboard) - AI engineering and building in public",
@@ -2204,30 +2204,30 @@
          }
         ]
        },
-       "fit_sd": 0.124,
+       "fit_sd": 0.133,
        "fit_source": "mean_sd",
        "fit_basis": "form, 8 answers, close friends at half weight",
        "fit_shrinkage": {
-        "shrunk": 0.4687,
-        "sd_after": 0.0778,
-        "target": 0.5025,
+        "shrunk": 0.4708,
+        "sd_after": 0.0799,
+        "target": 0.4941,
         "target_source": "the mean of the 5 download candidates",
-        "weight_on_score": 0.3941,
+        "weight_on_score": 0.3612,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.1185,
-       "ranking_metric_value": 0.818344,
+       "sharpe_like": 0.1187,
+       "ranking_metric_value": 0.820654,
        "selection_run": null,
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 12.0722,
-        "warm_expected_sales": 2.5028,
-        "warm_share": 0.1717
+        "social_expected_sales": 12.1217,
+        "warm_expected_sales": 2.5543,
+        "warm_share": 0.174
        },
-       "outreach_scale": 1.002,
+       "outreach_scale": 1.0106,
        "sanity": {
-        "purchases_per_1000": 0.1873,
+        "purchases_per_1000": 0.1877,
         "cold_traffic": 0.01,
         "warm_email": 186
        },
@@ -2251,21 +2251,21 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 1.6527,
-        "fit_factor": 0.9687,
+        "fit_factor": 0.9708,
         "format_factor": 1.422,
         "segment_share_used": 0.28,
         "segment_factor": 0.56,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 0.7746,
+        "stacked_multiplier": 0.7764,
         "clip_factor": 1,
-        "prior_mean": 0.000187273,
+        "prior_mean": 0.000187691,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 26698.9,
-        "posterior_mean": 0.000187273,
+        "prior_pseudo_viewers": 26639.5,
+        "posterior_mean": 0.000187691,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 26693.9
+        "beta": 26634.5
        },
        "key_risk_source": "model"
       },
@@ -2281,20 +2281,20 @@
        "price_source": "profile",
        "resimulated": false,
        "revenue": {
-        "mean": 311.18,
+        "mean": 311.11,
         "median": 75,
         "p10": 0,
-        "p90": 475,
-        "std": 2033.46
+        "p90": 477.5,
+        "std": 2043.5
        },
-       "expected_sales": 12.447,
-       "p_at_least_one_sale": 0.7971,
+       "expected_sales": 12.444,
+       "p_at_least_one_sale": 0.7991,
        "p_hit_income_target": null,
        "creator_hours": 8,
-       "revenue_per_creator_hour": 38.9,
+       "revenue_per_creator_hour": 38.89,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 2.2002,
+       "outreach_expected_sales": 2.236,
        "hours": {
         "parts": [
          {
@@ -2320,13 +2320,13 @@
          7
         ],
         "expected_sales": [
-         4.9788,
-         1.867,
-         1.2447,
-         1.2447,
-         1.1202,
-         0.9958,
-         0.9958
+         4.9776,
+         1.8666,
+         1.2444,
+         1.2444,
+         1.12,
+         0.9955,
+         0.9955
         ],
         "cart_close_day": null
        },
@@ -2359,54 +2359,54 @@
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 0.9957012219839494,
-          "rate_after": 0.0002924933380860598,
-          "reason": "Fit 0.72 shrunk to 0.71, toward the mean of all 8 candidates (0.55), keeping 97% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 0.9955672485737651,
+          "rate_after": 0.00029245398257549663,
+          "reason": "Fit 0.72 shrunk to 0.71, toward the mean of all 8 candidates (0.54), keeping 97% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1,
-          "rate_after": 0.0002924933380860598,
+          "rate_after": 0.00029245398257549663,
           "reason": "No adjustment for the webinar format (Stan publishes no unit count for it)."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.56,
-          "rate_after": 0.0001637962693281935,
+          "rate_after": 0.00016377423024227812,
           "reason": "Targets Aspiring AI engineers who want to ship with agents and AI tools: 28% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.0001637962693281935,
+          "rate_after": 0.00016377423024227812,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.00016449240347283833,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 2.20 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.88 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.0001644702707208078,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 2.24 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.89 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.00016449240347283833,
+          "rate_after": 0.0001644702707208078,
           "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.68 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.00016449240347283833,
+          "rate_after": 0.0001644702707208078,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.00016449240347283833,
+        "final_rate": 0.0001644702707208078,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -2507,7 +2507,7 @@
          50,
          50,
          50,
-         50,
+         75,
          75,
          75
         ],
@@ -2515,7 +2515,7 @@
          0,
          50,
          100,
-         125,
+         150,
          175,
          200,
          225,
@@ -2536,13 +2536,13 @@
          450,
          450,
          450,
-         450,
          475,
          475,
          475,
          475,
          475,
-         475
+         475,
+         477.5
         ]
        },
        "fit_score": 0.728,
@@ -2671,24 +2671,24 @@
        "fit_source": "samples",
        "fit_basis": null,
        "fit_shrinkage": {
-        "shrunk": 0.7099,
+        "shrunk": 0.7097,
         "sd_after": 0.0176,
-        "target": 0.5466,
+        "target": 0.5414,
         "target_source": "the mean of all 8 candidates",
         "weight_on_score": 0.969,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.153,
-       "ranking_metric_value": 0.797135,
+       "sharpe_like": 0.1522,
+       "ranking_metric_value": 0.799144,
        "selection_run": null,
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 10.2437,
-        "warm_expected_sales": 2.2033,
-        "warm_share": 0.177
+        "social_expected_sales": 10.2115,
+        "warm_expected_sales": 2.2325,
+        "warm_share": 0.1794
        },
-       "outreach_scale": 0.8801,
+       "outreach_scale": 0.8856,
        "sanity": {
         "purchases_per_1000": 0.1645,
         "cold_traffic": 0.01,
@@ -2714,21 +2714,21 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 1.8067,
-        "fit_factor": 1.2099,
+        "fit_factor": 1.2097,
         "format_factor": 1,
         "segment_share_used": 0.28,
         "segment_factor": 0.56,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 0.6804,
+        "stacked_multiplier": 0.6803,
         "clip_factor": 1,
-        "prior_mean": 0.000164492,
+        "prior_mean": 0.00016447,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 30396.5,
-        "posterior_mean": 0.000164492,
+        "prior_pseudo_viewers": 30400.6,
+        "posterior_mean": 0.00016447,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 30391.5
+        "beta": 30395.6
        },
        "key_risk_source": "model"
       },
@@ -2744,20 +2744,20 @@
        "price_source": "profile",
        "resimulated": false,
        "revenue": {
-        "mean": 221.65,
+        "mean": 223.31,
         "median": 38,
         "p10": 0,
         "p90": 342,
-        "std": 1246.5
+        "std": 1260.03
        },
-       "expected_sales": 11.666,
-       "p_at_least_one_sale": 0.7773,
+       "expected_sales": 11.753,
+       "p_at_least_one_sale": 0.7794,
        "p_hit_income_target": null,
        "creator_hours": 5,
-       "revenue_per_creator_hour": 44.33,
+       "revenue_per_creator_hour": 44.66,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 1.9876,
+       "outreach_expected_sales": 2.0195,
        "hours": {
         "parts": [
          {
@@ -2783,13 +2783,13 @@
          7
         ],
         "expected_sales": [
-         4.6664,
-         1.7499,
-         1.1666,
-         1.1666,
-         1.0499,
-         0.9333,
-         0.9333
+         4.7012,
+         1.763,
+         1.1753,
+         1.1753,
+         1.0578,
+         0.9402,
+         0.9402
         ],
         "cart_close_day": null
        },
@@ -2822,54 +2822,54 @@
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 0.9967331551579311,
-          "rate_after": 0.000260133954423336,
-          "reason": "Fit 0.58 shrunk to 0.58, toward the mean of the 5 download candidates (0.50), keeping 95% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 0.9963767720842508,
+          "rate_after": 0.0002600409432319592,
+          "reason": "Fit 0.58 shrunk to 0.58, toward the mean of the 5 download candidates (0.49), keeping 95% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1.422,
-          "rate_after": 0.0003699104831899838,
+          "rate_after": 0.0003697782212758459,
           "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.4,
-          "rate_after": 0.0001479641932759935,
+          "rate_after": 0.00014791128851033837,
           "reason": "Targets Student builders who want to build in public and grow an audience: 20% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.0001479641932759935,
+          "rate_after": 0.00014791128851033837,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.0001485930410974165,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.99 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.80 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.00014853991148650733,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 2.02 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.80 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.0001485930410974165,
+          "rate_after": 0.00014853991148650733,
           "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.61 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.0001485930410974165,
+          "rate_after": 0.00014853991148650733,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.0001485930410974165,
+        "final_rate": 0.00014853991148650733,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -2952,7 +2952,7 @@
          19,
          19,
          19,
-         19,
+         38,
          38,
          38,
          38,
@@ -2989,10 +2989,9 @@
          247,
          266,
          266,
-         266,
          285,
          285,
-         285,
+         286.9,
          304,
          304,
          304,
@@ -3000,6 +2999,7 @@
          323,
          323,
          323,
+         342,
          342,
          342,
          342,
@@ -3134,26 +3134,26 @@
        "fit_source": "samples",
        "fit_basis": null,
        "fit_shrinkage": {
-        "shrunk": 0.576,
+        "shrunk": 0.5756,
         "sd_after": 0.0214,
-        "target": 0.5025,
+        "target": 0.4941,
         "target_source": "the mean of the 5 download candidates",
         "weight_on_score": 0.9542,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.1778,
-       "ranking_metric_value": 0.777312,
+       "sharpe_like": 0.1772,
+       "ranking_metric_value": 0.779377,
        "selection_run": null,
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 9.6838,
-        "warm_expected_sales": 1.9822,
-        "warm_share": 0.1699
+        "social_expected_sales": 9.7288,
+        "warm_expected_sales": 2.0242,
+        "warm_share": 0.1722
        },
-       "outreach_scale": 0.795,
+       "outreach_scale": 0.7998,
        "sanity": {
-        "purchases_per_1000": 0.1486,
+        "purchases_per_1000": 0.1485,
         "cold_traffic": 0.01,
         "warm_email": 186
        },
@@ -3177,21 +3177,21 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 2.1301,
-        "fit_factor": 1.076,
+        "fit_factor": 1.0756,
         "format_factor": 1.422,
         "segment_share_used": 0.2,
         "segment_factor": 0.4,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 0.6146,
+        "stacked_multiplier": 0.6144,
         "clip_factor": 1,
-        "prior_mean": 0.000148593,
+        "prior_mean": 0.00014854,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 33649,
-        "posterior_mean": 0.000148593,
+        "prior_pseudo_viewers": 33661,
+        "posterior_mean": 0.00014854,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 33644
+        "beta": 33656
        },
        "key_risk_source": "model"
       },
@@ -3207,20 +3207,20 @@
        "price_source": "profile",
        "resimulated": false,
        "revenue": {
-        "mean": 178.95,
+        "mean": 178.8,
         "median": 90,
         "p10": 0,
         "p90": 585,
-        "std": 206.62
+        "std": 206.93
        },
-       "expected_sales": 3.977,
-       "p_at_least_one_sale": 0.7339,
+       "expected_sales": 3.973,
+       "p_at_least_one_sale": 0.7356,
        "p_hit_income_target": null,
        "creator_hours": 15,
-       "revenue_per_creator_hour": 11.96,
+       "revenue_per_creator_hour": 11.95,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 1.1762,
+       "outreach_expected_sales": 1.1954,
        "hours": {
         "parts": [
          {
@@ -3252,13 +3252,13 @@
          7
         ],
         "expected_sales": [
-         1.5908,
-         0.5965,
-         0.3977,
-         0.3977,
-         0.3579,
-         0.3182,
-         0.3182
+         1.5892,
+         0.5959,
+         0.3973,
+         0.3973,
+         0.3576,
+         0.3178,
+         0.3178
         ],
         "cart_close_day": null
        },
@@ -3291,54 +3291,54 @@
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 0.9997677424019801,
-          "rate_after": 0.00022059627008909222,
-          "reason": "The fit score already sits at the mean of all 8 candidates (0.55): nothing to shrink."
+          "value": 0.999729097537008,
+          "rate_after": 0.00022058774319558548,
+          "reason": "The fit score already sits at the mean of all 8 candidates (0.54): nothing to shrink."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1,
-          "rate_after": 0.00022059627008909222,
+          "rate_after": 0.00022058774319558548,
           "reason": "No adjustment for the meeting format (Stan publishes no unit count for it)."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.84,
-          "rate_after": 0.00018530086687483746,
+          "rate_after": 0.0001852937042842918,
           "reason": "Targets Student hackers who want to win hackathons and build AI projects: 42% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.00018530086687483746,
+          "rate_after": 0.0001852937042842918,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.00018608839555905553,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.18 expected sales (50.0 tie-weighted contacts x 2.0%, the rate 1:1 calls, SECONDARY from giving and crowdfunding among friends, x1.18 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.00018608120252750006,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.20 expected sales (50.5 tie-weighted contacts x 2.0%, the rate 1:1 calls, SECONDARY from giving and crowdfunding among friends, x1.18 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.00018608839555905553,
+          "rate_after": 0.00018608120252750006,
           "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.91 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.00018608839555905553,
+          "rate_after": 0.00018608120252750006,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.00018608839555905556,
+        "final_rate": 0.00018608120252750008,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -3605,29 +3605,29 @@
        "fit_shrinkage": {
         "shrunk": 0.5779,
         "sd_after": 0.0089,
-        "target": 0.5466,
+        "target": 0.5414,
         "target_source": "the mean of all 8 candidates",
         "weight_on_score": 0.9921,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 1.1676,
-       "ranking_metric_value": 0.733901,
+       "sharpe_like": 1.163,
+       "ranking_metric_value": 0.73559,
        "selection_run": null,
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 3.6157,
-        "warm_expected_sales": 0.3613,
-        "warm_share": 0.0908
+        "social_expected_sales": 3.6067,
+        "warm_expected_sales": 0.3663,
+        "warm_share": 0.0922
        },
-       "outreach_scale": 1.1762,
+       "outreach_scale": 1.1836,
        "sanity": {
         "purchases_per_1000": 0.1861,
         "cold_traffic": 0.01,
         "warm_email": 186
        },
        "capacity": 13,
-       "p_capacity_binds": 0.1472,
+       "p_capacity_binds": 0.1463,
        "reach": {
         "centre": 66732.3,
         "effective_centre": 56055.1,
@@ -3654,13 +3654,13 @@
         "warm_network_factor": 1.0043,
         "stacked_multiplier": 0.9093,
         "clip_factor": 1,
-        "prior_mean": 0.000186088,
+        "prior_mean": 0.000186081,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 26869,
-        "posterior_mean": 0.000186088,
+        "prior_pseudo_viewers": 26870,
+        "posterior_mean": 0.000186081,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 26864
+        "beta": 26865
        },
        "key_risk_source": "model"
       },
@@ -3676,20 +3676,20 @@
        "price_source": "profile",
        "resimulated": false,
        "revenue": {
-        "mean": 171.17,
+        "mean": 171.64,
         "median": 20,
         "p10": 0,
         "p90": 260,
-        "std": 1206.78
+        "std": 1204.8
        },
-       "expected_sales": 8.559,
-       "p_at_least_one_sale": 0.7061,
+       "expected_sales": 8.582,
+       "p_at_least_one_sale": 0.7084,
        "p_hit_income_target": null,
        "creator_hours": 8,
-       "revenue_per_creator_hour": 21.4,
+       "revenue_per_creator_hour": 21.45,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 1.3843,
+       "outreach_expected_sales": 1.4065,
        "hours": {
         "parts": [
          {
@@ -3715,13 +3715,13 @@
          7
         ],
         "expected_sales": [
-         3.4236,
-         1.2838,
-         0.8559,
-         0.8559,
-         0.7703,
-         0.6847,
-         0.6847
+         3.4328,
+         1.2873,
+         0.8582,
+         0.8582,
+         0.7724,
+         0.6866,
+         0.6866
         ],
         "cart_close_day": null
        },
@@ -3754,54 +3754,54 @@
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 0.9986625941533265,
-          "rate_after": 0.00025763133008645874,
-          "reason": "Fit 0.57 shrunk to 0.57, toward the mean of all 8 candidates (0.55), keeping 93% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 0.9983193460259147,
+          "rate_after": 0.0002575427801876916,
+          "reason": "Fit 0.57 shrunk to 0.57, toward the mean of all 8 candidates (0.54), keeping 93% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1,
-          "rate_after": 0.00025763133008645874,
+          "rate_after": 0.0002575427801876916,
           "reason": "No adjustment for the webinar format (Stan publishes no unit count for it)."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.4,
-          "rate_after": 0.0001030525320345835,
+          "rate_after": 0.00010301711207507666,
           "reason": "Targets Student builders who want to build in public and grow an audience: 20% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.0001030525320345835,
+          "rate_after": 0.00010301711207507666,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.0001034905052957305,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.38 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.55 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 0.00010345493480139574,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.41 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.56 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1,
-          "rate_after": 0.0001034905052957305,
+          "rate_after": 0.00010345493480139574,
           "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.43 is inside the 0.33 to 3 band: no adjustment."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.0001034905052957305,
+          "rate_after": 0.00010345493480139574,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.0001034905052957305,
+        "final_rate": 0.00010345493480139574,
         "clipped": false
        },
        "key_risk": "The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.",
@@ -3934,7 +3934,7 @@
          240,
          240,
          240,
-         240,
+         260,
          260,
          260,
          260
@@ -4066,24 +4066,24 @@
        "fit_source": "samples",
        "fit_basis": null,
        "fit_shrinkage": {
-        "shrunk": 0.5657,
+        "shrunk": 0.5653,
         "sd_after": 0.0264,
-        "target": 0.5466,
+        "target": 0.5414,
         "target_source": "the mean of all 8 candidates",
         "weight_on_score": 0.9302,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.1418,
-       "ranking_metric_value": 0.70615,
+       "sharpe_like": 0.1425,
+       "ranking_metric_value": 0.708364,
        "selection_run": null,
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 7.1857,
-        "warm_expected_sales": 1.3733,
-        "warm_share": 0.1605
+        "social_expected_sales": 7.186,
+        "warm_expected_sales": 1.396,
+        "warm_share": 0.1627
        },
-       "outreach_scale": 0.5537,
+       "outreach_scale": 0.557,
        "sanity": {
         "purchases_per_1000": 0.1035,
         "cold_traffic": 0.01,
@@ -4109,21 +4109,21 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 2.0655,
-        "fit_factor": 1.0657,
+        "fit_factor": 1.0653,
         "format_factor": 1,
         "segment_share_used": 0.2,
         "segment_factor": 0.4,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 0.4281,
+        "stacked_multiplier": 0.4279,
         "clip_factor": 1,
-        "prior_mean": 0.000103491,
+        "prior_mean": 0.000103455,
         "prior_pseudo_sales": 5,
-        "prior_pseudo_viewers": 48313.6,
-        "posterior_mean": 0.000103491,
+        "prior_pseudo_viewers": 48330.2,
+        "posterior_mean": 0.000103455,
         "weight_on_own_data": 0,
         "alpha": 5,
-        "beta": 48308.6
+        "beta": 48325.2
        },
        "key_risk_source": "model"
       },
@@ -4139,20 +4139,20 @@
        "price_source": "profile",
        "resimulated": false,
        "revenue": {
-        "mean": 169.86,
+        "mean": 170.59,
         "median": 29,
         "p10": 0,
-        "p90": 261,
-        "std": 1012.22
+        "p90": 290,
+        "std": 1027.44
        },
-       "expected_sales": 5.857,
-       "p_at_least_one_sale": 0.6508,
+       "expected_sales": 5.883,
+       "p_at_least_one_sale": 0.6532,
        "p_hit_income_target": null,
        "creator_hours": 5,
-       "revenue_per_creator_hour": 33.97,
+       "revenue_per_creator_hour": 34.12,
        "within_time_budget": true,
        "budget_flag": null,
-       "outreach_expected_sales": 1.0671,
+       "outreach_expected_sales": 1.0846,
        "hours": {
         "parts": [
          {
@@ -4178,13 +4178,13 @@
          7
         ],
         "expected_sales": [
-         2.3428,
-         0.8786,
-         0.5857,
-         0.5857,
-         0.5271,
-         0.4686,
-         0.4686
+         2.3532,
+         0.8824,
+         0.5883,
+         0.5883,
+         0.5295,
+         0.4706,
+         0.4706
         ],
         "cart_close_day": null
        },
@@ -4217,50 +4217,50 @@
          {
           "key": "fit_shrinkage",
           "label": "Fit shrinkage",
-          "value": 1.003945644771928,
-          "rate_after": 0.00022366827003408095,
-          "reason": "Fit 0.42 shrunk to 0.43, toward the mean of the 5 download candidates (0.50), keeping 96% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
+          "value": 1.00353646679558,
+          "rate_after": 0.000223577109590702,
+          "reason": "Fit 0.42 shrunk to 0.42, toward the mean of the 5 download candidates (0.49), keeping 96% of the gap: a score is a noisy reading and the best of several is partly luck (Smith and Winkler 2006)."
          },
          {
           "key": "format",
           "label": "Format demand",
           "value": 1.422,
-          "rate_after": 0.0003180562799884631,
+          "rate_after": 0.00031792664983797825,
           "reason": "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data."
          },
          {
           "key": "segment",
           "label": "Target segment",
           "value": 0.2,
-          "rate_after": 6.361125599769263e-05,
+          "rate_after": 6.358532996759565e-05,
           "reason": "Targets Other: 10% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 6.361125599769263e-05,
+          "rate_after": 6.358532996759565e-05,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 6.388160383568284e-05,
-          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.07 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.43 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
+          "rate_after": 6.385556761995794e-05,
+          "reason": "Warm network: x1.004 (2% know you personally, 50 contacts (2 close, 3 acquaintances, 45 unspecified)). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.08 expected sales (50.5 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.43 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
-          "value": 1.2488609761984069,
-          "rate_after": 7.977924212735076e-05,
+          "value": 1.249370181816627,
+          "rate_after": 7.977924212735077e-05,
           "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.26 is below the floor of 0.33: lifted to the floor."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 7.977924212735076e-05,
+          "rate_after": 7.977924212735077e-05,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
@@ -4382,10 +4382,10 @@
          145,
          174,
          174,
-         174,
          203,
          203,
          203,
+         203,
          232,
          232,
          232,
@@ -4400,9 +4400,9 @@
          261,
          261,
          261,
-         261,
-         261,
-         261
+         290,
+         290,
+         290
         ]
        },
        "fit_score": 0.428,
@@ -4531,24 +4531,24 @@
        "fit_source": "samples",
        "fit_basis": null,
        "fit_shrinkage": {
-        "shrunk": 0.4252,
+        "shrunk": 0.4248,
         "sd_after": 0.0212,
-        "target": 0.5025,
+        "target": 0.4941,
         "target_source": "the mean of the 5 download candidates",
         "weight_on_score": 0.9551,
         "tau": 0.1,
         "tau_floored": true
        },
-       "sharpe_like": 0.1678,
-       "ranking_metric_value": 0.650845,
+       "sharpe_like": 0.166,
+       "ranking_metric_value": 0.653153,
        "selection_run": null,
        "channels": {
         "promo_impressions": 66732.3,
-        "social_expected_sales": 4.7924,
-        "warm_expected_sales": 1.0646,
-        "warm_share": 0.1818
+        "social_expected_sales": 4.7993,
+        "warm_expected_sales": 1.0837,
+        "warm_share": 0.1842
        },
-       "outreach_scale": 0.4268,
+       "outreach_scale": 0.4296,
        "sanity": {
         "purchases_per_1000": 0.0798,
         "cold_traffic": 0.01,
@@ -4574,14 +4574,14 @@
         "base_conversion": 0.00016117,
         "price_factor": 1.5,
         "price_factor_unclipped": 1.6527,
-        "fit_factor": 0.9252,
+        "fit_factor": 0.9248,
         "format_factor": 1.422,
         "segment_share_used": 0.1,
         "segment_factor": 0.2,
         "purchasing_power_factor": 1,
         "warm_network_factor": 1.0043,
-        "stacked_multiplier": 0.2642,
-        "clip_factor": 1.2489,
+        "stacked_multiplier": 0.2641,
+        "clip_factor": 1.2494,
         "prior_mean": 7.97792e-05,
         "prior_pseudo_sales": 5,
         "prior_pseudo_viewers": 62672.9,
@@ -4594,8 +4594,8 @@
       }
      ],
      "stability": {
-      "p_top_unchanged": 0.988,
-      "mean_kendall_tau": 0.808,
+      "p_top_unchanged": 0.984,
+      "mean_kendall_tau": 0.8069,
       "note": "Reranks reuse the main run's draws (common random numbers) with each product's conversion rescaled; Kendall tau covers the full ranking, infeasible products included. One-at-a-time: each parameter moved alone over 21 quantiles of its own perturbation range. ASSUMPTION: the perturbation sizes are our own choices.",
       "runs": 1000,
       "seed": 42,
@@ -4613,9 +4613,9 @@
       "matches_engine_ranking": true,
       "base_top": "Hackathon Win Kit: 36-Hour Plan Template",
       "top_share": {
-       "Hackathon Win Kit: 36-Hour Plan Template": 0.988,
-       "Hackathon Project & Team Audit (1:1 Call)": 0.01,
-       "Student to AI Engineer: Co-op Path Guide": 0.002
+       "Hackathon Win Kit: 36-Hour Plan Template": 0.984,
+       "Hackathon Project & Team Audit (1:1 Call)": 0.012,
+       "Student to AI Engineer: Co-op Path Guide": 0.004
       },
       "most_flipping_parameter": null,
       "one_at_a_time": [
@@ -4965,7 +4965,7 @@
       "audience.std_views_per_post is not set: using the fallback reach spread"
      ],
      "model_warnings": [],
-     "summary": "TRADE TICKETS for Seif Otefa\n1,974 followers on instagram (tier 1K to 10K, Stan tier mean $273 per month)\nFirst 30 days, 10,000 draws per product, seed 42\nRanked by fit to the hours budget, then chance of at least one sale; when a product is within 2 points of the one directly above it, the higher expected revenue goes first; ranked on the figures shown\nPromo impressions are fitted to this person's own 14 organic posts (median 4,270 views, log-sd 2.35). They replace the follower-tier prior.\nNo sales history: conversion is prior-only until the first launch. It rests on Stan's averages and the adjustments in the drivers, not on this person's own buyers.\nCreator spread: each draw is a different possible creator (lognormal, sigma 1.60 for the posts, 1.00 for direct outreach), so the median is below the mean and the chance of a sale is below what the tier average alone implies.\nWarm network: 2% of the audience know you personally (conversion x1.004); direct outreach to 50 contacts (50.0 weighted by tie strength) buys at 5% up to $39, 2.5% from $99 and 2% for calls (secondary analogues from giving among friends), scaled per product by its fit and format.\n\n#1  Hackathon Win Kit: 36-Hour Plan Template  [download, $15]  for: Student hackers who want to win hackathons and build AI projects\n    Expected $367 | median $75 | p10 to p90: $0 to $540\n    P(at least one sale) 89% | $73.41 per creator-hour (5 h)\n    Launch week: 9.8 sales on day 1, 15.9 by day 3, 24.5 by day 7 | 0.302 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 24.47 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n    Fresh re-simulation shown. Selection run had: P(sale) 88.9%, expected $356\n\n#2  Hackathon Pitch & Demo Script Pack  [download, $12]  for: Student hackers who want to win hackathons and build AI projects\n    Expected $282 | median $48 | p10 to p90: $0 to $420\n    P(at least one sale) 88% | $56.45 per creator-hour (5 h)\n    Launch week: 9.4 sales on day 1, 15.3 by day 3, 23.5 by day 7 | 0.29 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 23.52 expected sales, 16% from direct outreach (warm), 84% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n    Fresh re-simulation shown. Selection run had: P(sale) 88.3%, expected $254\n\n#3  Student to AI Engineer: Co-op Path Guide  [download, $29]  for: Aspiring AI engineers who want to ship with agents and AI tools\n    Expected $423 | median $87 | p10 to p90: $0 to $638\n    P(at least one sale) 82% | $35.22 per creator-hour (12 h)\n    Launch week: 5.8 sales on day 1, 9.5 by day 3, 14.6 by day 7 | 0.187 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 14.57 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#4  Ship an AI Agent in a Weekend: Live Code-Along  [webinar, $25]  for: Aspiring AI engineers who want to ship with agents and AI tools\n    Expected $311 | median $75 | p10 to p90: $0 to $475\n    P(at least one sale) 80% | $38.90 per creator-hour (8 h)\n    Launch week: 5.0 sales on day 1, 8.1 by day 3, 12.4 by day 7 | 0.165 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 12.45 expected sales, 18% from direct outreach (warm), 82% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#5  Build-in-Public Content System (Notion Template)  [download, $19]  for: Student builders who want to build in public and grow an audience\n    Expected $222 | median $38 | p10 to p90: $0 to $342\n    P(at least one sale) 78% | $44.33 per creator-hour (5 h)\n    Launch week: 4.7 sales on day 1, 7.6 by day 3, 11.7 by day 7 | 0.149 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 11.67 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#6  Hackathon Project & Team Audit (1:1 Call)  [meeting, $45]  for: Student hackers who want to win hackathons and build AI projects\n    Expected $179 | median $90 | p10 to p90: $0 to $585\n    P(at least one sale) 73% | $11.96 per creator-hour (15 h)\n    Launch week: 1.6 sales on day 1, 2.6 by day 3, 4.0 by day 7 | 0.186 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 3.98 expected sales, 9% from direct outreach (warm), 91% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#7  Grow to 2K on <1 Hour a Week: Live Workshop  [webinar, $20]  for: Student builders who want to build in public and grow an audience\n    Expected $171 | median $20 | p10 to p90: $0 to $260\n    P(at least one sale) 71% | $21.40 per creator-hour (8 h)\n    Launch week: 3.4 sales on day 1, 5.6 by day 3, 8.6 by day 7 | 0.103 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 8.56 expected sales, 16% from direct outreach (warm), 84% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#8  Campus Ambassador Program Starter Kit  [download, $29]  for: Other\n    Expected $170 | median $29 | p10 to p90: $0 to $261\n    P(at least one sale) 65% | $33.97 per creator-hour (5 h)\n    Launch week: 2.3 sales on day 1, 3.8 by day 3, 5.9 by day 7 | 0.0798 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 5.86 expected sales, 18% from direct outreach (warm), 82% from the posts (social)\n    Key risk: Must use generic, anonymized materials and avoid Backboard internal documents or ambassador details.\n\nWINNER'S CURSE CHECK (Smith and Winkler 2006)\n    The top 2 were re-simulated on an independent random stream after ranking.\n    Hackathon Win Kit: 36-Hour Plan Template: chance of a first sale was 88.9% in the selection run and 88.8% fresh (dropped 0.1 points)\n    Its expected revenue went from $355.62 to $367.03.\n    Re-simulated tickets show the fresh figures, and the ranking uses the figures shown.\n\nBEST PAIR (heuristic): Build-in-Public Content System (Notion Template) + Hackathon Project & Team Audit (1:1 Call)\n    Combined expected $401 | p10 to p90: $0 to $794\n    Sharpe-like 0.38 | revenue correlation 0.21 (different segments)\n    Suggested time split: Build-in-Public Content System (Notion Template) 30%, Hackathon Project & Team Audit (1:1 Call) 70%\n\nRANK STABILITY (1000 reruns with the experience assumptions perturbed)\n  #1 (Hackathon Win Kit: 36-Hour Plan Template) stays #1 in 99% of runs; mean Kendall tau of the full ranking 0.81.\n  No single parameter flips #1 on its own.\n\nAUDIENCE SIGNALS\n    Intent over 14 organic posts (90-day half-life): shares per view n/a, comments per view 0.090%. Not used in ranking.\n      Flagged post 'How we set up a communication board for our agents for Stan’s HackAI 3.0' [immature]: comments per view 0.11%, shares per view n/a.\n      Flagged post 'Stan HackAI Hackathon [Build in Public Vlog, Part 2: Day 1]' [immature]: comments per view 0.21%, shares per view n/a.\n\nMISSING FROM THE PROFILE\n  - constraints.hours_per_week\n  - constraints.income_target\n  - creator.handle\n  - past_sales\n  - skills[].proficiency\n  - warm_network\n\nWARNINGS\n  - audience.std_views_per_post is not set: using the fallback reach spread\n\nCAVEATS\n  - Priors come from Stan platform averages, which are right-skewed and selection-biased: most creators earn less than the mean.\n  - Ranges are the model's beliefs before launch. They have not been checked against real launches yet.\n  - Lines marked ASSUMPTION in model/priors.py are our own choices, not data.\n  - The pair ranking and the time split are heuristics, not optimal advice.",
+     "summary": "TRADE TICKETS for Seif Otefa\n1,974 followers on instagram (tier 1K to 10K, Stan tier mean $273 per month)\nFirst 30 days, 10,000 draws per product, seed 42\nRanked by fit to the hours budget, then chance of at least one sale; when a product is within 2 points of the one directly above it, the higher expected revenue goes first; ranked on the figures shown\nPromo impressions are fitted to this person's own 14 organic posts (median 4,270 views, log-sd 2.35). They replace the follower-tier prior.\nNo sales history: conversion is prior-only until the first launch. It rests on Stan's averages and the adjustments in the drivers, not on this person's own buyers.\nCreator spread: each draw is a different possible creator (lognormal, sigma 1.60 for the posts, 1.00 for direct outreach), so the median is below the mean and the chance of a sale is below what the tier average alone implies.\nWarm network: 2% of the audience know you personally (conversion x1.004); direct outreach to 50 contacts (50.5 weighted by tie strength) buys at 5% up to $39, 2.5% from $99 and 2% for calls (secondary analogues from giving among friends), scaled per product by its fit and format.\n\n#1  Hackathon Win Kit: 36-Hour Plan Template  [download, $15]  for: Student hackers who want to win hackathons and build AI projects\n    Expected $361 | median $75 | p10 to p90: $0 to $540\n    P(at least one sale) 89% | $72.10 per creator-hour (5 h)\n    Launch week: 9.6 sales on day 1, 15.6 by day 3, 24.0 by day 7 | 0.296 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 24.03 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n    Fresh re-simulation shown. Selection run had: P(sale) 88.8%, expected $352\n\n#2  Hackathon Pitch & Demo Script Pack  [download, $12]  for: Student hackers who want to win hackathons and build AI projects\n    Expected $279 | median $48 | p10 to p90: $0 to $408\n    P(at least one sale) 88% | $55.89 per creator-hour (5 h)\n    Launch week: 9.3 sales on day 1, 15.1 by day 3, 23.3 by day 7 | 0.286 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 23.29 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n    Fresh re-simulation shown. Selection run had: P(sale) 88.3%, expected $252\n\n#3  Student to AI Engineer: Co-op Path Guide  [download, $29]  for: Aspiring AI engineers who want to ship with agents and AI tools\n    Expected $426 | median $87 | p10 to p90: $0 to $638\n    P(at least one sale) 82% | $35.47 per creator-hour (12 h)\n    Launch week: 5.9 sales on day 1, 9.5 by day 3, 14.7 by day 7 | 0.188 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 14.68 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#4  Ship an AI Agent in a Weekend: Live Code-Along  [webinar, $25]  for: Aspiring AI engineers who want to ship with agents and AI tools\n    Expected $311 | median $75 | p10 to p90: $0 to $478\n    P(at least one sale) 80% | $38.89 per creator-hour (8 h)\n    Launch week: 5.0 sales on day 1, 8.1 by day 3, 12.4 by day 7 | 0.165 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 12.44 expected sales, 18% from direct outreach (warm), 82% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#5  Build-in-Public Content System (Notion Template)  [download, $19]  for: Student builders who want to build in public and grow an audience\n    Expected $223 | median $38 | p10 to p90: $0 to $342\n    P(at least one sale) 78% | $44.66 per creator-hour (5 h)\n    Launch week: 4.7 sales on day 1, 7.6 by day 3, 11.8 by day 7 | 0.148 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 11.75 expected sales, 17% from direct outreach (warm), 83% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#6  Hackathon Project & Team Audit (1:1 Call)  [meeting, $45]  for: Student hackers who want to win hackathons and build AI projects\n    Expected $179 | median $90 | p10 to p90: $0 to $585\n    P(at least one sale) 74% | $11.95 per creator-hour (15 h)\n    Launch week: 1.6 sales on day 1, 2.6 by day 3, 4.0 by day 7 | 0.186 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 3.97 expected sales, 9% from direct outreach (warm), 91% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#7  Grow to 2K on <1 Hour a Week: Live Workshop  [webinar, $20]  for: Student builders who want to build in public and grow an audience\n    Expected $172 | median $20 | p10 to p90: $0 to $260\n    P(at least one sale) 71% | $21.45 per creator-hour (8 h)\n    Launch week: 3.4 sales on day 1, 5.6 by day 3, 8.6 by day 7 | 0.103 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 8.58 expected sales, 16% from direct outreach (warm), 84% from the posts (social)\n    Key risk: The conversion estimate is 100% platform prior: there is little own sales data yet, so the range is wide.\n\n#8  Campus Ambassador Program Starter Kit  [download, $29]  for: Other\n    Expected $171 | median $29 | p10 to p90: $0 to $290\n    P(at least one sale) 65% | $34.12 per creator-hour (5 h)\n    Launch week: 2.4 sales on day 1, 3.8 by day 3, 5.9 by day 7 | 0.0798 purchases per 1,000 promo impressions (band 0.01 to 186)\n    Channels: 5.88 expected sales, 18% from direct outreach (warm), 82% from the posts (social)\n    Key risk: Must use generic, anonymized materials and avoid Backboard internal documents or ambassador details.\n\nWINNER'S CURSE CHECK (Smith and Winkler 2006)\n    The top 2 were re-simulated on an independent random stream after ranking.\n    Hackathon Win Kit: 36-Hour Plan Template: chance of a first sale was 88.8% in the selection run and 88.7% fresh (dropped 0.1 points)\n    Its expected revenue went from $352.47 to $360.51.\n    Re-simulated tickets show the fresh figures, and the ranking uses the figures shown.\n\nBEST PAIR (heuristic): Build-in-Public Content System (Notion Template) + Hackathon Project & Team Audit (1:1 Call)\n    Combined expected $402 | p10 to p90: $0 to $805\n    Sharpe-like 0.38 | revenue correlation 0.21 (different segments)\n    Suggested time split: Build-in-Public Content System (Notion Template) 30%, Hackathon Project & Team Audit (1:1 Call) 70%\n\nRANK STABILITY (1000 reruns with the experience assumptions perturbed)\n  #1 (Hackathon Win Kit: 36-Hour Plan Template) stays #1 in 98% of runs; mean Kendall tau of the full ranking 0.81.\n  No single parameter flips #1 on its own.\n\nAUDIENCE SIGNALS\n    Intent over 14 organic posts (90-day half-life): shares per view n/a, comments per view 0.090%. Not used in ranking.\n      Flagged post 'How we set up a communication board for our agents for Stan’s HackAI 3.0' [immature]: comments per view 0.11%, shares per view n/a.\n      Flagged post 'Stan HackAI Hackathon [Build in Public Vlog, Part 2: Day 1]' [immature]: comments per view 0.21%, shares per view n/a.\n\nMISSING FROM THE PROFILE\n  - constraints.hours_per_week\n  - constraints.income_target\n  - creator.handle\n  - past_sales\n  - skills[].proficiency\n  - warm_network\n\nWARNINGS\n  - audience.std_views_per_post is not set: using the fallback reach spread\n\nCAVEATS\n  - Priors come from Stan platform averages, which are right-skewed and selection-biased: most creators earn less than the mean.\n  - Ranges are the model's beliefs before launch. They have not been checked against real launches yet.\n  - Lines marked ASSUMPTION in model/priors.py are our own choices, not data.\n  - The pair ranking and the time split are heuristics, not optimal advice.",
      "ranking_near_tie": 0.02,
      "budget_binds": true,
      "ranking_rule": "Within each budget group, chance of a first sale, highest first. When a product's chance is within the near-tie band (2 points) of the product directly above it, the one with the higher expected revenue goes above. Ranked on the figures each ticket shows: the fresh re-simulation for the top products, the selection run for the rest.",
@@ -5073,9 +5073,9 @@
      "warm_network": {
       "known_personally_share": 0.017,
       "reachable_contacts": 50,
-      "close_contacts": 0,
-      "acquaintance_contacts": 0,
-      "weighted_contacts": 50,
+      "close_contacts": 2,
+      "acquaintance_contacts": 3,
+      "weighted_contacts": 50.5,
       "tie_multiplier": {
        "close": 2,
        "acquaintance": 0.5,
@@ -5120,14 +5120,14 @@
       ],
       "winner": "Hackathon Win Kit: 36-Hour Plan Template",
       "metric": "p_sale",
-      "selection_estimate": 0.888671,
-      "resimulated_estimate": 0.887949,
-      "change": -0.00072269,
+      "selection_estimate": 0.887673,
+      "resimulated_estimate": 0.886919,
+      "change": -0.000754334,
       "relative_change": -0.0008,
       "expected_revenue": {
-       "selection": 355.62,
-       "resimulated": 367.03,
-       "change": 11.41
+       "selection": 352.47,
+       "resimulated": 360.51,
+       "change": 8.04
       }
      },
      "best_pair": {
@@ -5136,19 +5136,19 @@
        "Hackathon Project & Team Audit (1:1 Call)"
       ],
       "same_segment": false,
-      "correlation": 0.2122,
+      "correlation": 0.2114,
       "revenue": {
-       "mean": 400.6,
-       "median": 153,
+       "mean": 402.11,
+       "median": 154,
        "p10": 0,
-       "p90": 794,
-       "std": 1306.04
+       "p90": 805,
+       "std": 1319.37
       },
-      "p_at_least_one_sale": 0.8844,
+      "p_at_least_one_sale": 0.8846,
       "creator_hours": 20,
       "within_time_budget": true,
-      "revenue_per_creator_hour": 20.07,
-      "sharpe_like": 0.3805,
+      "revenue_per_creator_hour": 20.15,
+      "sharpe_like": 0.3772,
       "time_split": {
        "Build-in-Public Content System (Notion Template)": 0.3,
        "Hackathon Project & Team Audit (1:1 Call)": 0.7
@@ -5163,19 +5163,19 @@
         "Hackathon Project & Team Audit (1:1 Call)"
        ],
        "same_segment": false,
-       "correlation": 0.2122,
+       "correlation": 0.2114,
        "revenue": {
-        "mean": 400.6,
-        "median": 153,
+        "mean": 402.11,
+        "median": 154,
         "p10": 0,
-        "p90": 794,
-        "std": 1306.04
+        "p90": 805,
+        "std": 1319.37
        },
-       "p_at_least_one_sale": 0.8844,
+       "p_at_least_one_sale": 0.8846,
        "creator_hours": 20,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 20.07,
-       "sharpe_like": 0.3805,
+       "revenue_per_creator_hour": 20.15,
+       "sharpe_like": 0.3772,
        "time_split": {
         "Build-in-Public Content System (Notion Template)": 0.3,
         "Hackathon Project & Team Audit (1:1 Call)": 0.7
@@ -5189,24 +5189,24 @@
         "Campus Ambassador Program Starter Kit"
        ],
        "same_segment": false,
-       "correlation": 0.173,
+       "correlation": 0.174,
        "revenue": {
-        "mean": 348.81,
+        "mean": 349.39,
         "median": 135,
         "p10": 0,
-        "p90": 737,
-        "std": 1067.55
+        "p90": 756.1,
+        "std": 1082.79
        },
-       "p_at_least_one_sale": 0.8428,
+       "p_at_least_one_sale": 0.8413,
        "creator_hours": 20,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 17.47,
-       "sharpe_like": 0.3475,
+       "revenue_per_creator_hour": 17.5,
+       "sharpe_like": 0.3521,
        "time_split": {
         "Hackathon Project & Team Audit (1:1 Call)": 0.7,
         "Campus Ambassador Program Starter Kit": 0.3
        },
-       "full_kelly_share_first": 0.9947,
+       "full_kelly_share_first": 0.9948,
        "method": "heuristic: half-Kelly style split of edge over variance, capped"
       },
       {
@@ -5215,19 +5215,19 @@
         "Grow to 2K on <1 Hour a Week: Live Workshop"
        ],
        "same_segment": false,
-       "correlation": 0.1763,
+       "correlation": 0.1788,
        "revenue": {
-        "mean": 350.12,
+        "mean": 350.44,
         "median": 135,
         "p10": 0,
         "p90": 725,
-        "std": 1259.74
+        "std": 1258.38
        },
-       "p_at_least_one_sale": 0.8574,
+       "p_at_least_one_sale": 0.8582,
        "creator_hours": 23,
        "within_time_budget": false,
-       "revenue_per_creator_hour": 15.25,
-       "sharpe_like": 0.337,
+       "revenue_per_creator_hour": 15.26,
+       "sharpe_like": 0.3374,
        "time_split": {
         "Hackathon Project & Team Audit (1:1 Call)": 0.7,
         "Grow to 2K on <1 Hour a Week: Live Workshop": 0.3
@@ -5241,19 +5241,19 @@
         "Hackathon Project & Team Audit (1:1 Call)"
        ],
        "same_segment": true,
-       "correlation": 0.2406,
+       "correlation": 0.2372,
        "revenue": {
-        "mean": 432.93,
+        "mean": 431.08,
         "median": 141,
         "p10": 12,
         "p90": 969,
-        "std": 1701.89
+        "std": 1709.81
        },
-       "p_at_least_one_sale": 0.9198,
+       "p_at_least_one_sale": 0.9176,
        "creator_hours": 20,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 21.68,
-       "sharpe_like": 0.3088,
+       "revenue_per_creator_hour": 21.6,
+       "sharpe_like": 0.306,
        "time_split": {
         "Hackathon Pitch & Demo Script Pack": 0.3,
         "Hackathon Project & Team Audit (1:1 Call)": 0.7
@@ -5267,19 +5267,19 @@
         "Hackathon Project & Team Audit (1:1 Call)"
        ],
        "same_segment": false,
-       "correlation": 0.175,
+       "correlation": 0.1751,
        "revenue": {
-        "mean": 490.13,
-        "median": 180,
+        "mean": 489.91,
+        "median": 175,
         "p10": 0,
         "p90": 910,
-        "std": 2079.59
+        "std": 2089.68
        },
-       "p_at_least_one_sale": 0.8873,
+       "p_at_least_one_sale": 0.8896,
        "creator_hours": 23,
        "within_time_budget": false,
        "revenue_per_creator_hour": 21.34,
-       "sharpe_like": 0.2759,
+       "sharpe_like": 0.2784,
        "time_split": {
         "Ship an AI Agent in a Weekend: Live Code-Along": 0.3,
         "Hackathon Project & Team Audit (1:1 Call)": 0.7
@@ -5293,24 +5293,24 @@
         "Campus Ambassador Program Starter Kit"
        ],
        "same_segment": false,
-       "correlation": 0.2089,
+       "correlation": 0.2038,
        "revenue": {
-        "mean": 391.52,
-        "median": 86,
+        "mean": 393.91,
+        "median": 87,
         "p10": 0,
-        "p90": 706.3,
-        "std": 1762.27
+        "p90": 705.1,
+        "std": 1780.72
        },
-       "p_at_least_one_sale": 0.8685,
+       "p_at_least_one_sale": 0.8676,
        "creator_hours": 10,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 39.15,
-       "sharpe_like": 0.2222,
+       "revenue_per_creator_hour": 39.39,
+       "sharpe_like": 0.2212,
        "time_split": {
-        "Build-in-Public Content System (Notion Template)": 0.4813,
-        "Campus Ambassador Program Starter Kit": 0.5187
+        "Build-in-Public Content System (Notion Template)": 0.4827,
+        "Campus Ambassador Program Starter Kit": 0.5173
        },
-       "full_kelly_share_first": 0.4625,
+       "full_kelly_share_first": 0.4653,
        "method": "heuristic: half-Kelly style split of edge over variance, capped"
       },
       {
@@ -5319,24 +5319,24 @@
         "Build-in-Public Content System (Notion Template)"
        ],
        "same_segment": false,
-       "correlation": 0.2023,
+       "correlation": 0.2038,
        "revenue": {
-        "mean": 475.64,
-        "median": 107,
+        "mean": 475.6,
+        "median": 108,
         "p10": 12,
-        "p90": 848.1,
-        "std": 2252.05
+        "p90": 836.1,
+        "std": 2270.11
        },
-       "p_at_least_one_sale": 0.9383,
+       "p_at_least_one_sale": 0.9366,
        "creator_hours": 10,
        "within_time_budget": true,
        "revenue_per_creator_hour": 47.56,
-       "sharpe_like": 0.2112,
+       "sharpe_like": 0.2095,
        "time_split": {
-        "Hackathon Pitch & Demo Script Pack": 0.4491,
-        "Build-in-Public Content System (Notion Template)": 0.5509
+        "Hackathon Pitch & Demo Script Pack": 0.4487,
+        "Build-in-Public Content System (Notion Template)": 0.5513
        },
-       "full_kelly_share_first": 0.3982,
+       "full_kelly_share_first": 0.3975,
        "method": "heuristic: half-Kelly style split of edge over variance, capped"
       },
       {
@@ -5345,24 +5345,24 @@
         "Build-in-Public Content System (Notion Template)"
        ],
        "same_segment": false,
-       "correlation": 0.1457,
+       "correlation": 0.1488,
        "revenue": {
-        "mean": 532.84,
+        "mean": 534.42,
         "median": 120,
         "p10": 19,
-        "p90": 926.1,
-        "std": 2535.24
+        "p90": 920,
+        "std": 2555.37
        },
        "p_at_least_one_sale": 0.9056,
        "creator_hours": 13,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 40.99,
-       "sharpe_like": 0.2102,
+       "revenue_per_creator_hour": 41.11,
+       "sharpe_like": 0.2091,
        "time_split": {
-        "Ship an AI Agent in a Weekend: Live Code-Along": 0.4789,
-        "Build-in-Public Content System (Notion Template)": 0.5211
+        "Ship an AI Agent in a Weekend: Live Code-Along": 0.4794,
+        "Build-in-Public Content System (Notion Template)": 0.5206
        },
-       "full_kelly_share_first": 0.4577,
+       "full_kelly_share_first": 0.4587,
        "method": "heuristic: half-Kelly style split of edge over variance, capped"
       },
       {
@@ -5371,24 +5371,24 @@
         "Campus Ambassador Program Starter Kit"
        ],
        "same_segment": false,
-       "correlation": 0.1604,
+       "correlation": 0.1584,
        "revenue": {
-        "mean": 423.85,
-        "median": 99,
+        "mean": 422.88,
+        "median": 101,
         "p10": 12,
-        "p90": 783,
-        "std": 2061.06
+        "p90": 765.2,
+        "std": 2076.28
        },
-       "p_at_least_one_sale": 0.921,
+       "p_at_least_one_sale": 0.917,
        "creator_hours": 10,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 42.38,
-       "sharpe_like": 0.2056,
+       "revenue_per_creator_hour": 42.29,
+       "sharpe_like": 0.2037,
        "time_split": {
-        "Hackathon Pitch & Demo Script Pack": 0.4314,
-        "Campus Ambassador Program Starter Kit": 0.5686
+        "Hackathon Pitch & Demo Script Pack": 0.4324,
+        "Campus Ambassador Program Starter Kit": 0.5676
        },
-       "full_kelly_share_first": 0.3628,
+       "full_kelly_share_first": 0.3648,
        "method": "heuristic: half-Kelly style split of edge over variance, capped"
       },
       {
@@ -5397,24 +5397,24 @@
         "Campus Ambassador Program Starter Kit"
        ],
        "same_segment": false,
-       "correlation": 0.1567,
+       "correlation": 0.1527,
        "revenue": {
-        "mean": 341.03,
+        "mean": 342.23,
         "median": 78,
         "p10": 0,
-        "p90": 593,
-        "std": 1692.27
+        "p90": 600.1,
+        "std": 1698.6
        },
-       "p_at_least_one_sale": 0.8309,
+       "p_at_least_one_sale": 0.8345,
        "creator_hours": 13,
        "within_time_budget": true,
-       "revenue_per_creator_hour": 26.23,
+       "revenue_per_creator_hour": 26.33,
        "sharpe_like": 0.2015,
        "time_split": {
-        "Grow to 2K on <1 Hour a Week: Live Workshop": 0.5157,
-        "Campus Ambassador Program Starter Kit": 0.4843
+        "Grow to 2K on <1 Hour a Week: Live Workshop": 0.5197,
+        "Campus Ambassador Program Starter Kit": 0.4803
        },
-       "full_kelly_share_first": 0.5315,
+       "full_kelly_share_first": 0.5393,
        "method": "heuristic: half-Kelly style split of edge over variance, capped"
       }
      ],
@@ -5591,9 +5591,9 @@
       "The pair ranking and the time split are heuristics, not optimal advice."
      ],
      "fit_spread": {
-      "judged": 0.10230687380900379,
-      "after_experience": 0.09948454672284836,
-      "after_shrinkage": 0.08616240465073406,
+      "judged": 0.1000548956466256,
+      "after_experience": 0.096917876315402,
+      "after_shrinkage": 0.08735529146489338,
       "threshold": 0.05,
       "final_below_threshold": false,
       "collapsed": false,
@@ -5609,19 +5609,19 @@
        0.15
       ],
       "product": "Hackathon Win Kit: 36-Hour Plan Template",
-      "warm_share_of_expected_sales": 0.1653,
+      "warm_share_of_expected_sales": 0.1676,
       "flagged": false,
       "p_sale": {
-       "low": 0.7408,
-       "base": 0.8879,
-       "high": 0.9687
+       "low": 0.7385,
+       "base": 0.8869,
+       "high": 0.9684
       },
       "expected_revenue": {
-       "low": 318.36,
-       "base": 367.03,
-       "high": 488.74
+       "low": 311.11,
+       "base": 360.51,
+       "high": 481.86
       },
-      "p_sale_swing_points": 22.8,
+      "p_sale_swing_points": 23,
       "note": "Direct outreach is 17% of Hackathon Win Kit: 36-Hour Plan Template's expected sales; over 1.0% to 15.0% its chance of a first sale moves from 74% to 97%."
      },
      "calibration": {
@@ -5675,8 +5675,8 @@
       ]
      }
     },
-    "engine_ms": 1138,
-    "ran_at": "2026-12-06T17:32:26.358Z",
+    "engine_ms": 1154,
+    "ran_at": "2026-12-06T19:21:43.578648Z",
     "answers": 8,
     "top3": [
      {
@@ -5687,8 +5687,8 @@
       "target_segment": "Student hackers who want to win hackathons and build AI projects",
       "thesis": "Seif's hackathon recaps (Hack the North, 60-110k views) show student hackers what winning looks like, so a fill-in plan for scoping, roles and demo is a quick first buy.",
       "time_to_first_dollar_days": 8,
-      "p_first_sale": 0.8879,
-      "expected_revenue_30d": 367.03,
+      "p_first_sale": 0.8869,
+      "expected_revenue_30d": 360.51,
       "creator_hours": 5,
       "why": [
        "About 5 hours to make (7 days at your 5 hours a week), and the model expects the first sale by launch day 1. 89% chance of at least one sale in 30 days.",
@@ -5707,7 +5707,7 @@
       "thesis": "His most viral posts are hackathon demos, so he can show students how to turn a rough project into a clear 2-minute pitch and demo video.",
       "time_to_first_dollar_days": 8,
       "p_first_sale": 0.8814,
-      "expected_revenue_30d": 282.25,
+      "expected_revenue_30d": 279.47,
       "creator_hours": 5,
       "why": [
        "About 5 hours to make (7 days at your 5 hours a week), and the model expects the first sale by launch day 1. 88% chance of at least one sale in 30 days.",
@@ -5725,8 +5725,8 @@
       "target_segment": "Aspiring AI engineers who want to ship with agents and AI tools",
       "thesis": "Seif started CS in 2024 and landed an AI engineering co-op by 2026, so early-career builders get a recent, realistic path to copy.",
       "time_to_first_dollar_days": 17.8,
-      "p_first_sale": 0.8183,
-      "expected_revenue_30d": 422.67,
+      "p_first_sale": 0.8207,
+      "expected_revenue_30d": 425.61,
       "creator_hours": 12,
       "why": [
        "About 12 hours to make (16.8 days at your 5 hours a week), and the model expects the first sale by launch day 1. 82% chance of at least one sale in 30 days.",
@@ -5746,8 +5746,8 @@
      "target_segment": "Student hackers who want to win hackathons and build AI projects",
      "thesis": "Seif's hackathon recaps (Hack the North, 60-110k views) show student hackers what winning looks like, so a fill-in plan for scoping, roles and demo is a quick first buy.",
      "time_to_first_dollar_days": 8,
-     "p_first_sale": 0.8879,
-     "expected_revenue_30d": 367.03,
+     "p_first_sale": 0.8869,
+     "expected_revenue_30d": 360.51,
      "creator_hours": 5,
      "why": [
       "About 5 hours to make (7 days at your 5 hours a week), and the model expects the first sale by launch day 1. 89% chance of at least one sale in 30 days.",
@@ -8470,11 +8470,7 @@
    }
   },
   "completed": [
-   "about",
-   "people",
-   "product",
-   "build",
-   "launch"
+   "about"
   ],
   "chat": [
    {
@@ -8594,7 +8590,7 @@
   "version": 1,
   "sessionId": "5246693a-02b6-4866-8a1d-706979ae56cd",
   "creatorId": "5246693a-02b6-4866-8a1d-706979ae56cd",
-  "step": "launch",
+  "step": "people",
   "transcript": [
    {
     "i": 0,
@@ -8787,278 +8783,11 @@
     "at": "2026-12-06T16:29:57.694Z",
     "step": "people",
     "mode": "text"
-   },
-   {
-    "i": 24,
-    "role": "user",
-    "text": "@seifoai",
-    "at": "2026-12-06T16:30:02.473Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 25,
-    "role": "agent",
-    "text": "Got it, thanks. Can I look at your public Instagram stats?",
-    "at": "2026-12-06T16:30:03.104Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 26,
-    "role": "user",
-    "text": "yes",
-    "at": "2026-12-06T16:30:05.130Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 27,
-    "role": "agent",
-    "text": "Found about 1,974 followers across 17 recent posts. Roughly how many people could you message directly about a launch?",
-    "at": "2026-12-06T16:30:27.527Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 28,
-    "role": "user",
-    "text": "maybe 50",
-    "at": "2026-12-06T16:30:33.491Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 29,
-    "role": "agent",
-    "text": "About fifty people you can message directly, that's a solid starting group. Roughly what share of your audience knows you personally?",
-    "at": "2026-12-06T16:30:34.990Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 30,
-    "role": "user",
-    "text": "maybe 100",
-    "at": "2026-12-06T16:30:42.392Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 31,
-    "role": "agent",
-    "text": "Just to check, is that a percentage of your audience, like 100 percent?",
-    "at": "2026-12-06T16:30:43.556Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 32,
-    "role": "user",
-    "text": "100 ppl",
-    "at": "2026-12-06T16:30:49.656Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 33,
-    "role": "agent",
-    "text": "About 100 people know you personally, so you have a warm base to start from. Would you like to upload Instagram Insights screenshots for countries, ages and gender? It's optional.",
-    "at": "2026-12-06T16:30:52.435Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 34,
-    "role": "user",
-    "text": "no",
-    "at": "2026-12-06T16:30:55.992Z",
-    "step": "people",
-    "mode": "text"
-   },
-   {
-    "i": 35,
-    "role": "agent",
-    "text": "Your questionnaire link is on screen to share with friends and followers. About 40,462 people see each post. I'm crunching the numbers on your fastest products now.",
-    "at": "2026-12-06T16:31:24.640Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 36,
-    "role": "user",
-    "text": "okay",
-    "at": "2026-12-06T16:31:36.566Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 37,
-    "role": "agent",
-    "text": "Crunching your numbers now, give me a minute.",
-    "at": "2026-12-06T16:31:38.096Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 38,
-    "role": "agent",
-    "text": "Your fastest pick is the Hackathon Idea-to-Demo Planner. The model expects about 8 days to a first dollar, with a good chance of a sale in 30 days. Your hackathon recaps get the biggest views, so student hackers may pay for a simple 24-hour plan. Shall I read the second pick?",
-    "at": "2026-12-06T16:33:40.421Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 39,
-    "role": "user",
-    "text": "yes",
-    "at": "2026-12-06T16:33:51.263Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 40,
-    "role": "agent",
-    "text": "Your second pick is the Hackathon Demo & Pitch Script Kit. The model expects about 8 days to a first dollar, with a good chance of a sale in 30 days. You've seen which hackathon demos get attention, and hackers want a two-minute pitch script that helps judges remember them. Shall I read the third pick?",
-    "at": "2026-12-06T16:33:52.684Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 41,
-    "role": "user",
-    "text": "yes",
-    "at": "2026-12-06T16:33:54.763Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 42,
-    "role": "agent",
-    "text": "Your third pick is Ship an AI Project in One Weekend, a live build. The model expects about 12 days to a first dollar, with a fair chance of a sale in 30 days. Student hackers can watch you scope and ship an AI app in real time. Which one excites you most, the first, second or third?",
-    "at": "2026-12-06T16:33:56.154Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 43,
-    "role": "user",
-    "text": "yes",
-    "at": "2026-12-06T16:33:57.028Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 44,
-    "role": "agent",
-    "text": "Which number grabs you most, one, two or three?",
-    "at": "2026-12-06T16:33:58.193Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 45,
-    "role": "user",
-    "text": "1",
-    "at": "2026-12-06T16:34:00.558Z",
-    "step": "product",
-    "mode": "text"
-   },
-   {
-    "i": 46,
-    "role": "agent",
-    "text": "Your first pick is locked in. Who exactly is this hackathon plan for?",
-    "at": "2026-12-06T16:34:02.394Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 47,
-    "role": "user",
-    "text": "Students",
-    "at": "2026-12-06T16:34:05.992Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 48,
-    "role": "agent",
-    "text": "Students who are a good start. Which kind of students, like first-years at hackathons or people building AI projects?",
-    "at": "2026-12-06T16:34:06.972Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 49,
-    "role": "user",
-    "text": "yes",
-    "at": "2026-12-06T16:34:10.196Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 50,
-    "role": "agent",
-    "text": "Let me ask it differently. Are these first-time hackers, or students who already go to hackathons?",
-    "at": "2026-12-06T16:34:11.334Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 51,
-    "role": "user",
-    "text": "both but the newer the better",
-    "at": "2026-12-06T16:34:21.061Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 52,
-    "role": "agent",
-    "text": "Newer hackers first, that's a clear target. What are three to five key ideas you'd teach them in this plan?",
-    "at": "2026-12-06T16:34:22.591Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 53,
-    "role": "user",
-    "text": "how to pitch, pick an idea, form a team, building tips, etc",
-    "at": "2026-12-06T16:34:45.940Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 54,
-    "role": "agent",
-    "text": "I've got pitching, picking an idea, forming a team, and building tips. What's your best story about using these ideas at a hackathon?",
-    "at": "2026-12-06T16:34:47.555Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": 55,
-    "role": "user",
-    "text": "how we used it to win 4 hackathons in 1 month",
-    "at": "2026-12-06T16:35:00.916Z",
-    "step": "build",
-    "mode": "text"
-   },
-   {
-    "i": "56",
-    "role": "agent",
-    "text": "Four wins in a month is the proof. It's going in the product. Your draft and your launch week are ready in the steps on the left.",
-    "at": "2026-12-06T16:35:03.000Z",
-    "step": "launch",
-    "mode": "text"
    }
   ],
   "creatorName": null,
   "completed": [
-   "about",
-   "people",
-   "product",
-   "build"
+   "about"
   ],
   "mode": "text",
   "answers": {
@@ -9733,63 +9462,9 @@
    "mean": 0.55,
    "quote": "People usually talk to me about AI engineering, AI tech, stuff like that, and hackathons are a big part of my life as well."
   },
-  "picks": [
-   {
-    "rank": 1,
-    "name": "Hackathon Winning Playbook",
-    "type": "download",
-    "price": 19,
-    "targetSegment": "Student hackers who want to win hackathons and build AI projects",
-    "timeToFirstDollarDays": 17.8,
-    "pFirstSale": 0.8896,
-    "expectedRevenue30d": 510.06,
-    "creatorHours": 12,
-    "why": [
-     "About 12 hours to make (16.8 days at your 5 hours a week), and the model expects the first sale by launch day 1. 89% chance of at least one sale in 30 days.",
-     "Priced at $19: the price effect is capped at x1.5 (it would be x2.13). Stan's averages do not go this low, so a cheaper price is not assumed to convert better.",
-     "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data. You said: \"People usually talk to me about AI engineering, AI tech, stuff like that, and hackathons are a big part of my life as well.\""
-    ]
-   },
-   {
-    "rank": 2,
-    "name": "Hackathon Team & Idea Kit",
-    "type": "download",
-    "price": 9,
-    "targetSegment": "Student hackers who want to win hackathons and build AI projects",
-    "timeToFirstDollarDays": 8,
-    "pFirstSale": 0.8886,
-    "expectedRevenue30d": 251.25,
-    "creatorHours": 5,
-    "why": [
-     "About 5 hours to make (7 days at your 5 hours a week), and the model expects the first sale by launch day 1. 89% chance of at least one sale in 30 days.",
-     "Priced at $9: the price effect is capped at x1.5 (it would be x3.34). Stan's averages do not go this low, so a cheaper price is not assumed to convert better.",
-     "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data. You said: \"I've grown to 2,000 followers with less than an hour a week, plus generated like 500,000-600,000 impressions over the summer.\""
-    ]
-   },
-   {
-    "rank": 3,
-    "name": "AI Engineer Internship Roadmap",
-    "type": "download",
-    "price": 15,
-    "targetSegment": "Aspiring AI engineers who want to ship with agents and AI tools",
-    "timeToFirstDollarDays": 17.8,
-    "pFirstSale": 0.8314,
-    "expectedRevenue30d": 241.39,
-    "creatorHours": 12,
-    "why": [
-     "About 12 hours to make (16.8 days at your 5 hours a week), and the model expects the first sale by launch day 1. 83% chance of at least one sale in 30 days.",
-     "Priced at $15: the price effect is capped at x1.5 (it would be x2.45). Stan's averages do not go this low, so a cheaper price is not assumed to convert better.",
-     "Format demand: downloads sold 2,200,000 units on Stan in 2025, above the average of the formats with data. You said: \"I learned how to ship AI engineering.\""
-    ]
-   }
-  ],
-  "chosen": {
-   "rank": 1,
-   "name": "Hackathon Winning Playbook"
-  },
-  "card": {
-   "type": "outline"
-  },
+  "picks": [],
+  "chosen": null,
+  "card": null,
   "updatedAt": "2026-12-06T16:35:03.351Z"
  },
  "forms": [
@@ -9901,7 +9576,7 @@
    "opens": 0,
    "responses": [
     {
-     "tie": "follower",
+     "tie": "close",
      "help_with": "",
      "would_buy": "yes",
      "price": null,
@@ -9937,7 +9612,7 @@
      "created_at": "2026-12-06T17:32:06.784Z"
     },
     {
-     "tie": "follower",
+     "tie": "close",
      "help_with": "",
      "would_buy": "yes",
      "price": null,
@@ -9973,7 +9648,7 @@
      "created_at": "2026-12-06T17:32:06.794Z"
     },
     {
-     "tie": "follower",
+     "tie": "friend",
      "help_with": "",
      "would_buy": "yes",
      "price": null,
@@ -10009,7 +9684,7 @@
      "created_at": "2026-12-06T17:32:06.803Z"
     },
     {
-     "tie": "follower",
+     "tie": "friend",
      "help_with": "",
      "would_buy": "yes",
      "price": null,
@@ -10045,7 +9720,7 @@
      "created_at": "2026-12-06T17:32:06.811Z"
     },
     {
-     "tie": "follower",
+     "tie": "friend",
      "help_with": "",
      "would_buy": "maybe",
      "price": null,
@@ -10081,7 +9756,7 @@
      "created_at": "2026-12-06T17:32:06.819Z"
     },
     {
-     "tie": "follower",
+     "tie": "acquaintance",
      "help_with": "",
      "would_buy": "yes",
      "price": null,
@@ -10117,7 +9792,7 @@
      "created_at": "2026-12-06T17:32:06.825Z"
     },
     {
-     "tie": "follower",
+     "tie": "acquaintance",
      "help_with": "",
      "would_buy": "yes",
      "price": null,
@@ -10153,7 +9828,7 @@
      "created_at": "2026-12-06T17:32:06.831Z"
     },
     {
-     "tie": "follower",
+     "tie": "acquaintance",
      "help_with": "",
      "would_buy": "maybe",
      "price": null,
