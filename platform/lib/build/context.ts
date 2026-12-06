@@ -21,10 +21,10 @@ export function creatorContext(p: ModelProfile): AssistCreator {
   };
 }
 
-/** The products in the order step 3 shows them: its top 3 first (fastest first dollar), then the rest by model rank. */
+/** The products for build, launch and track: the one the creator chose on step 3 first, then the model's order. */
 export function rankedTickets(p: ModelProfile): Ticket[] {
-  const top = (p.model_run?.top3 ?? []).map((t) => t.name);
-  const at = (t: Ticket) => (top.includes(t.name) ? top.indexOf(t.name) : top.length + t.rank);
+  const chosen = p.model_run?.chosen?.name;
+  const at = (t: Ticket) => (t.name === chosen ? 0 : t.rank);
   return [...(p.model_run?.result.tickets ?? [])].sort((a, b) => at(a) - at(b));
 }
 
