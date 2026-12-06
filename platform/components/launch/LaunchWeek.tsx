@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, Copy, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { buildText, creatorContext, rankedTickets } from "@/lib/build/context";
 import { formatById } from "@/lib/build/formats";
 import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleChance, maybeNames, templatePlan, withLink, type IntroTarget, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
 import { AudienceBrief } from "@/components/launch/AudienceBrief";
+import { ContentPreview } from "@/components/launch/ContentPreview";
 import { LeakChain } from "@/components/launch/Leaks";
 import type { LaunchWriteRequest, LaunchWriteResponse } from "@/lib/launch/write.server";
 import { money, pct } from "@/lib/model/format";
@@ -296,12 +297,15 @@ function Day({ day, plan, ticket, setPlan }: { day: number; plan: LaunchPlan; ti
 
 function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan; onChange: (patch: Partial<LaunchTask>) => void }) {
   const makeReq = useWriteRequest();
-  const [copied, setCopied] = useState(false);
+  const { profile } = useProfile();
+  const [editText, setEditText] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [versions, setVersions] = useState<string[] | null>(null);
   const [picked, setPicked] = useState(0);
   const kind = { prep: "To do", dm: "Direct message", intro: "Intro request", post: "Post", story: "Story", followup: "Follow-up" }[task.kind];
+  const name = profile.creator?.name || "You";
+  const handle = profile.socials?.find((x) => x.platform === "instagram")?.handle || name.toLowerCase().replace(/[^a-z0-9]/g, "") || "you";
 
   async function suggest() {
     setBusy(true);
@@ -390,29 +394,23 @@ function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan
             </div>
           ) : (
             <>
-              <textarea
-                value={task.copy}
-                onChange={(e) => onChange({ copy: e.target.value })}
-                aria-label={`${task.title}: text`}
-                className="field-sizing-content block min-h-[84px] w-full resize-none bg-transparent px-4 py-3 text-[14px] leading-6 outline-none focus:bg-sidebar focus-visible:outline-none"
-              />
-              <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(withLink(task.copy, plan.link));
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  }}
-                  className="btn btn-secondary btn-sm"
-                >
-                  {copied ? <Check className="size-3.5" strokeWidth={2.5} /> : <Copy className="size-3.5" strokeWidth={2.25} />}
-                  {copied ? "Copied" : "Copy"}
+              {editText ? (
+                <textarea
+                  value={task.copy}
+                  onChange={(e) => onChange({ copy: e.target.value })}
+                  aria-label={`${task.title}: text`}
+                  className="field-sizing-content block min-h-[84px] w-full resize-none bg-sidebar px-4 py-3 font-mono text-[13px] leading-6 outline-none focus-visible:outline-none"
+                />
+              ) : (
+                <ContentPreview task={task} who={{ name, handle }} onChange={(copy) => onChange({ copy })} />
+              )}
+              <div className="flex flex-wrap items-center gap-4 px-4 pt-1 pb-3">
+                <button type="button" disabled={busy} onClick={suggest} className="eyebrow inline-flex items-center gap-1.5 hover:text-ink disabled:opacity-40">
+                  {busy ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" strokeWidth={2.5} />} Other versions
                 </button>
-                <button type="button" disabled={busy} onClick={suggest} className="btn btn-secondary btn-sm">
-                  {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" strokeWidth={2.25} />} Suggestions
+                <button type="button" onClick={() => setEditText((x) => !x)} className="eyebrow hover:text-ink">
+                  {editText ? "Show preview" : "Edit the text"}
                 </button>
-                {/\[ADD:/.test(task.copy) && <span className="text-[12px] text-danger">Fill in the red parts before sending</span>}
               </div>
             </>
           )}

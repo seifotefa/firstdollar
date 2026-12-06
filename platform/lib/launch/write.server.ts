@@ -42,7 +42,7 @@ End: <the call to action>
 
 X post:
 <under 280 characters>
-- Stories (kind "story") stay one short text.
+- Stories (kind "story"): one or two short lines (under 30 words) for the AUDIENCE, then a last line "Sticker: ..." with one interactive sticker that fits (poll with two options, question, emoji slider or countdown).
 - Plain text only. Line breaks are fine. No markdown.`;
 
 function ctx(r: LaunchWriteRequest): string {

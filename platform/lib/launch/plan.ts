@@ -55,6 +55,17 @@ export const DAY_THEMES: Record<number, { title: string; why: string }> = {
   7: { title: "Last call", why: "A clear end makes people decide." },
 };
 
+/** Day, title, story text ({n}, {price}, {keyword}), and the sticker that gets people tapping. */
+const STORIES: [number, string, string, string][] = [
+  [1, "Story: it's out", "It's out. {n}, {price}. Reply {keyword} and I'll send it.", 'poll "Would this help you?" Yes / Not yet'],
+  [2, "Story: the first buyers", "The first people have it. [ADD: one thing someone said about it]", 'question "What should I add next?"'],
+  [3, "Story: a peek inside", "A peek inside {n}: [ADD: one page or screenshot to show]", 'poll "Want the full thing?" Yes / Tell me more'],
+  [4, "Story: a quick tip", "Quick tip from {n}: [ADD: one tip in a sentence]", 'question "What are you stuck on?"'],
+  [5, "Story: why I made it", "Why I made this: [ADD: the moment you realised people needed it]", 'emoji slider "How much does this hit home?"'],
+  [6, "Story: your questions", "You asked, I answered. [ADD: the question people keep asking]", 'question "Ask me anything about it"'],
+  [7, "Story: last call", "Last day of launch week. Reply {keyword} today and I'll send it.", 'countdown "Launch week ends"'],
+];
+
 /** The model's warm network split, with sensible fallbacks. */
 function network(p: ModelProfile) {
   const wn = p.model_run?.result.warm_network as { reachable_contacts?: number; close_contacts?: number; acquaintance_contacts?: number } | null | undefined;
@@ -79,6 +90,7 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
   // No store link: people get it by replying, or by DMing one word from the product's name.
   const keyword = (n.split(/\s+/).reverse().find((w) => /^[a-z]{3,}$/i.test(w)) ?? "INFO").toUpperCase();
   const dmMe = `DM me "${keyword}" and I'll send it.`;
+  const postTo = followers > 0 ? plural(followers, "follower") : "Your story, LinkedIn or group chats";
   const maybes = maybeNames(p);
   let i = 0;
   const task = (day: number, kind: TaskKind, title: string, copy = "", who?: string): LaunchTask => ({ id: `t${i++}`, day, kind, title, who, copy, done: false });
@@ -112,11 +124,15 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
       `Hey [name]! I just finished something I've been working on: ${n}. [ADD: one line on what it helps with]. It's ${price}. You're one of the first people I'm telling, so if you want it, just reply and I'll send it over.\n\nAnd if it's not for you, would you know someone it'd help?`,
       plural(close, "close contact"),
     ),
-    ...(followers > 0
-      ? [task(1, "post", "Announce it on your main account", `It's live: ${n}.\n\n[ADD: the problem it solves, in your words]\n\nInside: [ADD: the 3 things they get]\n\n${price}. ${dmMe}`, plural(followers, "follower"))]
-      : [task(1, "story", "Post it where your friends will see it", `I made something: ${n}. [ADD: who it's for]. ${price}. Reply if you want it.`, "Your story, LinkedIn or group chats")]),
+    task(1, "post", "Announce it", `It's live: ${n}.\n\n[ADD: the problem it solves, in your words]\n\nInside: [ADD: the 3 things they get]\n\n${price}. ${dmMe}`, postTo),
+    task(2, "post", "Share the first reaction", `[ADD: the first reaction or question you got about it]\n\nThat's exactly why I made ${n}. ${dmMe}`, postTo),
+    task(4, "post", "Teach one thing from it", `One thing most ${forWho} get wrong: [ADD: the mistake]\n\nDo this instead: [ADD: the fix, straight from the product]\n\nThe rest is in ${n}. ${dmMe}`, postTo),
+    // A story every day: low effort, and it keeps the launch in front of people between posts.
+    ...STORIES.map(([day, title, line, sticker]) =>
+      task(day, "story", title, `${line.replaceAll("{n}", n).replaceAll("{price}", price).replaceAll("{keyword}", keyword)}\nSticker: ${sticker}`, "Your story"),
+    ),
     task(2, "followup", "Reply to everyone who answered, thank anyone who bought", `Thank you so much for grabbing ${n}! If anything's unclear, just reply here. I'd really like to hear what you think after you've tried it.`, "Everyone who replied"),
-    task(3, "post", "Show what's inside", `Here's a look inside ${n}: [ADD: one page or tip from the product, word for word]\n\nWant the whole thing? ${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
+    task(3, "post", "Show what's inside", `Here's a look inside ${n}: [ADD: one page or tip from the product, word for word]\n\nWant the whole thing? ${dmMe}`, postTo),
     ...(rest > 0 ? [task(3, "dm", "Message the rest of your list", `Hey [name], quick one: I just launched ${n}. [ADD: one line on what it helps with]. Thought of you because [ADD: why them]. Want me to send it over?`, plural(rest, "contact"))] : []),
     ...(acq > 0
       ? [
@@ -130,9 +146,9 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
         ]
       : []),
     task(4, "followup", "Ask your first buyers for one line you can share", `Hey [name], has ${n} been useful so far? If you've got 30 seconds, one sentence on what you liked would help me a lot (I'd share it with your first name only, if that's OK).`, "First buyers"),
-    task(5, "post", "Why you made it", `Why I made ${n}: [ADD: the moment you realised people needed this]\n\n${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
-    task(6, "post", "Answer the question people keep asking", `"[ADD: the question people ask about it]"\n\n[ADD: your honest answer]\n\n${n}: ${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
-    task(7, "post", "Last call", `Last day of launch week for ${n}. [ADD: what changes after today, e.g. the price goes up or the bonus goes away]\n\n${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
+    task(5, "post", "Why you made it", `Why I made ${n}: [ADD: the moment you realised people needed this]\n\n${dmMe}`, postTo),
+    task(6, "post", "Answer the question people keep asking", `"[ADD: the question people ask about it]"\n\n[ADD: your honest answer]\n\n${n}: ${dmMe}`, postTo),
+    task(7, "post", "Last call", `Last day of launch week for ${n}. [ADD: what changes after today, e.g. the price goes up or the bonus goes away]\n\n${dmMe}`, postTo),
     task(
       7,
       "followup",
