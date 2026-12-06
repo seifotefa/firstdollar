@@ -271,3 +271,34 @@ export async function getOwnerView(
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   return { opens: form.opens, responses: form.responses, questions: publicForm(form).questions };
 }
+
+/** Every stored form in a creator's tree (their form and each hop passed on), for the demo snapshot. */
+export async function exportTree(formId: string, secret: string): Promise<StoredForm[] | null> {
+  const root = await read(formId);
+  if (!root) return null;
+  const a = Buffer.from(root.secret);
+  const b = Buffer.from(secret);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const out: StoredForm[] = [];
+  const walk = async (form: StoredForm) => {
+    out.push(form);
+    for (const p of form.passes ?? []) {
+      const child = await read(p.form_id);
+      if (child) await walk(child);
+    }
+  };
+  await walk(root);
+  return out;
+}
+
+/** Writes snapshot forms back as they were (same ids and secrets), replacing any copy already here. */
+export async function importForms(forms: unknown[]): Promise<number> {
+  let n = 0;
+  for (const f of forms) {
+    const form = f as StoredForm;
+    if (!form || typeof form.id !== "string" || !isId(form.id) || typeof form.secret !== "string") continue;
+    await serial(() => write({ ...form, responses: form.responses ?? [], opens: form.opens ?? 0 }));
+    n++;
+  }
+  return n;
+}

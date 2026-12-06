@@ -6,8 +6,11 @@
  * file makes the call itself through the same local `claude -p` backend ai
  * uses by default (LLM_BACKEND=claude-code), with the same isolation flags.
  * When ai's function lands, `assist()` below becomes a one-line call to it.
+ * Deployed (LLM_BACKEND=api, no claude CLI): the Anthropic API, or any
+ * Anthropic-compatible endpoint set by ANTHROPIC_BASE_URL (OpenRouter on Railway).
  */
 
+import Anthropic from "@anthropic-ai/sdk";
 import { spawn } from "node:child_process";
 import os from "node:os";
 import { TWO_VERSIONS, type AssistRequest, type AssistResponse } from "./assist";
@@ -169,8 +172,31 @@ export async function assist(req: AssistRequest): Promise<AssistResponse | null>
   }
 }
 
-/** One structured call through the local Claude Code CLI, isolated like ai's backend. */
+let apiClient: Anthropic | null = null;
+
+/** The same call through the API: the schema becomes a forced tool. */
+async function viaApi({ model, prompt, schema, system }: { model: string; prompt: string; schema: Record<string, unknown>; system: string }): Promise<unknown> {
+  apiClient ??= new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 1 });
+  try {
+    const msg = await apiClient.messages.create({
+      model,
+      max_tokens: 8000,
+      system,
+      tools: [{ name: "respond", description: "Give the answer.", input_schema: schema as Anthropic.Tool.InputSchema }],
+      tool_choice: { type: "tool", name: "respond" },
+      messages: [{ role: "user", content: prompt }],
+    });
+    const call = msg.content.find((b) => b.type === "tool_use");
+    return call && call.type === "tool_use" ? call.input : null;
+  } catch (err) {
+    console.warn("[build/assist] API call failed:", err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : (err as Error).message);
+    return null;
+  }
+}
+
+/** One structured call: the local Claude Code CLI, isolated like ai's backend, or the API when deployed. */
 export function claude({ model, prompt, schema, system = SYSTEM }: { model: string; prompt: string; schema: Record<string, unknown>; system?: string }): Promise<unknown> {
+  if (process.env.LLM_BACKEND === "api") return viaApi({ model, prompt, schema, system });
   const args = [
     "-p",
     "--output-format", "json",

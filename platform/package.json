@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@firstdollar/ai": "*",
     "@firstdollar/contracts": "*",
     "@firstdollar/data": "*",

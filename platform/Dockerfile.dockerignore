@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.next-alt
+**/.env*
+**/.data
+**/.cache
+**/.store
+**/__pycache__
+.venv
+.git
+.agent-inbox
+validation/data
+model/examples/raw
