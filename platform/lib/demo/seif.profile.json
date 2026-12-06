@@ -1,0 +1,788 @@
+{
+  "schema_version": 2,
+  "fictional": false,
+  "note": "Seif Otefa's real profile, from public sources: seifotefa.com, github.com/seifotefa and instagram.com/seifoai (pulled 2026-12-05). Warm-network numbers are his own estimate.",
+  "as_of": "2026-12-05",
+  "creator": {
+    "name": "Seif Otefa",
+    "handle": "seifoai",
+    "occupation": "CS student at McMaster, Member of Technical Staff at Backboard",
+    "bio": "Engineer and creator. Teaching you how to build with AI."
+  },
+  "interview": {
+    "work": "I'm a third-year Computer Science student at McMaster and Member of Technical Staff at Backboard, where I'm building Backboard Studio and launching the ambassador program. I'm an incoming Quality Engineer at TD. Before that I was a product manager intern at MoVA Realities, a software engineer intern at Ludera, and a robotics instructor at Obotz Robotics.",
+    "what_people_ask_me": "How to win a hackathon, how I'd apply for internships, and how to build real things with AI. Those are the topics of my posts that get the most views and comments.",
+    "credibility": "I've won 6 hackathons, including DeltaHacks 12 with Frontline, which took Best Use of Presage SDK. I placed first in consulting at MEC 2026 and represented McMaster at the Ontario Engineering Competition. I taught CS106A to 15+ students as a Stanford Code in Place section leader.",
+    "life_story": "I build in public. I vlog hackathons from setup to demo, post event recaps, and explain AI news on Instagram, where about 2,000 people follow me. Building in public changed my life.",
+    "skills": "I take an idea to a working, demoed product in a weekend: GTA: THE 6, Frontline, Notipply, Notchii. I build with AI agents and memory, and I explain tech on camera so non-engineers get it.",
+    "platforms": "Instagram @seifoai for reels and posts, about once a week. Also LinkedIn, GitHub and my site seifotefa.com.",
+    "goal": "Make my first dollar teaching students how to build with AI and win hackathons, from what I already post about."
+  },
+  "experience": [
+    {
+      "title": "Member of Technical Staff, Backboard",
+      "topic": "AI startups",
+      "start_year": 2026,
+      "end_year": null,
+      "job_zone": 3,
+      "verification": "linked",
+      "outcomes": [
+        "Building Backboard Studio",
+        "Launched the ambassador program"
+      ],
+      "notes": "seifotefa.com"
+    },
+    {
+      "title": "Hackathon builder",
+      "topic": "hackathons",
+      "start_year": 2025,
+      "end_year": null,
+      "job_zone": 3,
+      "verification": "linked",
+      "outcomes": [
+        {
+          "text": "hackathons won",
+          "count": 6
+        }
+      ],
+      "notes": "Frontline (DeltaHacks 12, Best Use of Presage SDK), GTA: THE 6, Notipply. github.com/seifotefa"
+    },
+    {
+      "title": "Section leader, Stanford Code in Place (CS106A)",
+      "topic": "teaching programming",
+      "start_year": 2025,
+      "end_year": 2025,
+      "job_zone": 3,
+      "verification": "linked",
+      "outcomes": [
+        {
+          "text": "students taught",
+          "count": 15
+        }
+      ],
+      "notes": "seifotefa.com/blog/cip2025"
+    },
+    {
+      "title": "Creator, @seifoai",
+      "topic": "AI and building in public",
+      "start_year": 2026,
+      "end_year": null,
+      "job_zone": 2,
+      "verification": "linked",
+      "outcomes": [
+        {
+          "text": "followers",
+          "count": 1971
+        }
+      ],
+      "notes": "Instagram, pulled 2026-12-05"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Shipping a demoed product in a weekend",
+      "proficiency": 4,
+      "evidence_quote": "I take an idea to a working, demoed product in a weekend"
+    },
+    {
+      "name": "Winning hackathons",
+      "proficiency": 4,
+      "evidence_quote": "I've won 6 hackathons"
+    },
+    {
+      "name": "Building with AI agents",
+      "proficiency": 4,
+      "evidence_quote": "I build with AI agents and memory"
+    },
+    {
+      "name": "Teaching programming",
+      "proficiency": 3,
+      "evidence_quote": "I taught CS106A to 15+ students as a Stanford Code in Place section leader."
+    },
+    {
+      "name": "Explaining tech on camera",
+      "proficiency": 3,
+      "evidence_quote": "I explain tech on camera so non-engineers get it."
+    }
+  ],
+  "story": {
+    "challenges": [],
+    "transformation": {
+      "from": "Student shipping side projects alone",
+      "to": "Building in public with about 2,000 followers and a startup role"
+    },
+    "evidence_quotes": [
+      "Building in public changed my life."
+    ]
+  },
+  "interests": [
+    "AI agents",
+    "Hackathons",
+    "Building in public",
+    "Startups",
+    "Mac apps",
+    "Soccer analytics"
+  ],
+  "existing_products": [],
+  "constraints": {
+    "hours_per_week": 5,
+    "calls": true,
+    "income_target": null
+  },
+  "audience": {
+    "platform": "instagram",
+    "followers": 1971,
+    "avg_views_per_post": 48402,
+    "posts_last_90_days": 23,
+    "engagement_rate": 0.303928,
+    "posts": [
+      {
+        "date": "2026-12-05",
+        "label": "Stan HackAI Hackathon [Build in Public Vlog, Part 2: Day 1]",
+        "views": 869,
+        "likes": 24,
+        "comments": 2,
+        "sponsored": false,
+        "tags": [
+          "immature"
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "label": "Stan HackAI Hackathon [Build in Public Vlog, Part 1: Setup and Ideation]",
+        "views": 811,
+        "likes": 22,
+        "comments": 2,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-11-21",
+        "label": "@backboard.io event recap from our collab with Deltahacks at McMaster!",
+        "views": 1780,
+        "likes": 28,
+        "comments": 2,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-11-04",
+        "label": "We built GTA: Toronto!",
+        "views": 218,
+        "likes": 1,
+        "comments": 1,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-11-03",
+        "label": "Rockstar gave us Vice City for GTA 6. So we rebuilt GTA and brought it to the 6.",
+        "views": 2814,
+        "likes": 56,
+        "comments": 10,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-10-20",
+        "label": "YC visits UoFT!",
+        "views": 1606,
+        "likes": 14,
+        "comments": 1,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-10-19",
+        "label": "YCombinator visited UofT campus today to give a talk about startups!",
+        "views": 8920,
+        "likes": 189,
+        "comments": 8,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-10-19",
+        "label": "You’re not burnt out you just need to touch grass",
+        "views": 191,
+        "likes": 2,
+        "comments": 0,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-10-19",
+        "label": "Every AI agent can now do things in the real world, not just talk about it. 🏔️",
+        "views": 1955,
+        "likes": 48,
+        "comments": 20,
+        "sponsored": true,
+        "tags": []
+      },
+      {
+        "date": "2026-10-19",
+        "label": "My trip to blue mountain to wrap up reading week",
+        "views": 214,
+        "likes": 1,
+        "comments": 0,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-09-20",
+        "label": "Hack the north went above and beyond this year 😅",
+        "views": 111625,
+        "likes": 3609,
+        "comments": 18,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-09-19",
+        "label": "Coolest thing i’ve seen at a hackathon 🔥🤯",
+        "views": 62366,
+        "likes": 620,
+        "comments": 4,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-09-18",
+        "label": "This is so crazy 🔥",
+        "views": 165528,
+        "likes": 3372,
+        "comments": 28,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-09-15",
+        "label": "Are you tired of paying hundreds of dollars on textbooks ?",
+        "views": 598,
+        "likes": 7,
+        "comments": 0,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-09-15",
+        "label": "This is definitely gonna piss some people off",
+        "views": 147861,
+        "likes": 2943,
+        "comments": 149,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-07-01",
+        "label": "I got to demo @backboard.io’s latest product, the Recursive CLI (R-CLI), a mo…",
+        "views": 195727,
+        "likes": 2159,
+        "comments": 151,
+        "sponsored": false,
+        "tags": []
+      },
+      {
+        "date": "2026-05-22",
+        "label": "Toronto Tech Week 🇨🇦is coming up with over 500 events!",
+        "views": 25766,
+        "likes": 397,
+        "comments": 336,
+        "sponsored": false,
+        "tags": []
+      }
+    ],
+    "segments": [
+      {
+        "name": "Students who want to build with AI",
+        "share": 0.55,
+        "description": "University students into hackathons, AI tools and side projects"
+      },
+      {
+        "name": "Early-career developers",
+        "share": 0.25,
+        "description": "New grads and interns trying to land and grow in tech"
+      },
+      {
+        "name": "Other",
+        "share": 0.2,
+        "description": "Everyone else"
+      }
+    ]
+  },
+  "socials": [
+    {
+      "platform": "instagram",
+      "handle": "seifoai",
+      "url": "https://www.instagram.com/seifoai",
+      "name": "Seif | AI Engineer",
+      "bio": "💻 teaching you how to build with ai\n👁️ building @joinunseen \nmy links 👇",
+      "followers": 1971,
+      "following": 47,
+      "post_count": 13,
+      "verified": false,
+      "posts": [
+        {
+          "date": "2026-12-05",
+          "label": "Stan HackAI Hackathon [Build in Public Vlog, Part 2: Day 1]",
+          "url": "https://www.instagram.com/p/DgkzccTpWY3/",
+          "views": 869,
+          "likes": 24,
+          "comments": 2,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-28",
+          "label": "Stan HackAI Hackathon [Build in Public Vlog, Part 1: Setup and Ideation]",
+          "url": "https://www.instagram.com/p/DgTF8ZHBldR/",
+          "views": 811,
+          "likes": 22,
+          "comments": 2,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-23",
+          "label": "building in public changed my life.",
+          "url": "https://www.instagram.com/p/DgGHgGYH_5c/",
+          "views": null,
+          "likes": 12,
+          "comments": 1,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-21",
+          "label": "@backboard.io event recap from our collab with Deltahacks at McMaster!",
+          "url": "https://www.instagram.com/p/DgBYTb_M69x/",
+          "views": 1780,
+          "likes": 28,
+          "comments": 2,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-10",
+          "label": "if i were applying for internships again, this is how i’d approach it.",
+          "url": "https://www.instagram.com/p/Dfk0vUlH0qI/",
+          "views": null,
+          "likes": 21,
+          "comments": 4,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-04",
+          "label": "McMaster students!",
+          "url": "https://www.instagram.com/p/DfVN0HDMA3R/",
+          "views": null,
+          "likes": 62,
+          "comments": 2,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-04",
+          "label": "We built GTA: Toronto!",
+          "url": "https://www.instagram.com/p/DfUxtGjsMfd/",
+          "views": 218,
+          "likes": 1,
+          "comments": 1,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-11-03",
+          "label": "Rockstar gave us Vice City for GTA 6. So we rebuilt GTA and brought it to the 6.",
+          "url": "https://www.instagram.com/p/DfQlQsvMXxo/",
+          "views": 2814,
+          "likes": 56,
+          "comments": 10,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-20",
+          "label": "YC visits UoFT!",
+          "url": "https://www.instagram.com/p/DeurXalBr1t/",
+          "views": 1606,
+          "likes": 14,
+          "comments": 1,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-19",
+          "label": "YCombinator visited UofT campus today to give a talk about startups!",
+          "url": "https://www.instagram.com/p/DesVZODsieh/",
+          "views": 8920,
+          "likes": 189,
+          "comments": 8,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-19",
+          "label": "You’re not burnt out you just need to touch grass",
+          "url": "https://www.instagram.com/p/DesIpjUsOim/",
+          "views": 191,
+          "likes": 2,
+          "comments": 0,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-19",
+          "label": "Every AI agent can now do things in the real world, not just talk about it. 🏔️",
+          "url": "https://www.instagram.com/p/DerxUOMB4hb/",
+          "views": 1955,
+          "likes": 48,
+          "comments": 20,
+          "shares": null,
+          "reposts": null,
+          "sponsored": true,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-19",
+          "label": "My trip to blue mountain to wrap up reading week",
+          "url": "https://www.instagram.com/p/Der9iIZhzML/",
+          "views": 214,
+          "likes": 1,
+          "comments": 0,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-16",
+          "label": "Nine years after it was promised, Teslas roadster just showed up, and it lite…",
+          "url": "https://www.instagram.com/p/DeidfSMjFTa/",
+          "views": null,
+          "likes": 14,
+          "comments": 1,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-12",
+          "label": "Meta spent billions rebuilding its AI division. Now we’re seeing why.",
+          "url": "https://www.instagram.com/p/DeaACrsFNZp/",
+          "views": null,
+          "likes": 10,
+          "comments": 0,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-10",
+          "label": "AI is moving from generating answers to making decisions.",
+          "url": "https://www.instagram.com/p/DeUv8YklAT5/",
+          "views": null,
+          "likes": 8,
+          "comments": 0,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-10-09",
+          "label": "Software is getting cheaper. Ambition is getting bigger.",
+          "url": "https://www.instagram.com/p/DeSmaBMjiHX/",
+          "views": null,
+          "likes": 11,
+          "comments": 1,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-09-20",
+          "label": "Hack the north went above and beyond this year 😅",
+          "url": "https://www.instagram.com/p/Ddfq1ZTMSqY/",
+          "views": 111625,
+          "likes": 3609,
+          "comments": 18,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-09-19",
+          "label": "Coolest thing i’ve seen at a hackathon 🔥🤯",
+          "url": "https://www.instagram.com/p/DddLkextX2H/",
+          "views": 62366,
+          "likes": 620,
+          "comments": 4,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-09-18",
+          "label": "This is so crazy 🔥",
+          "url": "https://www.instagram.com/p/DdcknIlM8Zn/",
+          "views": 165528,
+          "likes": 3372,
+          "comments": 28,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-09-15",
+          "label": "Are you tired of paying hundreds of dollars on textbooks ?",
+          "url": "https://www.instagram.com/p/DdUJxWkNo0r/",
+          "views": 598,
+          "likes": 7,
+          "comments": 0,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-09-15",
+          "label": "This is definitely gonna piss some people off",
+          "url": "https://www.instagram.com/p/DdUH9lsvhpI/",
+          "views": 147861,
+          "likes": 2943,
+          "comments": 149,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": false
+        },
+        {
+          "date": "2026-09-12",
+          "label": "figured it was time to make a proper introduction. my goal is to make it so y…",
+          "url": "https://www.instagram.com/p/DdMmxzClP_p/",
+          "views": null,
+          "likes": 64,
+          "comments": 10,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": true
+        },
+        {
+          "date": "2026-07-01",
+          "label": "I got to demo @backboard.io’s latest product, the Recursive CLI (R-CLI), a mo…",
+          "url": "https://www.instagram.com/p/DaQXU6nOc3l/",
+          "views": 195727,
+          "likes": 2159,
+          "comments": 151,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": true
+        },
+        {
+          "date": "2026-05-22",
+          "label": "Toronto Tech Week 🇨🇦is coming up with over 500 events!",
+          "url": "https://www.instagram.com/p/DYp8-3vBDik/",
+          "views": 25766,
+          "likes": 397,
+          "comments": 336,
+          "shares": null,
+          "reposts": null,
+          "sponsored": false,
+          "pinned": true
+        }
+      ],
+      "fetched_at": "2026-12-05T23:27:24.746Z",
+      "source": "apify"
+    }
+  ],
+  "warm_network": {
+    "known_personally_share": 0.3,
+    "reachable_contacts": 50,
+    "close_contacts": 15,
+    "acquaintance_contacts": 30,
+    "source": "creator estimate",
+    "notes": "Classmates, hackathon teammates, Backboard and McMaster contacts."
+  },
+  "reach_target": "Students going to their first hackathon who want to build with AI",
+  "candidate_products": [
+    {
+      "name": "The Hackathon Playbook",
+      "type": "download",
+      "download_kind": "guide",
+      "price": 19,
+      "target_segment": "Students who want to build with AI",
+      "thesis": "How to pick an idea, split a team, build an AI demo and pitch it in 36 hours, from 6 wins.",
+      "fit_score": {
+        "mean": 0.8,
+        "sd": 0.15,
+        "source": "estimate: 6 wins, and hackathon posts are his most viewed"
+      },
+      "experience_relevance": [
+        {
+          "experience": "Hackathon builder",
+          "level": "same",
+          "reason": "Six wins: the playbook is what he does."
+        },
+        {
+          "experience": "Creator, @seifoai",
+          "level": "adjacent",
+          "reason": "His hackathon vlogs are his most-watched posts."
+        },
+        {
+          "experience": "Section leader, Stanford Code in Place (CS106A)",
+          "level": "adjacent",
+          "reason": "He has taught beginners before."
+        },
+        {
+          "experience": "Member of Technical Staff, Backboard",
+          "level": "unrelated",
+          "reason": "Startup work, not hackathons."
+        }
+      ]
+    },
+    {
+      "name": "Build With AI in a Weekend",
+      "type": "course",
+      "price": 39,
+      "target_segment": "Students who want to build with AI",
+      "thesis": "A short video course: one AI agent app from empty repo to deployed demo, the way he builds at hackathons.",
+      "fit_score": {
+        "mean": 0.7,
+        "sd": 0.18,
+        "source": "estimate: matches his Instagram bio and Backboard work"
+      },
+      "experience_relevance": [
+        {
+          "experience": "Hackathon builder",
+          "level": "same",
+          "reason": "Weekend AI builds are how he wins."
+        },
+        {
+          "experience": "Member of Technical Staff, Backboard",
+          "level": "adjacent",
+          "reason": "Builds AI products at Backboard."
+        },
+        {
+          "experience": "Section leader, Stanford Code in Place (CS106A)",
+          "level": "adjacent",
+          "reason": "Taught programming to beginners."
+        },
+        {
+          "experience": "Creator, @seifoai",
+          "level": "adjacent",
+          "reason": "Teaches building with AI on Instagram."
+        }
+      ]
+    },
+    {
+      "name": "The Internship Playbook",
+      "type": "download",
+      "download_kind": "guide",
+      "price": 15,
+      "target_segment": "Early-career developers",
+      "thesis": "How he'd apply for tech internships again, from four roles and his most-commented post on it.",
+      "fit_score": {
+        "mean": 0.6,
+        "sd": 0.2,
+        "source": "estimate: one post on the topic"
+      },
+      "experience_relevance": [
+        {
+          "experience": "Member of Technical Staff, Backboard",
+          "level": "adjacent",
+          "reason": "Got and does a startup role."
+        },
+        {
+          "experience": "Hackathon builder",
+          "level": "adjacent",
+          "reason": "Wins help applications, not the topic itself."
+        },
+        {
+          "experience": "Section leader, Stanford Code in Place (CS106A)",
+          "level": "unrelated",
+          "reason": "Teaching, not recruiting."
+        },
+        {
+          "experience": "Creator, @seifoai",
+          "level": "adjacent",
+          "reason": "His internship post is his most-commented."
+        }
+      ]
+    },
+    {
+      "name": "1:1 Project Review",
+      "type": "meeting",
+      "price": 40,
+      "target_segment": "Students who want to build with AI",
+      "thesis": "A 45-minute call on a student's project or hackathon idea, with a plan to ship it.",
+      "fit_score": {
+        "mean": 0.6,
+        "sd": 0.2,
+        "source": "estimate"
+      },
+      "experience_relevance": [
+        {
+          "experience": "Hackathon builder",
+          "level": "same",
+          "reason": "Reviewing a build is judging a hackathon project."
+        },
+        {
+          "experience": "Section leader, Stanford Code in Place (CS106A)",
+          "level": "same",
+          "reason": "Section leaders review students' code."
+        },
+        {
+          "experience": "Member of Technical Staff, Backboard",
+          "level": "adjacent",
+          "reason": "Ships product at a startup."
+        },
+        {
+          "experience": "Creator, @seifoai",
+          "level": "unrelated",
+          "reason": "Content, not reviews."
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "creator": "seifotefa.com and instagram.com/seifoai, 2026-12-05",
+    "interview": "written from seifotefa.com and his Instagram post titles; edit on the Profile page",
+    "experience": "seifotefa.com, github.com/seifotefa",
+    "audience": "Instagram pull (Apify), 2026-12-05",
+    "audience.segments": "estimate from post topics",
+    "warm_network": "creator estimate",
+    "candidate_products": "estimates, not yet judged by ai-agent"
+  }
+}

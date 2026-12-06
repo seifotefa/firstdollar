@@ -66,6 +66,21 @@ const STORIES: [number, string, string, string][] = [
   [7, "Story: last call", "Last day of launch week. Reply {keyword} today and I'll send it.", 'countdown "Launch week ends"'],
 ];
 
+export type Doubt = "work" | "price" | "fit";
+
+/**
+ * What people a hop out said they'd need to believe before buying (the
+ * "reaction" question on forwarded forms). The most common doubt sets the
+ * day 3 and day 6 posts. Null until at least one stranger answered it.
+ */
+export function topDoubt(p: ModelProfile): { doubt: Doubt; n: number; of: number } | null {
+  const picks = (p.ask?.network ?? []).filter((n) => n.degree >= 2).map((n) => n.reaction).filter((r): r is Doubt => r === "work" || r === "price" || r === "fit");
+  if (!picks.length) return null;
+  const counts = (["work", "price", "fit"] as const).map((d) => ({ doubt: d, n: picks.filter((x) => x === d).length }));
+  const best = counts.sort((a, b) => b.n - a.n)[0]!;
+  return { ...best, of: picks.length };
+}
+
 /** The model's warm network split, with sensible fallbacks. */
 function network(p: ModelProfile) {
   const wn = p.model_run?.result.warm_network as { reachable_contacts?: number; close_contacts?: number; acquaintance_contacts?: number } | null | undefined;
@@ -92,6 +107,8 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
   const dmMe = `DM me "${keyword}" and I'll send it.`;
   const postTo = followers > 0 ? plural(followers, "follower") : "Your story, LinkedIn or group chats";
   const maybes = maybeNames(p);
+  const doubt = topDoubt(p);
+  const heard = doubt ? `${doubt.n} of ${doubt.of} people who don't know you` : "";
   let i = 0;
   const task = (day: number, kind: TaskKind, title: string, copy = "", who?: string): LaunchTask => ({ id: `t${i++}`, day, kind, title, who, copy, done: false });
 
@@ -132,7 +149,9 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
       task(day, "story", title, `${line.replaceAll("{n}", n).replaceAll("{price}", price).replaceAll("{keyword}", keyword)}\nSticker: ${sticker}`, "Your story"),
     ),
     task(2, "followup", "Reply to everyone who answered, thank anyone who bought", `Thank you so much for grabbing ${n}! If anything's unclear, just reply here. I'd really like to hear what you think after you've tried it.`, "Everyone who replied"),
-    task(3, "post", "Show what's inside", `Here's a look inside ${n}: [ADD: one page or tip from the product, word for word]\n\nWant the whole thing? ${dmMe}`, postTo),
+    doubt?.doubt === "work"
+      ? task(3, "post", `Show the work is real (${heard} needed that first)`, `Here's what I actually built, before anyone asks: [ADD: the result, project or numbers behind ${n}]\n\nAnd one page from inside: [ADD: one page or tip, word for word]\n\n${dmMe}`, postTo)
+      : task(3, "post", "Show what's inside", `Here's a look inside ${n}: [ADD: one page or tip from the product, word for word]\n\nWant the whole thing? ${dmMe}`, postTo),
     ...(rest > 0 ? [task(3, "dm", "Message the rest of your list", `Hey [name], quick one: I just launched ${n}. [ADD: one line on what it helps with]. Thought of you because [ADD: why them]. Want me to send it over?`, plural(rest, "contact"))] : []),
     ...(acq > 0
       ? [
@@ -147,7 +166,11 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
       : []),
     task(4, "followup", "Ask your first buyers for one line you can share", `Hey [name], has ${n} been useful so far? If you've got 30 seconds, one sentence on what you liked would help me a lot (I'd share it with your first name only, if that's OK).`, "First buyers"),
     task(5, "post", "Why you made it", `Why I made ${n}: [ADD: the moment you realised people needed this]\n\n${dmMe}`, postTo),
-    task(6, "post", "Answer the question people keep asking", `"[ADD: the question people ask about it]"\n\n[ADD: your honest answer]\n\n${n}: ${dmMe}`, postTo),
+    doubt?.doubt === "price"
+      ? task(6, "post", `Answer the price (${heard} weren't sure it's fair)`, `"Is ${n} worth ${price}?"\n\n[ADD: what it saves someone, in time or money, next to the price]\n\n[ADD: what you'd pay elsewhere for the same thing]\n\n${dmMe}`, postTo)
+      : doubt?.doubt === "fit"
+        ? task(6, "post", `Say exactly who it's for (${heard} weren't sure it's for them)`, `${n} is for ${forWho}. [ADD: two signs it's for you]\n\nIt's not for [ADD: who should skip it].\n\n${dmMe}`, postTo)
+        : task(6, "post", "Answer the question people keep asking", `"[ADD: the question people ask about it]"\n\n[ADD: your honest answer]\n\n${n}: ${dmMe}`, postTo),
     task(7, "post", "Last call", `Last day of launch week for ${n}. [ADD: what changes after today, e.g. the price goes up or the bonus goes away]\n\n${dmMe}`, postTo),
     task(
       7,

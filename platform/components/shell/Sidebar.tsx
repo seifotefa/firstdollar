@@ -61,6 +61,7 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto space-y-2 p-3">
+        <ProfileRow active={pathname === "/profile"} name={ready ? (profile.creator?.name ?? "") : ""} />
         {ready && demo && (
           <div className="cut-sm bg-ink p-3.5 text-[12px] leading-relaxed text-white/70">
             <span className="eyebrow mb-1 block text-white">Demo persona</span>
@@ -140,6 +141,26 @@ function StepRow({
   return (
     <Link href={href} aria-current={active ? "step" : undefined}>
       {body}
+    </Link>
+  );
+}
+
+/** Not a step: the creator's profile, open any time. */
+function ProfileRow({ active, name }: { active: boolean; name: string }) {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return (
+    <Link
+      href="/profile"
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${active ? "cut-sm bg-ink text-white" : "hover:bg-hover"}`}
+    >
+      <span className={`cut-xs grid size-7 shrink-0 place-items-center text-[12px] font-bold ${active ? "bg-white text-ink" : "bg-ink text-white"}`}>
+        {(first[0] ?? "?").toUpperCase()}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-[14px] leading-5 font-semibold">{first ? `${first}'s profile` : "Your profile"}</span>
+        <span className={`block truncate text-[12px] leading-4 ${active ? "text-white/60" : "text-muted"}`}>Facts, accounts, résumé</span>
+      </span>
     </Link>
   );
 }

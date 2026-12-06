@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Composer } from "@/components/chat/Composer";
 import { Message, Typing } from "@/components/chat/Message";
 import marcus from "@/lib/demo/marcus.profile.json";
+import seif from "@/lib/demo/seif.profile.json";
 import { INTRO, OUTRO, QUESTIONS, choiceLabel, demoAnswers } from "@/lib/onboarding/interview";
 import { nextStep } from "@/lib/pathway";
 import { useProfile, type ChatMessage } from "@/lib/profile/store";
@@ -126,6 +127,13 @@ export function AboutYou() {
     setDemo(true);
   }
 
+  /** Seif's real profile (public sources). Keeps any form, build and launch plan already here. */
+  function loadSeif() {
+    const keep = { ask: profile.ask, build: profile.build, launch: profile.launch };
+    replaceProfile({ ...(structuredClone(seif) as ModelProfile), ...keep, model_run: null }, false);
+    completeStep("about");
+  }
+
   function next() {
     completeStep("about");
     router.push(nextStep("about")!.href);
@@ -139,10 +147,15 @@ export function AboutYou() {
         title="About you"
         actions={
           demoAllowed && (
-            <button type="button" onClick={playDemo} disabled={demo} className="btn btn-secondary btn-sm">
-              <Play className="size-3" strokeWidth={2} fill="currentColor" />
-              {demo ? "Playing demo…" : "Play demo as Marcus"}
-            </button>
+            <>
+              <button type="button" onClick={loadSeif} className="btn btn-secondary btn-sm">
+                Load Seif
+              </button>
+              <button type="button" onClick={playDemo} disabled={demo} className="btn btn-secondary btn-sm">
+                <Play className="size-3" strokeWidth={2} fill="currentColor" />
+                {demo ? "Playing demo…" : "Play demo as Marcus"}
+              </button>
+            </>
           )
         }
       />

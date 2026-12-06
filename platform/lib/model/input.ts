@@ -5,7 +5,7 @@
  * Also lists each input and where it came from, for the screen to show.
  */
 
-import { formFit, toWarmNetwork, summarise } from "@/lib/ask/form";
+import { fitTallies, formFit, toWarmNetwork, summarise } from "@/lib/ask/form";
 import type { CandidateProduct, ModelProfile } from "@/lib/profile/types";
 import { primarySocial, socialStats, toAudience } from "@/lib/socials/audience";
 import { PLATFORM_META } from "@/lib/socials/types";
@@ -20,7 +20,7 @@ export const PRODUCT_TYPES = [
 ] as const;
 
 /** Fields the platform keeps on the profile that the model doesn't read. */
-const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch", "reach_target", "audience_brief"] as const;
+const PLATFORM_ONLY = ["socials", "resume", "ask", "product_ideas", "model_run", "build", "launch", "reach_target", "launch_referral", "facts", "audience_brief"] as const;
 
 export type InputLine = { label: string; value: string; source: string };
 
@@ -55,10 +55,11 @@ export function buildModelInput(p: ModelProfile): ModelInput {
   if (posts) lines.push({ label: "Recent posts", value: `${posts} with views`, source: real.length ? "Pulled from your account" : "Your profile" });
 
   // Warm network: the form when there is one, else what the profile already has.
+  // The creator's own count wins; else the interview's number, so making a form never shrinks it.
   const responses = p.ask?.responses ?? [];
   const typical = primary ? socialStats(primary).median_views : (a.avg_views_per_post ?? null);
   const hops = p.ask?.network ?? [];
-  const warm = p.ask ? toWarmNetwork(responses, p.ask.reachable_contacts, typical, hops) : null;
+  const warm = p.ask ? toWarmNetwork(responses, p.ask.reachable_contacts ?? p.warm_network?.reachable_contacts, typical, hops, p.launch_referral ?? null) : null;
   if (warm) out.warm_network = warm;
   const wn = out.warm_network as ModelProfile["warm_network"];
   if (wn) {
@@ -66,6 +67,14 @@ export function buildModelInput(p: ModelProfile): ModelInput {
       label: "People you can message",
       value: `${wn.reachable_contacts}, ${Math.round(wn.known_personally_share * 100)}% of reach knows you${hops.filter((n) => n.degree >= 2).length ? `, ${hops.filter((n) => n.degree >= 2).length} a hop out` : ""}`,
       source: warm ? (responses.length ? "Your number + the form" : "Your number") : "Your profile",
+    });
+  }
+  if (warm?.referral) {
+    const chain = hops.filter((n) => n.degree >= 2 && !n.contact).length;
+    lines.push({
+      label: "Referral chain",
+      value: `${warm.referral.opted_in_contacts} opted in to hear at launch${chain ? `, ${chain} reached only through someone else` : ""}${warm.referral_observed ? `, ${warm.referral_observed.length} hop${warm.referral_observed.length === 1 ? "" : "s"} observed` : ""}`,
+      source: warm.referral_observed ? "Your people + Track it" : "Your people",
     });
   }
   if (responses.length) {
@@ -89,12 +98,12 @@ export function buildModelInput(p: ModelProfile): ModelInput {
   // Products: the profile's own candidates (demo, or ai-agent later), else the creator's ideas.
   const base = (p.candidate_products?.length ? p.candidate_products : ideasToCandidates(p)) ?? [];
   // The form's "would you pay for this?" answers move each idea's fit.
-  const askSummary = summarise(responses);
+  const tally = fitTallies(responses, hops);
   let adjusted = 0;
   const candidates = base.map((c) => {
     const f = c.fit_score as { mean?: number; sd?: number } | number | undefined;
     const prior = typeof f === "number" ? { mean: f, sd: 0.1 } : { mean: f?.mean ?? 0.5, sd: f?.sd ?? 0.2 };
-    const fit = formFit(askSummary, c.name, prior);
+    const fit = formFit(tally, c.name, prior);
     if (!fit) return c;
     adjusted += 1;
     return { ...c, fit_score: fit };

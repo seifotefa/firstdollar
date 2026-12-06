@@ -84,6 +84,25 @@ export type ModelResult = {
     change: number;
   } | null;
   fit_spread?: { warning?: string | null } | null;
+  /** The referral chain (model/referral.py). Null unless warm_network.referral is enabled. Never changes the ranking. */
+  referral?: Referral | null;
   caveats?: string[];
   [key: string]: unknown;
+};
+
+export type Referral = {
+  /** Branching factor: new openers per opener. Below 1, chains die out. */
+  r: number;
+  r_interval: [number, number];
+  by_hop: { hop: number; recipients: number; buyers: number; recipients_p10: number; recipients_p90: number; buyers_p10: number; buyers_p90: number }[];
+  /** Expected buyers from hop 2 on (hop 1 is already in the warm sales). */
+  extra_buyers: number;
+  per_ticket: { name: string; p_first_sale_without: number; p_first_sale_with: number }[];
+  drops_off_at_hop: number | null;
+  observed: {
+    reshare_p: { mean: number; p10: number; p90: number };
+    open_rate: { mean: number; p10: number; p90: number };
+    by_hop: { hop: number; sent: number; opened: number; bought: number; reshared: number; purchase_rate_mean: number }[];
+  } | null;
+  assumptions: string[];
 };
