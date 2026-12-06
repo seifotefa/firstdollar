@@ -14,6 +14,8 @@ export type LaunchWriteRequest = {
   /** What the product actually contains: headings and a little of the text. */
   product_summary?: string;
   tasks: { id: string; day: number; kind: string; title: string; who?: string; copy: string }[];
+  /** Who the product is for, confirmed by the creator (components/launch/AudienceBrief). Posts are written to it. */
+  audience?: { who: string; where: string[]; pains: string[]; words: string[]; objections: string[] };
   /** For mode "one": which task to rewrite. */
   task_id?: string;
   instruction?: string;
@@ -26,9 +28,21 @@ const SYSTEM = `You write launch-week messages and posts for a creator selling t
 Hard rules:
 - Sound like a real person texting friends, not a marketer. Plain words, short lines. No hype, no "game-changer", "unlock", "level up", "don't miss out", no hashtags, at most one emoji and usually none. No em dashes.
 - Use only facts from the creator's material and the product summary. Never invent results, numbers, testimonials or buyers. If a message needs a fact you don't have, put a gap like [ADD: what the first buyer said].
-- Keep {link} exactly where the product link goes. In direct messages, start with [name] so the creator personalises each one.
+- There is no store or checkout link. Never add a link or "link in bio". Keep the draft's way to get it: reply to the message, or DM a keyword. In direct messages, start with [name] so the creator personalises each one.
 - Intro requests go to a friend who said they know people the creator wants to reach. Thank them, name the people they mentioned, and include a short message in quotes they can forward as is, written as the friend talking about the creator ("My friend X just made..."). Keep the friend's names exactly as given.
-- Direct messages: under 60 words, one ask, easy to say no to. Posts: under 90 words, with a first line that makes someone stop.
+- Direct messages: under 60 words, one ask, easy to say no to.
+- Posts (kind "post") are for the AUDIENCE below when it's given: open with one of their pains or the words they use, speak to where they are, and answer one objection when it fits. Write each post as three versions in exactly this layout, nothing before or after:
+Instagram caption:
+<under 90 words, a first line that makes someone stop>
+
+Reel / TikTok script:
+Hook (0-3s): <what you say on screen>
+Middle: <2-4 short beats>
+End: <the call to action>
+
+X post:
+<under 280 characters>
+- Stories (kind "story") stay one short text.
 - Plain text only. Line breaks are fine. No markdown.`;
 
 function ctx(r: LaunchWriteRequest): string {
@@ -40,6 +54,9 @@ function ctx(r: LaunchWriteRequest): string {
     `CREATOR: ${[c.name, c.occupation].filter(Boolean).join(", ")}`,
     interview ? `IN THEIR OWN WORDS:\n${interview}` : "",
     c.vouches?.length ? `WHAT PEOPLE WHO KNOW THEM SAID:\n${c.vouches.map((v) => `- "${v}"`).join("\n")}` : "",
+    r.audience
+      ? `AUDIENCE (confirmed by the creator):\nWho: ${r.audience.who}\nWhere they are: ${r.audience.where.join("; ")}\nStuck on: ${r.audience.pains.join("; ")}\nWhat they say: ${r.audience.words.join("; ")}\nWhat would stop them buying: ${r.audience.objections.join("; ")}`
+      : "",
   ]
     .filter(Boolean)
     .join("\n\n");

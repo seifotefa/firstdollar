@@ -21,7 +21,7 @@ export type LaunchTask = {
   title: string;
   /** Who it goes to, e.g. "15 close friends and family". */
   who?: string;
-  /** Message or post text. {link} becomes the product link. Empty for prep tasks. */
+  /** Message or post text. Empty for prep tasks. (Older plans may hold a {link} placeholder.) */
   copy: string;
   done: boolean;
   /** Intro requests: the friend being asked, and the people they named (empty when they'll pass it around). */
@@ -32,7 +32,7 @@ export type LaunchTask = {
 export type LaunchPlan = {
   product: string;
   price: number | null;
-  /** The product's checkout link (Stan store). */
+  /** Legacy: older plans kept a store link here. Plans no longer ask for one: buyers reply or DM a keyword. */
   link: string;
   /** First launch day, yyyy-mm-dd, for showing dates. */
   start: string | null;
@@ -76,13 +76,16 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
   const target = reachTarget(p);
   const forWho = target ? target.charAt(0).toLowerCase() + target.slice(1) : "[ADD: who it's for]";
   const connectors = summarise(p.ask?.responses ?? []).connectors;
+  // No store link: people get it by replying, or by DMing one word from the product's name.
+  const keyword = (n.split(/\s+/).reverse().find((w) => /^[a-z]{3,}$/i.test(w)) ?? "INFO").toUpperCase();
+  const dmMe = `DM me "${keyword}" and I'll send it.`;
   const maybes = maybeNames(p);
   let i = 0;
   const task = (day: number, kind: TaskKind, title: string, copy = "", who?: string): LaunchTask => ({ id: `t${i++}`, day, kind, title, who, copy, done: false });
 
   const tasks: LaunchTask[] = [
-    task(0, "prep", "Put the product on your Stan store and paste the link above"),
-    task(0, "prep", "Export the PDF from Build it and upload it as the product file"),
+    task(0, "prep", "Confirm who this is for (above) so every post speaks to them"),
+    task(0, "prep", "Export the PDF from Build it so it's ready to send to buyers"),
     task(0, "prep", `Write down the names: ${plural(close, "close friend or family member", "close friends and family")}${acq ? `, ${plural(acq, "acquaintance")}` : ""}`),
     // Friends who know the people the creator wants to reach: close ties on launch day, the rest on day 3.
     ...connectors.map((c) => {
@@ -95,7 +98,7 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
           close ? 1 : 3,
           "intro",
           names ? `Ask ${who} to introduce you to ${names}` : `Ask ${who} to pass it around`,
-          `Hey ${who}! Thanks again for doing my form. ${n} is out now, for ${forWho}. ${ask}\n\nHere's something you can forward:\n\n"My friend ${first} just made ${n}, for ${forWho}. [ADD: one line on what it helps with]. ${price}: {link}"\n\nThank you!`,
+          `Hey ${who}! Thanks again for doing my form. ${n} is out now, for ${forWho}. ${ask}\n\nHere's something you can forward:\n\n"My friend ${first} just made ${n}, for ${forWho}. [ADD: one line on what it helps with]. ${price}, just message ${first} for it."\n\nThank you!`,
           `${who}${names ? ` · knows ${names}` : " · will pass it around"}`,
         ),
         connector: who,
@@ -106,35 +109,35 @@ export function templatePlan(p: ModelProfile, product: { name: string; price: nu
       1,
       "dm",
       "Message your closest people, one by one",
-      `Hey [name]! I just finished something I've been working on: ${n}. [ADD: one line on what it helps with]. It's ${price}. You're one of the first people I'm telling, so I'd love it if you took a look: {link}\n\nAnd if it's not for you, would you know someone it'd help?`,
+      `Hey [name]! I just finished something I've been working on: ${n}. [ADD: one line on what it helps with]. It's ${price}. You're one of the first people I'm telling, so if you want it, just reply and I'll send it over.\n\nAnd if it's not for you, would you know someone it'd help?`,
       plural(close, "close contact"),
     ),
     ...(followers > 0
-      ? [task(1, "post", "Announce it on your main account", `It's live: ${n}.\n\n[ADD: the problem it solves, in your words]\n\nInside: [ADD: the 3 things they get]\n\n${price}, link in bio: {link}`, plural(followers, "follower"))]
-      : [task(1, "story", "Post it where your friends will see it", `I made something: ${n}. [ADD: who it's for]. ${price}. {link}`, "Your story, LinkedIn or group chats")]),
+      ? [task(1, "post", "Announce it on your main account", `It's live: ${n}.\n\n[ADD: the problem it solves, in your words]\n\nInside: [ADD: the 3 things they get]\n\n${price}. ${dmMe}`, plural(followers, "follower"))]
+      : [task(1, "story", "Post it where your friends will see it", `I made something: ${n}. [ADD: who it's for]. ${price}. Reply if you want it.`, "Your story, LinkedIn or group chats")]),
     task(2, "followup", "Reply to everyone who answered, thank anyone who bought", `Thank you so much for grabbing ${n}! If anything's unclear, just reply here. I'd really like to hear what you think after you've tried it.`, "Everyone who replied"),
-    task(3, "post", "Show what's inside", `Here's a look inside ${n}: [ADD: one page or tip from the product, word for word]\n\nThe whole thing: {link}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
-    ...(rest > 0 ? [task(3, "dm", "Message the rest of your list", `Hey [name], quick one: I just launched ${n}. [ADD: one line on what it helps with]. Thought of you because [ADD: why them]. {link}`, plural(rest, "contact"))] : []),
+    task(3, "post", "Show what's inside", `Here's a look inside ${n}: [ADD: one page or tip from the product, word for word]\n\nWant the whole thing? ${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
+    ...(rest > 0 ? [task(3, "dm", "Message the rest of your list", `Hey [name], quick one: I just launched ${n}. [ADD: one line on what it helps with]. Thought of you because [ADD: why them]. Want me to send it over?`, plural(rest, "contact"))] : []),
     ...(acq > 0
       ? [
           task(
             4,
             "dm",
             "Message acquaintances, with a reason it's for them",
-            `Hi [name], it's ${first}. Hope you're well! I just put out ${n}, for [ADD: who it's for]. [ADD: one result or reaction from the first buyers]. Thought it might be useful for you or someone you know: {link}`,
+            `Hi [name], it's ${first}. Hope you're well! I just put out ${n}, for [ADD: who it's for]. [ADD: one result or reaction from the first buyers]. Thought it might be useful for you or someone you know. Want me to send it over?`,
             plural(acq, "acquaintance"),
           ),
         ]
       : []),
     task(4, "followup", "Ask your first buyers for one line you can share", `Hey [name], has ${n} been useful so far? If you've got 30 seconds, one sentence on what you liked would help me a lot (I'd share it with your first name only, if that's OK).`, "First buyers"),
-    task(5, "post", "Why you made it", `Why I made ${n}: [ADD: the moment you realised people needed this]\n\n{link}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
-    task(6, "post", "Answer the question people keep asking", `"[ADD: the question people ask about it]"\n\n[ADD: your honest answer]\n\n${n}: {link}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
-    task(7, "post", "Last call", `Last day of launch week for ${n}. [ADD: what changes after today, e.g. the price goes up or the bonus goes away]\n\n{link}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
+    task(5, "post", "Why you made it", `Why I made ${n}: [ADD: the moment you realised people needed this]\n\n${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
+    task(6, "post", "Answer the question people keep asking", `"[ADD: the question people ask about it]"\n\n[ADD: your honest answer]\n\n${n}: ${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
+    task(7, "post", "Last call", `Last day of launch week for ${n}. [ADD: what changes after today, e.g. the price goes up or the bonus goes away]\n\n${dmMe}`, followers > 0 ? "Your followers" : "Your story or LinkedIn"),
     task(
       7,
       "followup",
       maybes.length ? `Nudge ${maybes.join(", ")}` : "Nudge anyone who said 'maybe'",
-      `Hey ${maybes.length === 1 ? maybes[0] : "[name]"}, just a heads-up that today's the last day of launch week for ${n}. No pressure at all, here's the link if you want it: {link}`,
+      `Hey ${maybes.length === 1 ? maybes[0] : "[name]"}, just a heads-up that today's the last day of launch week for ${n}. No pressure at all, just reply if you want it.`,
       maybes.length ? maybes.join(", ") : "Everyone who said maybe",
     ),
   ];
@@ -228,7 +231,8 @@ export function loopLeaks(plan: LaunchPlan, maybes: string[]): { headline: strin
   return { headline, stages };
 }
 
-export const withLink = (copy: string, link: string) => copy.replaceAll("{link}", link.trim() || "[ADD: your product link]");
+/** Older plans: fill their {link} placeholder, or ask for a way to get it. */
+export const withLink = (copy: string, link: string) => copy.replaceAll("{link}", link.trim() || "[ADD: how to get it]");
 
 export function dayDate(start: string | null, day: number): string | null {
   if (!start || day < 1) return null;

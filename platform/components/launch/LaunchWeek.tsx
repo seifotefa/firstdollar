@@ -9,12 +9,14 @@ import { StepGate } from "@/components/step/StepGate";
 import { buildText, creatorContext, rankedTickets } from "@/lib/build/context";
 import { formatById } from "@/lib/build/formats";
 import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleChance, maybeNames, templatePlan, withLink, type IntroTarget, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
+import { AudienceBrief } from "@/components/launch/AudienceBrief";
 import { LeakChain } from "@/components/launch/Leaks";
 import type { LaunchWriteRequest, LaunchWriteResponse } from "@/lib/launch/write.server";
 import { money, pct } from "@/lib/model/format";
 import { nextStep } from "@/lib/pathway";
 import type { Ticket } from "@/lib/model/result";
 import { useProfile } from "@/lib/profile/store";
+import type { ModelProfile } from "@/lib/profile/types";
 
 export function LaunchWeek() {
   const { profile } = useProfile();
@@ -40,8 +42,15 @@ function useWriteRequest() {
     creator: creatorContext(profile),
     product_summary: buildText(profile.build?.doc) || undefined,
     tasks: plan.tasks.map(({ id, day, kind, title, who, copy }) => ({ id, day, kind, title, who, copy })),
+    audience: audienceFor(profile.audience_brief, plan.product),
     ...extra,
   });
+}
+
+/** The confirmed brief for this product, in the shape the writer reads. */
+function audienceFor(b: ModelProfile["audience_brief"], product: string): LaunchWriteRequest["audience"] {
+  if (!b?.confirmed || b.product !== product) return undefined;
+  return { who: b.who, where: b.where, pains: b.pains, words: b.words, objections: b.objections };
 }
 
 async function postWrite(req: LaunchWriteRequest): Promise<LaunchWriteResponse> {
@@ -76,6 +85,7 @@ function Body() {
   const title = profile.build?.cover.title || productName;
   const price = profile.build?.product.price ?? ticket.price ?? null;
   const setPlan = (next: LaunchPlan) => patchProfile({ launch: next });
+  const briefReady = Boolean(profile.audience_brief?.confirmed && profile.audience_brief.product === title);
 
   async function create(withAi: boolean) {
     const base = templatePlan(profile, { name: title, price });
@@ -109,12 +119,18 @@ function Body() {
 
       <Forecast ticket={ticket} start={plan?.start ?? null} selected={plan ? day : null} onSelect={setDay} />
 
+      <AudienceBrief product={title} ticket={ticket} />
+
       {!plan ? (
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
-          <button type="button" disabled={writing} onClick={() => create(true)} className="cut bg-ink p-5 text-left text-white hover:opacity-90 disabled:opacity-70">
+          <button type="button" disabled={writing || !briefReady} onClick={() => create(true)} className="cut bg-ink p-5 text-left text-white hover:opacity-90 disabled:opacity-40">
             {writing ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" strokeWidth={2} />}
             <p className="mt-4 text-[16px] font-bold">{writing ? "Writing your week…" : "Write my launch week"}</p>
-            <p className="mt-1 text-[13px] leading-5 text-white/60">Every message and post, written from your interview and your product. About 30 seconds.</p>
+            <p className="mt-1 text-[13px] leading-5 text-white/60">
+              {briefReady
+                ? "Every message, plus each post as an Instagram caption, a reel or TikTok script and an X post, written for who this is for. About 30 seconds."
+                : "Confirm who this is for first, so the posts speak to them."}
+            </p>
           </button>
           <button type="button" disabled={writing} onClick={() => create(false)} className="group shadow-frame p-5 text-left hover:bg-ink hover:text-white disabled:opacity-40">
             <Check className="size-5" strokeWidth={2} />
@@ -210,18 +226,9 @@ function Forecast({
 function Settings({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan) => void }) {
   return (
     <div className="mt-10 grid gap-4 border-y border-line py-5 sm:grid-cols-[1fr_200px]">
-      <label className="block">
-        <span className="eyebrow">Checkout link</span>
-        <input
-          value={plan.link}
-          onChange={(e) => setPlan({ ...plan, link: e.target.value })}
-          placeholder="https://stan.store/you/p/…"
-          className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
-        />
-        <span className="mt-1.5 block text-[12px] leading-5 text-muted">
-          Paste a Stan store link when you have one. This app doesn&apos;t create the store. Until you paste a link, messages keep a blank where the link goes.
-        </span>
-      </label>
+      <p className="self-center text-[13px] leading-5 text-muted">
+        No store link needed: people get it by replying to your message, or by DMing you the keyword in each post.
+      </p>
       <label className="block">
         <span className="eyebrow">Day 1 is</span>
         <input
@@ -426,7 +433,6 @@ function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan
                   {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" strokeWidth={2.25} />} Suggestions
                 </button>
                 {/\[ADD:/.test(task.copy) && <span className="text-[12px] text-danger">Fill in the red parts before sending</span>}
-                {task.copy.includes("{link}") && !plan.link.trim() && <span className="text-[12px] text-muted">{"{link}"} becomes your product link</span>}
               </div>
             </>
           )}
