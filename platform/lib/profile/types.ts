@@ -131,6 +131,8 @@ export type ModelProfile = {
   };
   /** Facts about the creator, edited on the Profile page. Absent until they edit one; then their version sticks. */
   facts?: Fact[];
+  /** ai's extraction of the interview (factors, skills, story), keyed by its inputs. Reruns reuse it, so only new data moves the model. */
+  ai_extract?: { key: string; value: Record<string, unknown> } | null;
   /** Launch week, hop by hop: sent, opened, bought, passed on. Goes to warm_network.referral_observed. */
   launch_referral?: ReferralHop[] | null;
   [key: string]: unknown;

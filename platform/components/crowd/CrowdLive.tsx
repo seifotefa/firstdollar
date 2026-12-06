@@ -149,6 +149,7 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
       if (cur.ask?.form_id !== formId) return;
       patchProfile({
         ...(body.candidates?.length ? { candidate_products: body.candidates } : {}),
+        ...(body.ai_extract ? { ai_extract: body.ai_extract } : {}),
         model_run: {
           result: body.result,
           engine_ms: body.engine_ms,
