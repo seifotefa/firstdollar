@@ -14,7 +14,7 @@ import type { Referral, Ticket } from "@/lib/model/result";
 import type { ReferralHop } from "@/lib/ask/form";
 import { useProfile } from "@/lib/profile/store";
 import type { ModelProfile } from "@/lib/profile/types";
-import { DEMO_SCENARIOS, scenarioDays, type DemoScenario } from "@/lib/track/demo";
+import { DEMO_SCENARIOS, scenarioDays, scenariosFrom, weekForecast, type DemoScenario } from "@/lib/track/demo";
 import { applyToModel, launchTotals, plannedDms, toModel } from "@/lib/track/toModel";
 import { emptyTrack, readTrack, type AfterLaunch, type TrackDay, type TrackState } from "@/lib/track/types";
 import { useLiveRun } from "@/lib/track/useLiveRun";
@@ -43,7 +43,7 @@ function useTicket(profile: ModelProfile): Ticket | undefined {
 }
 
 function Body() {
-  const { profile, patchProfile } = useProfile();
+  const { profile, patchProfile, demo: persona } = useProfile();
   const ticket = useTicket(profile);
   const plan = profile.launch ?? null;
   const track = useMemo(() => readTrack(profile.track), [profile.track]);
@@ -70,6 +70,13 @@ function Body() {
   // Owned here, not by DemoPlayer: the first click on a profile without a plan seeds one, which swaps
   // the empty state for the page; the week keeps playing because Body stays mounted.
   const week = useDemoWeek(profile, patchProfile);
+  // Marcus (the demo persona) keeps his fixed weeks; anyone else gets weeks from the model's forecast for this product.
+  const scenarios = useMemo(() => {
+    if (persona || !ticket) return DEMO_SCENARIOS;
+    const wn = buildModelInput(profile).profile.warm_network as { reachable_contacts?: number } | null | undefined;
+    const f = weekForecast(ticket, wn?.reachable_contacts);
+    return f ? scenariosFrom(f) : DEMO_SCENARIOS;
+  }, [persona, ticket, profile]);
 
   if (!ticket || !plan || !model) {
     return (
@@ -79,7 +86,7 @@ function Body() {
           <Link href="/launch" className="btn btn-primary mt-6">Go to launch week</Link>
           {demo && ticket && (
             <div className="mx-auto mt-8 max-w-[560px] text-left">
-              <DemoPlayer week={week} ticket={ticket} profile={profile} />
+              <DemoPlayer week={week} scenarios={scenarios} ticket={ticket} profile={profile} />
             </div>
           )}
         </div>
@@ -96,7 +103,7 @@ function Body() {
     <div className="mx-auto w-full max-w-[860px] px-6 pt-12 pb-24">
       <p className="eyebrow">Tracking</p>
       <h1 className="display mt-3 text-[40px] leading-[0.95] sm:text-[52px]">{profile.build?.cover.title || plan.product}</h1>
-      {demo && <DemoPlayer week={week} ticket={live} profile={profile} />}
+      {demo && <DemoPlayer week={week} scenarios={scenarios} ticket={live} profile={profile} />}
       <VerdictCard verdict={verdict} hasNumbers={launchTotals(track).days > 0} run={run} />
       <Results
         plan={plan}
@@ -172,7 +179,7 @@ function useDemoWeek(profile: ModelProfile, patchProfile: (p: Partial<ModelProfi
 }
 
 /** The demo's buttons. The numbers are made up, whoever's profile is loaded; a fictional persona says so. */
-function DemoPlayer({ week, ticket, profile }: { week: DemoWeek; ticket: Ticket; profile: ModelProfile }) {
+function DemoPlayer({ week, scenarios, ticket, profile }: { week: DemoWeek; scenarios: DemoScenario[]; ticket: Ticket; profile: ModelProfile }) {
   const { state, playing, play, stop } = week;
   const name = profile.creator?.name;
   return (
@@ -181,7 +188,7 @@ function DemoPlayer({ week, ticket, profile }: { week: DemoWeek; ticket: Ticket;
         Demo numbers{name ? ` · ${name}` : ""}
         {profile.fictional ? " (fictional)" : ""}
       </span>
-      {DEMO_SCENARIOS.map((s) => (
+      {scenarios.map((s) => (
         <button key={s.id} type="button" onClick={() => play(s, ticket)} disabled={playing} className="btn btn-secondary btn-sm">
           <Play className="size-3.5" /> Play launch week: {s.label.toLowerCase()}
         </button>
@@ -193,7 +200,7 @@ function DemoPlayer({ week, ticket, profile }: { week: DemoWeek; ticket: Ticket;
       )}
       {state && (
         <span className="ml-auto font-mono text-[11px] text-muted">
-          {DEMO_SCENARIOS.find((s) => s.id === state.id)?.label}: {state.day ? `day ${state.day} of 7` : "starting"}
+          {scenarios.find((s) => s.id === state.id)?.label}: {state.day ? `day ${state.day} of 7` : "starting"}
         </span>
       )}
     </div>

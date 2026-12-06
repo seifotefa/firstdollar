@@ -20,7 +20,7 @@ registerHooks({
 });
 
 const { applyToModel, plannedDms, toModel } = await import("./toModel.ts");
-const { DEMO_SCENARIOS, scenarioDays, spread } = await import("./demo.ts");
+const { DEMO_SCENARIOS, scenarioDays, scenariosFrom, spread, weekForecast } = await import("./demo.ts");
 
 const empty = () => ({ days: Array.from({ length: 7 }, () => ({ views: null, sales: null })) });
 const tasks = [
@@ -123,6 +123,53 @@ check("the demo spread follows the curve and adds up exactly", () => {
   assert.equal(good.reduce((a, d) => a + d.sales, 0), 15);
   assert.deepEqual(good, scenarioDays(DEMO_SCENARIOS[0], curve));
   assert.ok(flop.every((d) => d.sales === 0));
+});
+
+// Seif's best pick as the model returns it (seed 42): the numbers the derived weeks start from.
+const seifTicket = {
+  name: "The Hackathon Playbook",
+  price: 19,
+  channels: { promo_impressions: 64060.6, social_expected_sales: 31.5379, warm_expected_sales: 3.5931, warm_share: 0.1023 },
+  outreach_expected_sales: 3.5911,
+  launch: { days: [1, 2, 3, 4, 5, 6, 7], expected_sales: [14.052, 5.27, 3.513, 3.513, 3.162, 2.811, 2.811], cart_close_day: null },
+  drivers: { final_rate: 0.0004691204107681032 },
+};
+
+check("derived weeks follow the forecast: views as forecast, 1.1x the per-view sales, contact sales as forecast", () => {
+  const f = weekForecast(seifTicket, 50);
+  assert.equal(f.views, 64061);
+  const [good, flop] = scenariosFrom(f);
+  // 1.1 x 64,061 x rate = 33.06 from views, 4 from contacts, 1 through a friend.
+  assert.equal(good.sales, 33 + 4 + 1);
+  assert.deepEqual(good.hops.map((h) => [h.sent, h.opened, h.bought, h.reshared]), [[50, 32, 4, 4], [8, 6, 1, 0]]);
+  assert.equal(flop.views, good.views);
+  assert.equal(flop.sales, 0);
+  assert.ok(flop.hops.every((h) => h.bought === 0));
+});
+
+check("derived weeks never send more than the creator can message, and raise no notes", () => {
+  for (const reach of [0, 1, 3, 12, 50, 400]) {
+    for (const s of scenariosFrom(weekForecast(seifTicket, reach))) {
+      // Hop 1 is the creator's own messages: exactly the people they can message, none without a warm network.
+      assert.equal(s.hops[0]?.sent ?? 0, reach);
+      const f = toModel(base({ track: { days: scenarioDays(s, seifTicket.launch.expected_sales) }, hops: s.hops, reachable: reach || null }));
+      assert.deepEqual(f.notes, [], `${s.id} at reach ${reach}`);
+    }
+  }
+});
+
+check("no promo views in the forecast: no derived weeks", () => {
+  assert.equal(weekForecast({ ...seifTicket, channels: undefined, reach: undefined }, 50), null);
+});
+
+check("Marcus's fixed weeks are unchanged", () => {
+  assert.deepEqual(
+    DEMO_SCENARIOS.map((s) => [s.views, s.sales, s.hops.map((h) => [h.hop, h.sent, h.opened, h.bought, h.reshared])]),
+    [
+      [52378, 15, [[1, 60, 38, 3, 5], [2, 10, 7, 1, 0]]],
+      [52378, 0, [[1, 60, 24, 0, 1], [2, 2, 1, 0, 0]]],
+    ],
+  );
 });
 
 console.log(`${n} checks passed`);
