@@ -21,14 +21,14 @@ import type { BuildDoc } from "@/lib/build/types";
 import { nextStep } from "@/lib/pathway";
 import { useProfile } from "@/lib/profile/store";
 import { AssistPanel, type AssistState, type Suggestion } from "./AssistPanel";
-import { docStats, sectionAt, sectionText, sections } from "./doc";
+import { docStats, sectionAt, sectionText, sections, type DocSection } from "./doc";
 import { Gaps, Note, PageBreak } from "./extensions";
 import { Options } from "./Options";
 import { Toolbar } from "./Toolbar";
 
 const label = (a: AssistAction) =>
   SELECTION_ACTIONS.find((x) => x.id === a)?.label ??
-  ({ continue: "Continue writing", custom: "Your instruction", draft: "Draft from your answers", questions: "Questions", review: "Review", outline: "Plan" } as Record<string, string>)[a] ??
+  ({ autofill: "Autofill", continue: "Continue writing", custom: "Your instruction", draft: "Draft from your answers", questions: "Questions", review: "Review", outline: "Plan" } as Record<string, string>)[a] ??
   a;
 
 /** The editor: the creator's document, a toolbar, and the assistant beside it. */
@@ -162,6 +162,58 @@ export function Workspace() {
     [editor, makeRequest],
   );
 
+  /**
+   * Autofill: writes every empty section from what the creator already said (interview,
+   * profile, each section's note), a few at a time. Sections with writing are left alone,
+   * and gaps it can't fill come back as [ADD: ...]. Undo (Cmd+Z) takes a section back out.
+   */
+  const [filling, setFilling] = useState<{ done: number; total: number } | null>(null);
+  const autofill = useCallback(async () => {
+    if (!editor || filling) return;
+    const todo = sections(editor.state.doc)
+      .map((s, i) => ({ s, i }))
+      .filter(({ s }) => s.words < 5);
+    if (!todo.length) {
+      setDrawer(true);
+      setAssist((a) => ({ ...a, error: "Every section already has writing. Autofill only fills empty ones." }));
+      return;
+    }
+    setFilling({ done: 0, total: todo.length });
+    setAssist((a) => ({ ...a, error: undefined }));
+    let failed = 0;
+    const queue = [...todo];
+    const worker = async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        try {
+          const sec = sections(editor.state.doc)[job.i];
+          if (!sec) continue;
+          const req = { ...makeRequest(editor, "autofill"), section: { heading: sec.heading, text: "" }, selection: undefined, before: undefined, note: noteOf(editor, sec) };
+          const res = await fetch("/api/build/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) });
+          const body = (await res.json()) as AssistResponse | { error: string };
+          if (!res.ok || !("kind" in body) || body.kind !== "text" || !body.versions[0]) throw new Error();
+          // Positions moved while other sections were written: find this one again.
+          const now = sections(editor.state.doc)[job.i];
+          if (!now || now.heading !== sec.heading || now.words >= 5) continue;
+          let empty: { from: number; to: number } | null = null;
+          editor.state.doc.forEach((node, offset) => {
+            if (offset > now.pos && offset < now.end && node.type.name === "paragraph" && node.content.size === 0) empty = { from: offset, to: offset + node.nodeSize };
+          });
+          editor.chain().insertContentAt(empty ?? now.end, body.versions[0]).run();
+        } catch {
+          failed++;
+        } finally {
+          setFilling((f) => f && { ...f, done: f.done + 1 });
+        }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    setFilling(null);
+    if (failed) {
+      setDrawer(true);
+      setAssist((a) => ({ ...a, error: `${failed} section${failed === 1 ? "" : "s"} didn't fill. Press Autofill again for ${failed === 1 ? "it" : "them"}.` }));
+    }
+  }, [editor, filling, makeRequest]);
+
   /** Three alternatives for the title, subtitle or the current section's heading. */
   const loadOptions = useCallback(
     async (field: "title" | "subtitle" | "heading", current: string) => {
@@ -217,6 +269,15 @@ export function Workspace() {
         actions={
           <>
             <span className="eyebrow hidden sm:inline">{saved === "saving" ? "Saving…" : "Saved"}</span>
+            <button
+              type="button"
+              onClick={() => void autofill()}
+              disabled={!editor || !!filling}
+              title="Write every empty section from what you've already said"
+              className="btn btn-secondary btn-sm"
+            >
+              <Sparkles className="size-3.5" strokeWidth={2.25} /> {filling ? `Writing ${filling.done}/${filling.total}…` : "Autofill"}
+            </button>
             <button type="button" onClick={() => editor && exportPdf(build, editor.getHTML())} className="btn btn-secondary btn-sm">
               <FileDown className="size-3.5" strokeWidth={2.25} /> PDF
             </button>
@@ -303,6 +364,15 @@ export function Workspace() {
       </div>
     </div>
   );
+}
+
+/** The writer's note(s) in a section: what the section is for. */
+function noteOf(editor: Editor, sec: DocSection): string {
+  const notes: string[] = [];
+  editor.state.doc.forEach((node, offset) => {
+    if (offset > sec.pos && offset < sec.end && node.type.name === "note") notes.push(node.textContent);
+  });
+  return notes.join(" ").slice(0, 600);
 }
 
 function Cover({

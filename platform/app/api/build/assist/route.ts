@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 const ACTIONS: AssistAction[] = [
-  "tighten", "concrete", "expand", "simplify", "fix", "continue", "custom", "questions", "draft", "review", "outline", "options",
+  "tighten", "concrete", "expand", "simplify", "fix", "continue", "custom", "questions", "draft", "autofill", "review", "outline", "options",
 ];
 
 /** POST AssistRequest -> AssistResponse. The editor's AI help (step 4). */

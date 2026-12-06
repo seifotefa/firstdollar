@@ -63,6 +63,8 @@ const TASK: Record<AssistRequest["action"], (r: AssistRequest) => string> = {
     `The creator is writing the CURRENT SECTION. Ask them 3 to 5 short questions whose answers would give you everything needed to write it in their voice: their real story, steps, numbers, mistakes, examples. Don't ask what the material above already answers. One question each, plain words, under 20 words.`,
   draft: (r) =>
     `Write the CURRENT SECTION using ONLY the creator's answers below (plus their material above). Keep their phrasing where it's good. Structure it for a reader: short paragraphs, a list where there are steps. Don't repeat the section heading. Use [ADD: ...] gaps for anything their answers don't cover.\n\nTHEIR ANSWERS:\n${(r.answers ?? []).map((x) => `Q: ${x.q}\nA: ${x.a}`).join("\n\n")}`,
+  autofill: (r) =>
+    `Write the CURRENT SECTION in full, ready to read, from the creator's material above: their interview, experience and what people said. ${r.note ? `The writer's note says what this section is for: "${r.note}". ` : ""}Write it for the reader, in the creator's voice: short paragraphs, a list where there are steps, 150 to 350 words. Don't repeat the section heading.\n\nFacts about the creator (their results, numbers, stories, clients) must come from their material. Practical how-to advice on the topic doesn't need a source: write it. Use at most 2 [ADD: ...] gaps, only where a personal fact would clearly make the section stronger. Otherwise write around what's missing.`,
   review: () =>
     `Review the CURRENT SECTION like a tough editor who wants it to sell. Give 2 to 5 notes. Each note: what's weak (vague claims, no proof, no steps, too long, unclear who it's for) and what to do about it. Quote the exact words a note is about when it's about specific words. If the section is empty, say what it needs.`,
   options: (r) => {
@@ -72,7 +74,7 @@ const TASK: Record<AssistRequest["action"], (r: AssistRequest) => string> = {
         : r.field === "subtitle"
           ? "the product's SUBTITLE (one line, the concrete result and who it's for; under 16 words)"
           : "the heading of the CURRENT SECTION (what the reader gets from it; under 9 words; no colon-stacked phrases)";
-    return `Suggest 3 clearly different options for ${what}. Use the creator's own words and facts where they fit. No hype, no clickbait, no numbers they didn't give.${r.current ? `\n\nCURRENT: "${r.current}" (don't repeat it)` : ""}`;
+    return `Suggest 3 clearly different options for ${what}. Use the creator's own words and facts where they fit. No hype, no clickbait, no numbers they didn't give. Return them as 3 separate strings in the \`options\` array, one option per string.${r.current ? `\n\nCURRENT: "${r.current}" (don't repeat it)` : ""}`;
   },
   outline: () =>
     `Plan the sections of this product so it delivers the promise, built around what this creator actually knows. 5 to 8 sections. For each: a heading the reader would want to read (no "Introduction"/"Conclusion"), its purpose in one line, and 2 or 3 questions that get the creator's own material for it.`,
@@ -178,16 +180,21 @@ let apiClient: Anthropic | null = null;
 async function viaApi({ model, prompt, schema, system }: { model: string; prompt: string; schema: Record<string, unknown>; system: string }): Promise<unknown> {
   apiClient ??= new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 1 });
   try {
+    // Some models behind OpenRouter reject a forced tool_choice, so it's "auto" plus an instruction,
+    // with the reply's JSON text as the fallback.
     const msg = await apiClient.messages.create({
       model,
       max_tokens: 8000,
-      system,
+      system: `${system}\n\nAlways answer by calling the \`respond\` tool, never in plain text.`,
       tools: [{ name: "respond", description: "Give the answer.", input_schema: schema as Anthropic.Tool.InputSchema }],
-      tool_choice: { type: "tool", name: "respond" },
+      tool_choice: { type: "auto" },
       messages: [{ role: "user", content: prompt }],
     });
     const call = msg.content.find((b) => b.type === "tool_use");
-    return call && call.type === "tool_use" ? call.input : null;
+    if (call && call.type === "tool_use") return call.input;
+    const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+    const json = text.match(/\{[\s\S]*\}/)?.[0];
+    return json ? JSON.parse(json) : null;
   } catch (err) {
     console.warn("[build/assist] API call failed:", err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : (err as Error).message);
     return null;
