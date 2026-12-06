@@ -10,12 +10,19 @@
  * interview, quotes, factors and sources survive. A profile that already has factors (the
  * Marcus demo) skips extraction, so the demo runs with no LLM calls.
  */
+import { createHash } from "node:crypto";
 import { buildProfile, type InterviewState } from "@firstdollar/ai";
 import type { ModelProfile } from "@/lib/profile/types";
 import { buildModelInput } from "./input";
 import { factsText } from "@/lib/profile/facts";
 
-export type BuiltInput = { profile: Record<string, unknown>; missing: string[]; extracted: boolean };
+export type BuiltInput = {
+  profile: Record<string, unknown>;
+  missing: string[];
+  extracted: boolean;
+  /** Set when the extraction ran now (not reused): the client keeps it as `ai_extract`. */
+  extract?: { key: string; value: Record<string, unknown> };
+};
 
 export async function buildForModel(p: ModelProfile): Promise<BuiltInput> {
   const base = buildModelInput(p);
@@ -41,10 +48,12 @@ export async function buildForModel(p: ModelProfile): Promise<BuiltInput> {
     done: true,
   };
   const b = base.profile as Record<string, any>;
-  const ai = (await buildProfile(state, {
-    audience: b.audience,
-    creator: { name: p.creator?.name ?? undefined, handle: p.creator?.handle ?? undefined },
-  })) as Record<string, any>;
+  const creator = { name: p.creator?.name ?? undefined, handle: p.creator?.handle ?? undefined };
+  // The LLM's reading of the same answers varies run to run; reuse it while its inputs are unchanged,
+  // so a rerun on new form answers moves only because of those answers.
+  const key = createHash("sha256").update(JSON.stringify({ interview, documents: state.documents, audience: b.audience ?? null, creator })).digest("hex").slice(0, 32);
+  const reused = p.ai_extract?.key === key ? p.ai_extract.value : null;
+  const ai = (reused ?? (await buildProfile(state, { audience: b.audience, creator }))) as Record<string, any>;
 
   const segments = b.audience?.segments?.length ? b.audience.segments : ai.audience?.segments;
   const profile: Record<string, unknown> = {
@@ -62,5 +71,5 @@ export async function buildForModel(p: ModelProfile): Promise<BuiltInput> {
     past_sales: b.past_sales ?? ai.past_sales ?? null,
     sources: { ...(ai.sources ?? {}), ...(b.sources ?? {}) },
   };
-  return { profile, missing, extracted: true };
+  return { profile, missing, extracted: true, ...(reused ? {} : { extract: { key, value: ai } }) };
 }

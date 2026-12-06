@@ -95,6 +95,8 @@ function Engine() {
       setResult(body.result);
       setEngineMs(body.engine_ms);
       patchProfile({
+        ...(body.candidates?.length ? { candidate_products: body.candidates } : {}),
+        ...(body.ai_extract ? { ai_extract: body.ai_extract } : {}),
         model_run: {
           result: body.result,
           engine_ms: body.engine_ms,

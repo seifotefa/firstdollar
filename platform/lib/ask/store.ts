@@ -291,14 +291,30 @@ export async function exportTree(formId: string, secret: string): Promise<Stored
   return out;
 }
 
-/** Writes snapshot forms back as they were (same ids and secrets), replacing any copy already here. */
-export async function importForms(forms: unknown[]): Promise<number> {
-  let n = 0;
-  for (const f of forms) {
-    const form = f as StoredForm;
-    if (!form || typeof form.id !== "string" || !isId(form.id) || typeof form.secret !== "string") continue;
-    await serial(() => write({ ...form, responses: form.responses ?? [], opens: form.opens ?? 0 }));
-    n++;
+/**
+ * Writes a fresh copy of snapshot forms (new ids and secrets, same answers), so every demo load
+ * gets its own form and QR code: a rehearsal or a teammate's test never touches the one on stage.
+ * Returns old id → new { id, secret }.
+ */
+export async function cloneForms(forms: unknown[]): Promise<Map<string, { id: string; secret: string }>> {
+  const valid = (forms as StoredForm[]).filter((f) => f && typeof f.id === "string" && isId(f.id) && typeof f.secret === "string");
+  const map = new Map(valid.map((f) => [f.id, { id: id(6), secret: id(18) }]));
+  const to = (old: string | null | undefined) => (old ? (map.get(old)?.id ?? old) : old);
+  const now = new Date().toISOString();
+  for (const f of valid) {
+    const n = map.get(f.id)!;
+    const copy: StoredForm = {
+      ...f,
+      id: n.id,
+      secret: n.secret,
+      created_at: now,
+      opens: f.opens ?? 0,
+      responses: (f.responses ?? []).map((r) => ({ ...r, form_id: n.id })),
+      parent_form_id: to(f.parent_form_id) ?? null,
+      root_form_id: to(f.root_form_id) ?? n.id,
+      passes: (f.passes ?? []).map((p) => ({ ...p, form_id: to(p.form_id)! })),
+    };
+    await serial(() => write(copy));
   }
-  return n;
+  return map;
 }

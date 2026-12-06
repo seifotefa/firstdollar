@@ -148,6 +148,8 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
       const cur = latest.current;
       if (cur.ask?.form_id !== formId) return;
       patchProfile({
+        ...(body.candidates?.length ? { candidate_products: body.candidates } : {}),
+        ...(body.ai_extract ? { ai_extract: body.ai_extract } : {}),
         model_run: {
           result: body.result,
           engine_ms: body.engine_ms,
@@ -202,7 +204,8 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
 
   const summary = summarise(responses);
   const best = run?.best ?? null;
-  const fastest = run?.fastest ?? null;
+  // ai leaves fastest null when the best pick is also the fastest: show that, not a loading card.
+  const fastest = run?.fastest ?? (run ? best : null);
   const ranAgo = run ? Math.max(0, Math.round((now - new Date(run.ran_at).getTime()) / 1000)) : null;
   const name = (profile.creator?.name ?? "").split(/\s+/)[0] || "them";
   const recent = responses.slice(-6).reverse();
@@ -215,7 +218,10 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
           <p className="eyebrow">Scan to help {name} pick</p>
           <div className="mt-4 aspect-square w-full max-w-[440px] bg-white p-3 shadow-frame [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           <p className="mt-4 font-mono text-[15px] break-all">{url || "Making the link…"}</p>
-          {!baseUrl && <p className="mt-2 text-[13px] text-danger">PUBLIC_BASE_URL is not set: phones can&apos;t open a localhost link.</p>}
+          {/* Only a localhost link needs PUBLIC_BASE_URL; a deployed origin (Railway) is already public. */}
+          {!baseUrl && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:|\/|$)/.test(base) && (
+            <p className="mt-2 text-[13px] text-danger">PUBLIC_BASE_URL is not set: phones can&apos;t open a localhost link.</p>
+          )}
           {formError && <p className="mt-2 text-[13px] text-danger">{formError}</p>}
           {ask && !ask.demo && (
             <p className="mt-3 text-[13px] text-muted">

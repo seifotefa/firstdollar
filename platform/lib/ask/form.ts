@@ -144,6 +144,7 @@ export function cleanContact(v: unknown): string | null {
 export function parseAnswers(
   raw: unknown,
   questions: Question[],
+  opts: { cold?: boolean } = {},
 ): { ok: true; answers: FormAnswers } | { ok: false; error: string } {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -172,7 +173,7 @@ export function parseAnswers(
       .map((o) => o.label);
 
   const asksTie = questions.some((q) => q.kind === "tie");
-  const tie = (first("tie")?.opt.id as Tie | undefined) ?? (asksTie ? undefined : "acquaintance");
+  const tie = (first("tie")?.opt.id as Tie | undefined) ?? (asksTie ? undefined : opts.cold ? "follower" : "acquaintance");
   if (!tie) return { ok: false, error: "Pick how you know them." };
 
   const product_interest: Record<string, ProductAnswer> = {};

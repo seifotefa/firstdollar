@@ -48,6 +48,9 @@ export async function POST(req: Request) {
       engine_ms: Math.round(performance.now() - started),
       note: r.note ?? null,
       extracted: built.extracted,
+      // Generated ideas, so the client keeps them: later runs (new answers) rank the same products.
+      candidates: own ? null : (r.profile.candidate_products ?? null),
+      ai_extract: built.extract ?? null,
     });
   } catch (err) {
     if (err instanceof ProfileIncompleteError) {
