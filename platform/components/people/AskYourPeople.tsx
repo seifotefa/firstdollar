@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Check, ChevronDown, Copy, Link2, Mail, Share2 } from "lucide-react";
 import { useProfile } from "@/lib/profile/store";
-import { hopWeight, reachOf, summarise, type FormResponse, type NetworkNode } from "@/lib/ask/form";
+import { hopWeight, reachOf, screenText, summarise, type FormResponse, type NetworkNode } from "@/lib/ask/form";
+import { createAsk } from "@/lib/ask/create";
 import { generateQuestions, pitchFrom, reachTarget } from "@/lib/ask/questions";
 import { buildModelInput } from "@/lib/model/input";
 
@@ -28,29 +29,10 @@ export function AskYourPeople() {
   const [network, setNetwork] = useState<NetworkNode[]>([]);
 
   async function create() {
-    const questions = generateQuestions(profile);
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ creator_name: profile.creator?.name ?? "", questions, reach_target: profile.reach_target ?? null, pitch: pitchFrom(profile) }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Couldn't make the form.");
-      patchProfile({
-        ask: {
-          form_id: body.id,
-          secret: body.secret,
-          share_path: body.share_path,
-          created_at: new Date().toISOString(),
-          reachable_contacts: ask?.reachable_contacts ?? null,
-          responses: [],
-          opens: 0,
-          has_intro: questions.some((q) => q.kind === "intro"),
-        },
-      });
+      patchProfile({ ask: await createAsk(profile) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't make the form.");
     } finally {
@@ -249,13 +231,13 @@ function TreeRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: (
   const n = row.node;
   const pad = { paddingLeft: 20 + row.depth * 22 };
   const reachable = Boolean(row.contact) || (n?.degree === 1 && n.tie !== "follower");
-  const tag = reachable ? "Can message" : "Through " + row.via;
+  const tag = reachable ? "Can message" : "Through " + screenText(row.via, 24);
   if (!n) {
     return (
       <li className="flex items-center gap-3 border-t border-line py-2.5 pr-5 text-muted" style={pad}>
         <span className="size-2.5 shrink-0 rounded-full border border-dashed border-current" />
         <span className="min-w-0 flex-1 truncate text-[14px]">
-          {row.name} <span className="text-[12px]">· named by {row.via}, hasn&apos;t answered</span>
+          {screenText(row.name)} <span className="text-[12px]">· named by {screenText(row.via)}, hasn&apos;t answered</span>
         </span>
         <Chip on={reachable}>{tag}</Chip>
       </li>
@@ -268,9 +250,9 @@ function TreeRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: (
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 py-2.5 pr-5 text-left hover:bg-hover" style={pad}>
         <span className={`size-2.5 shrink-0 rounded-full ${want?.on ? "bg-ink" : "border border-ink"}`} />
         <span className="min-w-0 flex-1 truncate text-[15px] font-bold">
-          {n.name}
+          {screenText(n.name)}
           <span className="ml-2 text-[12px] font-medium text-muted">
-            {n.degree === 1 ? (n.tie ? TIE_SHORT[n.tie] : "") : `via ${row.via}`}
+            {n.degree === 1 ? (n.tie ? TIE_SHORT[n.tie] : "") : `via ${screenText(row.via)}`}
             {want ? ` · ${want.label}` : ""}
             {n.price ? ` · $${n.price}` : ""}
           </span>
@@ -290,7 +272,7 @@ function TreeRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: (
           </p>
           {row.contact && (
             <p className="mt-2">
-              Reach them: <span className="font-mono text-[13px]">{row.contact}</span>
+              Reach them: <span className="font-mono text-[13px]">{screenText(row.contact)}</span>
             </p>
           )}
           {n.intros.some((_, i) => n.intro_contacts?.[i]) && (
@@ -298,7 +280,7 @@ function TreeRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: (
               {n.intros.map((name, i) =>
                 n.intro_contacts?.[i] ? (
                   <span key={name} className="mr-3">
-                    {name}: <span className="font-mono">{n.intro_contacts[i]}</span>
+                    {screenText(name)}: <span className="font-mono">{screenText(n.intro_contacts[i])}</span>
                   </span>
                 ) : null,
               )}
@@ -308,7 +290,7 @@ function TreeRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: (
             {n.said.map((s) => (
               <div key={s.question} className="grid gap-0.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-6">
                 <dt className="text-[13px] leading-5 text-muted">{s.question}</dt>
-                <dd className="leading-5 font-semibold">{s.answer}</dd>
+                <dd className="leading-5 font-semibold">{screenText(s.answer)}</dd>
               </div>
             ))}
           </dl>

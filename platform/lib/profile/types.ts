@@ -93,6 +93,8 @@ export type ModelProfile = {
     has_intro?: boolean;
     /** The referral graph, including hops past the creator's own link. */
     network?: NetworkNode[];
+    /** Made from /crowd for a live crowd demo. */
+    demo?: boolean;
   } | null;
   /** Product ideas the creator typed on step 3, when no candidates were generated. */
   product_ideas?: { name: string; type: string; price: number | null }[];
@@ -101,6 +103,8 @@ export type ModelProfile = {
     result: ModelResult;
     engine_ms: number;
     ran_at: string;
+    /** How many form answers this run included (set by the live crowd page). */
+    answers?: number;
     top3?: TopPick[];
     note?: string | null;
     /** The model's #1 that fits the hours. */

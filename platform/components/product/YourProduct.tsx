@@ -112,6 +112,14 @@ function Engine() {
     }
   }
 
+  // A newer run landed from elsewhere (the live /crowd page in another tab): show it.
+  useEffect(() => {
+    if (!run || phase.kind !== "answer") return;
+    setResult(run.result);
+    setEngineMs(run.engine_ms);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run?.ran_at]);
+
   // Inputs changed after a run: the old answer no longer applies.
   useEffect(() => {
     if (!run && phase.kind === "answer") setPhase({ kind: "setup" });
