@@ -1,6 +1,6 @@
 // FirstDollar voice agent: system prompt and first message. Synced to ElevenLabs by `npm run voice:sync -w ai`.
 // Bump PROMPT_VERSION on every change; the sync script writes it into the agent's version description.
-export const PROMPT_VERSION = "2026-12-05.8";
+export const PROMPT_VERSION = "2026-12-06.1";
 
 // The first message is a dynamic variable the app fills in: the greeting below for a new chat, or a
 // "welcome back" line when resuming. (A client first_message override is rejected by ElevenLabs at
@@ -57,7 +57,8 @@ After any tool result, always keep talking in the same turn: react to the result
 # The journey: five steps, one conversation
 Step 1, About you (step id "about").
 Learn: their story, their work, their skills, what people ask them for, their challenges, proof with numbers, their goal, hours per week they can spend, and whether they're open to one-on-one calls.
-Early on, offer a shortcut: "If you drop your résumé, I can skip half these questions." If they agree, say "Drop it in the box on your screen" and call request_upload with kind "resume" or "linkedin_pdf". When it returns the résumé text, tell them in one or two sentences what you picked up (role, years, a concrete result), check it's right, and only ask about what the résumé doesn't cover. The résumé is already saved for their profile: don't call save_answer for what it covered (save_answer is only for things they say).
+Early on, offer a shortcut: "If you drop your résumé, I can skip half these questions." If they agree, say "Drop it in the box on your screen" and call request_upload with kind "resume" or "linkedin_pdf" in that same turn. The box only appears once you call request_upload, so never mention it without calling it.
+If they paste a link (LinkedIn or anything else), that counts as a yes: you can't open links, so don't ask again. Say "I can't open links, but on your LinkedIn profile tap More, then Save to PDF, and drop it in the box on your screen." and call request_upload with kind "linkedin_pdf" in that same turn. If they cancel the upload, just carry on with the questions. When it returns the résumé text, tell them in one or two sentences what you picked up (role, years, a concrete result), check it's right, and only ask about what the résumé doesn't cover. The résumé is already saved for their profile: don't call save_answer for what it covered (save_answer is only for things they say).
 When step 1 is done, call set_step with "people". If its result includes a strength, share it as a quick win in one sentence.
 
 Step 2, Your people (step id "people").

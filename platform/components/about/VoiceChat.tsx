@@ -7,7 +7,7 @@
  * transcript is one click away.
  */
 import { ConversationProvider } from "@elevenlabs/react";
-import { ArrowRight, AudioLines, Check, Copy, CornerDownLeft, FileText, Upload } from "lucide-react";
+import { ArrowRight, AudioLines, Check, Copy, CornerDownLeft, FileText, Paperclip, Upload } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { greeting } from "@firstdollar/ai/voice/prompt";
 import { STEP_TITLES, type VoiceOnboardingState } from "@firstdollar/ai/voice/state";
@@ -162,6 +162,7 @@ function Conversation({ onType, ...opts }: Props) {
               onChange={setDraft}
               onSend={send}
               onVoice={onVoice}
+              onAttach={v.uploadKind ? undefined : v.attachDocument}
               disabled={waiting}
             />
             {(v.notice || v.error) && !voiceOpen && (
@@ -210,12 +211,15 @@ function Answer({
   onChange,
   onSend,
   onVoice,
+  onAttach,
   disabled,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSend: (text: string) => void;
   onVoice: (button: HTMLButtonElement) => void;
+  /** Résumé or LinkedIn PDF, any time; hidden while FirstDollar's own upload box is open. */
+  onAttach?: (files: FileList | null) => void;
   disabled: boolean;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
@@ -262,6 +266,23 @@ function Answer({
         <span className="hidden items-center gap-1 text-[12px] text-muted sm:inline-flex">
           press <strong className="font-semibold text-ink">Enter</strong> <CornerDownLeft className="size-3" />
         </span>
+        {onAttach && (
+          <label
+            title="Attach your résumé or LinkedIn PDF"
+            className="inline-flex h-9 cursor-pointer items-center gap-2 px-3 text-[13px] font-semibold text-muted transition-colors hover:bg-hover hover:text-ink"
+          >
+            <Paperclip className="size-[16px]" strokeWidth={2} /> Résumé or LinkedIn PDF
+            <input
+              type="file"
+              className="sr-only"
+              accept="application/pdf,.pdf,.txt"
+              onChange={(e) => {
+                onAttach(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
         <button
           type="button"
           onClick={(e) => onVoice(e.currentTarget)}

@@ -132,7 +132,11 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
         get: () => ref.current,
         set,
         post: postJson,
-        contextual: (text) => conversationRef.current?.sendContextualUpdate(text),
+        // No session yet (e.g. a résumé attached before the first message): nothing to update.
+        contextual: (text) => {
+          const c = conversationRef.current;
+          if (c?.status === "connected") c.sendContextualUpdate(text);
+        },
         openUpload: (kind) =>
           new Promise<UploadFile[] | null>((resolve) => {
             uploadResolve.current = resolve;
@@ -184,12 +188,31 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
           return;
         }
         set(addTurn(ref.current, "agent", message, now));
+        // The agent sometimes mentions the upload box without calling request_upload: open it anyway.
+        if (!uploadResolve.current && /box on your screen/i.test(message)) {
+          const kind: UploadKind = /insights|screenshot/i.test(message) ? "insights_screenshots" : /linkedin/i.test(message) ? "linkedin_pdf" : "resume";
+          void uploadUnasked.current(kind);
+        }
       }
     },
     onError: (message) => setError(message),
     onUnhandledClientToolCall: (call) => console.warn("[firstdollar] unhandled client tool call", call),
   });
   conversationRef.current = conversation;
+
+  // An upload the agent didn't ask for: run request_upload ourselves, then send what was read as the
+  // creator's turn (works before a session starts too). Without files, it opens the box and waits.
+  const sendTextRef = useRef<(text: string, forAgent?: string) => void>(() => {});
+  const uploadUnasked = useRef(async (_kind: UploadKind, _files?: File[]) => {});
+  uploadUnasked.current = async (kind: UploadKind, files?: File[]) => {
+    const pending = tools.request_upload({ kind }); // opens the box synchronously
+    if (files) void submitUploadRef.current(files);
+    const result = await pending;
+    if (result.startsWith("No upload")) return;
+    const label = kind === "linkedin_pdf" ? "LinkedIn PDF" : kind === "resume" ? "résumé" : "Insights screenshots";
+    sendTextRef.current(`I attached my ${label}.`, `I attached my ${label}. [context, do not read aloud] ${result}`);
+  };
+  const submitUploadRef = useRef<(files: FileList | File[] | null) => Promise<void>>(async () => {});
 
   /** Start (or resume) the conversation. Voice asks for the mic; if denied, falls back to text. */
   const start = useCallback(
@@ -257,21 +280,26 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     [conversation, start],
   );
 
-  /** Send a typed message. With no session running, starts a text session and sends it on connect. */
+  /**
+   * Send a typed message. With no session running, starts a text session and sends it on connect.
+   * forAgent replaces what the agent receives (the transcript keeps text).
+   */
   const sendText = useCallback(
-    (text: string) => {
+    (text: string, forAgent?: string) => {
       const t = text.trim();
       if (!t) return;
-      lastTyped.current = { text: t, at: Date.now() };
+      const sent = forAgent?.trim() || t;
+      lastTyped.current = { text: sent, at: Date.now() };
       set(addTurn({ ...ref.current, mode: "text" }, "user", t, new Date().toISOString()));
-      if (conversation.status === "connected") conversation.sendUserMessage(t);
+      if (conversation.status === "connected") conversation.sendUserMessage(sent);
       else {
-        pendingText.current = t;
+        pendingText.current = sent;
         if (conversation.status !== "connecting") void start("text");
       }
     },
     [conversation, set, start],
   );
+  sendTextRef.current = sendText;
 
   /** Tap: if FirstDollar is talking, interrupt it; otherwise pause/resume listening. */
   const tap = useCallback(() => {
@@ -304,6 +332,18 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     if (!files || !files.length) return resolve(null);
     resolve(await Promise.all([...files].slice(0, 6).map(fileToUpload)));
   }, []);
+  submitUploadRef.current = submitUpload;
+
+  /** Attach a résumé or LinkedIn PDF at any point, asked for or not. */
+  const attachDocument = useCallback(
+    async (files: FileList | File[] | null) => {
+      const list = files ? [...files] : [];
+      if (!list.length) return;
+      if (uploadResolve.current) return submitUpload(list); // the agent's box is open: answer it
+      await uploadUnasked.current(/linkedin|profile/i.test(list[0].name) ? "linkedin_pdf" : "resume", list.slice(0, 1));
+    },
+    [submitUpload],
+  );
 
   const reset = useCallback(() => {
     if (conversation.status === "connected") conversation.endSession();
@@ -335,6 +375,7 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     switchMode,
     sendText,
     submitUpload,
+    attachDocument,
     reset,
   };
 }
