@@ -5,10 +5,11 @@
  */
 
 import type { ModelProfile } from "@/lib/profile/types";
-import { generateQuestions, pitchFrom } from "./questions";
+import { crowdQuestions, generateQuestions, pitchFrom } from "./questions";
 
 export async function createAsk(profile: ModelProfile, opts: { demo?: boolean } = {}): Promise<NonNullable<ModelProfile["ask"]>> {
-  const questions = generateQuestions(profile);
+  // The live crowd form is for strangers: four taps, no "how do you know them".
+  const questions = opts.demo ? crowdQuestions(profile) : generateQuestions(profile);
   const res = await fetch("/api/forms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -466,13 +466,60 @@ export function forwardQuestions(degree: number, pitch: Pitch | null, target: st
   ];
 }
 
+/**
+ * The live crowd form (/crowd's QR code). The room doesn't know the creator, so
+ * no "how do you know them": the model's top 3 at their price, then what would
+ * decide it. Four taps. Answers count as strangers (tie "follower", full weight).
+ */
+export function crowdQuestions(p: ModelProfile): Question[] {
+  const name = p.creator?.name?.trim().split(/\s+/)[0] || "them";
+  const all = ideasFor(p);
+  const byName = new Map((p.candidate_products ?? []).map((c) => [c.name.trim().toLowerCase(), c]));
+  const top = (p.model_run?.top3 ?? [])
+    .map((t) => {
+      const c = byName.get(t.name.trim().toLowerCase());
+      return { name: t.name, type: c?.type ?? t.type, price: c?.price ?? null, target_segment: c?.target_segment };
+    })
+    .slice(0, 3);
+  const ideas: Idea[] = top.length >= 2 ? top : all.slice(0, 3);
+  const qs: Question[] = ideas.map((idea, i) => {
+    const noun = TYPE_NOUN[idea.type] ?? "product";
+    const price = idea.price && idea.price > 0 ? `$${Math.round(idea.price)}` : null;
+    return {
+      id: `p${i}`,
+      kind: "product",
+      product: idea.name,
+      title: price ? `Would you pay ${price} for “${clip(idea.name, 70)}”?` : `Would you buy “${clip(idea.name, 70)}”?`,
+      hint: `A ${noun} from ${name}, someone you've never met${idea.target_segment && idea.target_segment !== "all segments" ? `. For ${idea.target_segment.toLowerCase()}` : ""}.`,
+      options: [
+        { id: "yes", label: "Yes, I'd buy it" },
+        { id: "maybe", label: "Maybe, I'd want to see it" },
+        { id: "free", label: "Only if it cost less" },
+        { id: "no", label: "Not for me" },
+      ],
+    };
+  });
+  qs.push({
+    id: "react",
+    kind: "reaction",
+    title: `What would make you buy from a stranger?`,
+    options: [
+      { id: "work", label: "Proof the work is real" },
+      { id: "price", label: "A lower price" },
+      { id: "fit", label: "That it's made for someone like me" },
+      { id: "no", label: "Nothing would" },
+    ],
+  });
+  return qs;
+}
+
 // ---------- server-side check of a question set sent by the creator ----------
 
 const ID = /^[a-z0-9_]{1,24}$/;
 const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
 /** Cleans a question set from the client. Returns null when it isn't usable. */
-export function sanitizeQuestions(raw: unknown): Question[] | null {
+export function sanitizeQuestions(raw: unknown, opts: { cold?: boolean } = {}): Question[] | null {
   if (!Array.isArray(raw)) return null;
   const out: Question[] = [];
   const seen = new Set<string>();
@@ -510,6 +557,6 @@ export function sanitizeQuestions(raw: unknown): Question[] | null {
       options: kind === "tie" ? TIE_OPTIONS : options,
     });
   }
-  if (!out.some((q) => q.kind === "tie")) out.unshift({ id: "tie", kind: "tie", title: "How do you know them?", options: TIE_OPTIONS });
+  if (!opts.cold && !out.some((q) => q.kind === "tie")) out.unshift({ id: "tie", kind: "tie", title: "How do you know them?", options: TIE_OPTIONS });
   return out.length >= 2 ? out : null;
 }

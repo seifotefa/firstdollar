@@ -42,6 +42,8 @@ export function AskForm({ form }: { form: PublicForm | null }) {
 
   const name = form.creator_first_name;
   const note = form.demo ? DEMO_NOTE : undefined;
+  // The live crowd form: the room doesn't know the creator. No vouch, no "how do you know them".
+  const cold = form.demo === true && (form.degree ?? 1) === 1 && !form.questions.some((q) => q.kind === "tie");
   const qs = form.questions;
   const total = qs.length + 1; // + the last, optional screen
   const introQ = qs.find((q) => q.kind === "intro");
@@ -90,12 +92,20 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   if (step === -1) {
     return (
       <Shell note={note}>
-        <p className="eyebrow">{degree > 1 && from ? `${from} sent you this` : `${name} asked for your help`}</p>
+        <p className="eyebrow">{cold ? "You don't know them. Good." : degree > 1 && from ? `${from} sent you this` : `${name} asked for your help`}</p>
         <h1 className="display mt-4 text-[44px] leading-[0.92]">
-          {degree >= 3 ? "Last hop. Just the offer." : degree === 2 ? "Would you buy this from a stranger?" : `What should ${name} make first?`}
+          {cold
+            ? `Would you buy from ${name}?`
+            : degree >= 3
+              ? "Last hop. Just the offer."
+              : degree === 2
+                ? "Would you buy this from a stranger?"
+                : `What should ${name} make first?`}
         </h1>
         <p className="mt-5 text-[16px] leading-7 text-muted">
-          {degree > 1
+          {cold
+            ? `${qs.length} taps, about 20 seconds. Your answers move ${name}'s pick live.`
+            : degree > 1
             ? `${qs.length} taps, about 30 seconds.`
             : `${qs.length} taps, about a minute.`}
         </p>
@@ -214,7 +224,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
               </div>
             </div>
           )}
-          {degree === 1 ? (
+          {degree === 1 && !cold ? (
             <>
               <Title>Last one: a line about {name}?</Title>
               <textarea
@@ -281,7 +291,9 @@ function Thanks({ form, responseId, note }: { form: PublicForm; responseId: stri
   const [err, setErr] = useState<string | null>(null);
   const degree = form.degree ?? 1;
   const name = form.creator_first_name;
-  const last = degree >= 3;
+  // The live crowd form ends here too: the room is watching the screen, not passing links on.
+  const cold = form.demo === true && degree === 1 && !form.questions.some((q) => q.kind === "tie");
+  const last = degree >= 3 || cold;
 
   async function spread() {
     if (!responseId) return;
@@ -310,7 +322,9 @@ function Thanks({ form, responseId, note }: { form: PublicForm; responseId: stri
       </span>
       <h1 className="display mt-8 text-[40px] leading-[0.95]">Sent. Thank you.</h1>
       <p className="mt-4 text-[16px] leading-7 text-muted">
-        {last
+        {cold
+          ? `Look up: the model reruns with your answer and may change ${name}'s pick.`
+          : last
           ? "That's the end of the chain."
           : "Know someone this is for? Send them a shorter version."}
       </p>

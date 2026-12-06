@@ -11,7 +11,10 @@ export async function POST(req: Request, { params }: Ctx) {
   const id = (await params).id;
   const form = await getPublicForm(id);
   if (!form) return Response.json({ error: "This link doesn't work any more." }, { status: 404 });
-  const parsed = parseAnswers(await req.json().catch(() => null), form.questions);
+  const parsed = parseAnswers(await req.json().catch(() => null), form.questions, {
+    // The live crowd form (a demo form the creator shared themselves): the room are strangers.
+    cold: form.demo === true && (form.degree ?? 1) === 1,
+  });
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
   try {
     const saved = await addResponse(id, parsed.answers);
