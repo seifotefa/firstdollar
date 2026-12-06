@@ -1,8 +1,8 @@
 "use client";
 
 import { money, pct } from "@/lib/model/format";
-import type { Ticket } from "@/lib/model/result";
-import type { AfterLaunch, AfterLaunchOption, Referral } from "@/lib/track/types";
+import type { Referral, Ticket } from "@/lib/model/result";
+import type { AfterLaunch, AfterLaunchOption } from "@/lib/track/types";
 
 const W = 640;
 const INK = "var(--color-ink)";
@@ -217,7 +217,7 @@ export function SharingChain({ referral, product }: { referral: Referral; produc
             <tr className="text-left text-muted">
               <th className="py-1 font-normal">Observed</th>
               <th className="py-1 text-right font-normal">Sent</th>
-              <th className="py-1 text-right font-normal">Replied</th>
+              <th className="py-1 text-right font-normal">Opened</th>
               <th className="py-1 text-right font-normal">Bought</th>
               <th className="py-1 text-right font-normal">Passed on</th>
               <th className="py-1 text-right font-normal">Model, people</th>

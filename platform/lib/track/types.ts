@@ -67,30 +67,3 @@ export type AfterLaunch = {
   pivot_brief: PivotBrief | null;
   min_weight: number;
 };
-
-export type ReferralHop = {
-  hop: number;
-  recipients: number;
-  buyers: number;
-  recipients_p10: number;
-  recipients_p90: number;
-  buyers_p10: number;
-  buyers_p90: number;
-};
-
-export type ReferralParameter = { mean: number; p10: number; p90: number };
-
-export type Referral = {
-  r: number;
-  r_interval: number[];
-  by_hop: ReferralHop[];
-  extra_buyers: number;
-  per_ticket: { name: string; p_first_sale_without: number; p_first_sale_with: number }[];
-  drops_off_at_hop: number | null;
-  observed: {
-    reshare_p: ReferralParameter;
-    open_rate: ReferralParameter;
-    by_hop: { hop: number; sent: number; opened: number; bought: number; reshared: number; purchase_rate_mean: number }[];
-  } | null;
-  assumptions: string[];
-};

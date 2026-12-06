@@ -10,13 +10,13 @@ import { dayDate, introStats, maybeNames, templatePlan, type IntroTarget, type L
 import { LeakChain } from "@/components/launch/Leaks";
 import { pct } from "@/lib/model/format";
 import { buildModelInput } from "@/lib/model/input";
-import type { Ticket } from "@/lib/model/result";
+import type { Referral, Ticket } from "@/lib/model/result";
 import type { ReferralHop } from "@/lib/ask/form";
 import { useProfile } from "@/lib/profile/store";
 import type { ModelProfile } from "@/lib/profile/types";
 import { DEMO_SCENARIOS, scenarioDays, type DemoScenario } from "@/lib/track/demo";
 import { applyToModel, launchTotals, plannedDms, toModel } from "@/lib/track/toModel";
-import { emptyTrack, readTrack, type AfterLaunch, type Referral, type TrackDay, type TrackState } from "@/lib/track/types";
+import { emptyTrack, readTrack, type AfterLaunch, type TrackDay, type TrackState } from "@/lib/track/types";
 import { useLiveRun } from "@/lib/track/useLiveRun";
 import { ActualVsExpected, NextThirty, SharingChain } from "./Charts";
 import { VerdictCard } from "./Verdict";
