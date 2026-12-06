@@ -74,7 +74,7 @@ const TASK: Record<AssistRequest["action"], (r: AssistRequest) => string> = {
         : r.field === "subtitle"
           ? "the product's SUBTITLE (one line, the concrete result and who it's for; under 16 words)"
           : "the heading of the CURRENT SECTION (what the reader gets from it; under 9 words; no colon-stacked phrases)";
-    return `Suggest 3 clearly different options for ${what}. Use the creator's own words and facts where they fit. No hype, no clickbait, no numbers they didn't give.${r.current ? `\n\nCURRENT: "${r.current}" (don't repeat it)` : ""}`;
+    return `Suggest 3 clearly different options for ${what}. Use the creator's own words and facts where they fit. No hype, no clickbait, no numbers they didn't give. Return them as 3 separate strings in the \`options\` array, one option per string.${r.current ? `\n\nCURRENT: "${r.current}" (don't repeat it)` : ""}`;
   },
   outline: () =>
     `Plan the sections of this product so it delivers the promise, built around what this creator actually knows. 5 to 8 sections. For each: a heading the reader would want to read (no "Introduction"/"Conclusion"), its purpose in one line, and 2 or 3 questions that get the creator's own material for it.`,
@@ -180,16 +180,21 @@ let apiClient: Anthropic | null = null;
 async function viaApi({ model, prompt, schema, system }: { model: string; prompt: string; schema: Record<string, unknown>; system: string }): Promise<unknown> {
   apiClient ??= new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 1 });
   try {
+    // Some models behind OpenRouter reject a forced tool_choice, so it's "auto" plus an instruction,
+    // with the reply's JSON text as the fallback.
     const msg = await apiClient.messages.create({
       model,
       max_tokens: 8000,
-      system,
+      system: `${system}\n\nAlways answer by calling the \`respond\` tool, never in plain text.`,
       tools: [{ name: "respond", description: "Give the answer.", input_schema: schema as Anthropic.Tool.InputSchema }],
-      tool_choice: { type: "tool", name: "respond" },
+      tool_choice: { type: "auto" },
       messages: [{ role: "user", content: prompt }],
     });
     const call = msg.content.find((b) => b.type === "tool_use");
-    return call && call.type === "tool_use" ? call.input : null;
+    if (call && call.type === "tool_use") return call.input;
+    const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+    const json = text.match(/\{[\s\S]*\}/)?.[0];
+    return json ? JSON.parse(json) : null;
   } catch (err) {
     console.warn("[build/assist] API call failed:", err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : (err as Error).message);
     return null;
