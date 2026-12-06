@@ -4232,39 +4232,39 @@
           "key": "segment",
           "label": "Target segment",
           "value": 0.2,
-          "rate_after": 0.00006361125599769263,
+          "rate_after": 6.361125599769263e-05,
           "reason": "Targets Other: 10% of the audience x relevance 2."
          },
          {
           "key": "purchasing_power",
           "label": "Purchasing power",
           "value": 1,
-          "rate_after": 0.00006361125599769263,
+          "rate_after": 6.361125599769263e-05,
           "reason": "No country mix in the profile: no adjustment."
          },
          {
           "key": "warm_network",
           "label": "Warm network",
           "value": 1.00425,
-          "rate_after": 0.00006388160383568284,
+          "rate_after": 6.388160383568284e-05,
           "reason": "Warm network: x1.004 (2% know you personally, 50 contacts). Warm buyers are taken to convert at 1.25x cold ones: EXTRAPOLATED from Schmitt, Skiera and Van den Bulte 2011 (a bank) and Trusov, Bucklin and Pauwels 2009 (sourced range 1.2 to 1.3x). Separately, direct outreach adds about 1.07 expected sales (50.0 tie-weighted contacts x 5.0%, the rate up to $39, SECONDARY from giving and crowdfunding among friends, x0.43 for this product's fit and format against the average in-budget product); that channel is not part of this per-impression rate."
          },
          {
           "key": "clip",
           "label": "Multiplier clip",
           "value": 1.2488609761984069,
-          "rate_after": 0.00007977924212735076,
+          "rate_after": 7.977924212735076e-05,
           "reason": "Stacked fit x format x segment x purchasing power x warm network multiplier 0.26 is below the floor of 0.33: lifted to the floor."
          },
          {
           "key": "own_data",
           "label": "Own sales data",
           "value": 1,
-          "rate_after": 0.00007977924212735076,
+          "rate_after": 7.977924212735076e-05,
           "reason": "No own sales data yet: the estimate is the prior."
          }
         ],
-        "final_rate": 0.00007977924212735074,
+        "final_rate": 7.977924212735074e-05,
         "clipped": true
        },
        "key_risk": "Must use generic, anonymized materials and avoid Backboard internal documents or ambassador details.",
@@ -4582,10 +4582,10 @@
         "warm_network_factor": 1.0043,
         "stacked_multiplier": 0.2642,
         "clip_factor": 1.2489,
-        "prior_mean": 0.0000797792,
+        "prior_mean": 7.97792e-05,
         "prior_pseudo_sales": 5,
         "prior_pseudo_viewers": 62672.9,
-        "posterior_mean": 0.0000797792,
+        "posterior_mean": 7.97792e-05,
         "weight_on_own_data": 0,
         "alpha": 5,
         "beta": 62667.9
@@ -9042,6 +9042,14 @@
     "text": "how we used it to win 4 hackathons in 1 month",
     "at": "2026-12-06T16:35:00.916Z",
     "step": "build",
+    "mode": "text"
+   },
+   {
+    "i": "56",
+    "role": "agent",
+    "text": "Four wins in a month is the proof. It's going in the product. Your draft and your launch week are ready in the steps on the left.",
+    "at": "2026-12-06T16:35:03.000Z",
+    "step": "launch",
     "mode": "text"
    }
   ],
