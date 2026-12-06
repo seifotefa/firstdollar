@@ -10,7 +10,6 @@ import { HowItGotThere } from "./HowItGotThere";
 
 const typeLabel = (t: string) => PRODUCT_TYPES.find((p) => p.value === t)?.label ?? t;
 
-
 /** The model's pick: what it is, how likely, and the few things that decided it. */
 export function Answer({
   result,
