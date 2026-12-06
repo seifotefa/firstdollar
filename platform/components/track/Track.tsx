@@ -67,6 +67,9 @@ function Body() {
   const [demo, setDemo] = useState(false);
   // Like /about?demo: the scripted launch week is for the pitch only.
   useEffect(() => setDemo(new URLSearchParams(window.location.search).has("demo")), []);
+  // Owned here, not by DemoPlayer: the first click on a profile without a plan seeds one, which swaps
+  // the empty state for the page; the week keeps playing because Body stays mounted.
+  const week = useDemoWeek(profile, patchProfile);
 
   if (!ticket || !plan || !model) {
     return (
@@ -76,7 +79,7 @@ function Body() {
           <Link href="/launch" className="btn btn-primary mt-6">Go to launch week</Link>
           {demo && ticket && (
             <div className="mx-auto mt-8 max-w-[560px] text-left">
-              <DemoPlayer ticket={ticket} profile={profile} patchProfile={patchProfile} />
+              <DemoPlayer week={week} ticket={ticket} profile={profile} />
             </div>
           )}
         </div>
@@ -93,7 +96,7 @@ function Body() {
     <div className="mx-auto w-full max-w-[860px] px-6 pt-12 pb-24">
       <p className="eyebrow">Tracking</p>
       <h1 className="display mt-3 text-[40px] leading-[0.95] sm:text-[52px]">{profile.build?.cover.title || plan.product}</h1>
-      {demo && <DemoPlayer ticket={live} profile={profile} patchProfile={patchProfile} />}
+      {demo && <DemoPlayer week={week} ticket={live} profile={profile} />}
       <VerdictCard verdict={verdict} hasNumbers={launchTotals(track).days > 0} run={run} />
       <Results
         plan={plan}
@@ -114,26 +117,33 @@ function Body() {
   );
 }
 
+type DemoWeek = {
+  state: { id: DemoScenario["id"]; day: number } | null;
+  playing: boolean;
+  play: (s: DemoScenario, ticket: Ticket) => void;
+  stop: () => void;
+};
+
 /**
- * Demo mode: Marcus's fictional launch week, one day every 1.5 s, so the
- * verdict moves live. Seeds the launch plan first if there is none (the plan
- * "Start from the checklist" makes); fills the hop table on the last day.
+ * Demo mode: a scripted launch week, one day every 1.5 s, so the verdict
+ * moves live. Seeds the launch plan first if there is none (the plan "Start
+ * from the checklist" makes); fills the hop table on the last day.
  */
-function DemoPlayer({ ticket, profile, patchProfile }: { ticket: Ticket; profile: ModelProfile; patchProfile: (p: Partial<ModelProfile>) => void }) {
+function useDemoWeek(profile: ModelProfile, patchProfile: (p: Partial<ModelProfile>) => void): DemoWeek {
   const latest = useRef(profile);
   latest.current = profile;
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [state, setState] = useState<{ id: DemoScenario["id"]; day: number } | null>(null);
+  const [state, setState] = useState<DemoWeek["state"]>(null);
   useEffect(() => () => {
     if (timer.current) clearInterval(timer.current);
   }, []);
 
-  const stop = () => {
+  const halt = () => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
   };
-  const play = (s: DemoScenario) => {
-    stop();
+  const play = (s: DemoScenario, ticket: Ticket) => {
+    halt();
     const p = latest.current;
     // As LaunchWeek's "Start from the checklist".
     const launch = p.launch ?? templatePlan(p, { name: p.build?.cover.title || ticket.name, price: p.build?.product.price ?? ticket.price ?? null });
@@ -151,28 +161,33 @@ function DemoPlayer({ ticket, profile, patchProfile }: { ticket: Ticket; profile
         ...(day >= 7 ? { launch_referral: s.hops } : {}),
       });
       setState({ id: s.id, day });
-      if (day >= 7) stop();
+      if (day >= 7) halt();
     }, 1500);
   };
-  const playing = state != null && state.day < 7 && timer.current != null;
+  const stop = () => {
+    halt();
+    setState(null);
+  };
+  return { state, playing: state != null && state.day < 7, play, stop };
+}
 
+/** The demo's buttons. The numbers are made up, whoever's profile is loaded; a fictional persona says so. */
+function DemoPlayer({ week, ticket, profile }: { week: DemoWeek; ticket: Ticket; profile: ModelProfile }) {
+  const { state, playing, play, stop } = week;
+  const name = profile.creator?.name;
   return (
     <div className="mt-6 flex flex-wrap items-center gap-2 bg-sidebar px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
-      <span className="eyebrow mr-1 text-[10px]">Demo · Marcus is fictional</span>
+      <span className="eyebrow mr-1 text-[10px]">
+        Demo numbers{name ? ` · ${name}` : ""}
+        {profile.fictional ? " (fictional)" : ""}
+      </span>
       {DEMO_SCENARIOS.map((s) => (
-        <button key={s.id} type="button" onClick={() => play(s)} disabled={playing} className="btn btn-secondary btn-sm">
+        <button key={s.id} type="button" onClick={() => play(s, ticket)} disabled={playing} className="btn btn-secondary btn-sm">
           <Play className="size-3.5" /> Play launch week: {s.label.toLowerCase()}
         </button>
       ))}
       {playing && (
-        <button
-          type="button"
-          onClick={() => {
-            stop();
-            setState(null);
-          }}
-          className="btn btn-secondary btn-sm"
-        >
+        <button type="button" onClick={stop} className="btn btn-secondary btn-sm">
           <Square className="size-3.5" /> Stop
         </button>
       )}
