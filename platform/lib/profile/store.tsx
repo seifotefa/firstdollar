@@ -83,6 +83,21 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, ready]);
 
+  // Another tab changed the journey (the live /crowd page reruns the model): follow it,
+  // so this tab neither shows old numbers nor writes them back over the new ones.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      try {
+        dispatch({ type: "hydrate", state: { ...EMPTY, ...JSON.parse(e.newValue) } });
+      } catch {
+        /* ignore a half-written value */
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const patchProfile = useCallback((patch: Partial<ModelProfile>) => dispatch({ type: "patch", patch }), []);
   const replaceProfile = useCallback(
     (profile: ModelProfile, demo: boolean) => dispatch({ type: "replace", profile, demo }),

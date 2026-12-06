@@ -25,7 +25,18 @@ export type PublicForm = {
   /** Who sent this link. Null on the creator's own form. */
   referrer_name: string | null;
   reach_target: string | null;
+  /** A live crowd demo form: the form says so at the top, and nothing on it is required but the taps. */
+  demo?: boolean;
 };
+
+/** Longest free text shown on the big screen (names, lines about the creator). */
+export const SCREEN_MAX = 80;
+
+/** Free text as it may appear on a shared screen: one line, cut to SCREEN_MAX characters. */
+export function screenText(v: string | null | undefined, max = SCREEN_MAX): string {
+  const t = (v ?? "").replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}\u2026` : t;
+}
 
 /** One question they actually answered, in the words on the form. */
 export type NetworkAnswer = { question: string; answer: string };
@@ -199,8 +210,8 @@ export function parseAnswers(
   if (typeof r.contact === "string" && r.contact.trim() && !cleanContact(r.contact)) {
     return { ok: false, error: "That doesn't look like a phone number or an email." };
   }
+  // First name is optional, even when naming people for an intro (the creator sees "Someone").
   const firstName = text(r.first_name, LIMITS.first_name).split(/\s+/)[0] ?? "";
-  if (introNames.length && !firstName) return { ok: false, error: "Add your first name, so they know who's introducing them." };
 
   return {
     ok: true,

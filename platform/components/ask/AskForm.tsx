@@ -8,6 +8,9 @@ import type { Question } from "@/lib/ask/questions";
 
 const MAX_PICKS: Partial<Record<Question["kind"], number>> = { traits: 3 };
 
+/** Shown at the top of every screen of a live crowd demo form. */
+export const DEMO_NOTE = "This is a live demo. Use a first name or leave it blank.";
+
 /**
  * The public form a creator's friends, family and followers fill in.
  * One multiple-choice question per screen, generated for this creator;
@@ -38,11 +41,11 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   }
 
   const name = form.creator_first_name;
+  const note = form.demo ? DEMO_NOTE : undefined;
   const qs = form.questions;
   const total = qs.length + 1; // + the last, optional screen
   const introQ = qs.find((q) => q.kind === "intro");
   const introducing = Boolean(introQ && choices[introQ.id]?.[0] === "introduce");
-  const namedSomeone = introducing && introNames.some((n) => n.trim());
   const badContact = (v: string) => v.trim() !== "" && !cleanContact(v);
   const contactError =
     badContact(contact) || (introducing && introNames.some((n, i) => n.trim() && badContact(introContacts[i] ?? "")))
@@ -79,14 +82,14 @@ export function AskForm({ form }: { form: PublicForm | null }) {
     }
   }
 
-  if (done) return <Thanks form={form} responseId={responseId} />;
+  if (done) return <Thanks form={form} responseId={responseId} note={note} />;
 
   const degree = form.degree ?? 1;
   const from = form.referrer_name;
 
   if (step === -1) {
     return (
-      <Shell>
+      <Shell note={note}>
         <p className="eyebrow">{degree > 1 && from ? `${from} sent you this` : `${name} asked for your help`}</p>
         <h1 className="display mt-4 text-[44px] leading-[0.92]">
           {degree >= 3 ? "Last hop. Just the offer." : degree === 2 ? "Would you buy this from a stranger?" : `What should ${name} make first?`}
@@ -126,6 +129,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
 
   return (
     <Shell
+      note={note}
       top={
         <div className="flex items-center gap-3">
           <button type="button" onClick={back} aria-label="Back" className="-ml-2 grid size-9 place-items-center hover:bg-hover">
@@ -231,7 +235,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
             value={firstName}
             maxLength={LIMITS.first_name}
             onChange={(e) => setFirstName(e.target.value)}
-            placeholder={namedSomeone ? `Your first name (so ${name} knows who's introducing)` : "Your first name (optional)"}
+            placeholder="Your first name (optional)"
             autoComplete="given-name"
             className="mt-3 h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
           />
@@ -253,15 +257,15 @@ export function AskForm({ form }: { form: PublicForm | null }) {
               value={contact}
               maxLength={LIMITS.contact}
               onChange={(e) => setContact(e.target.value)}
-              placeholder="Phone or email"
-              aria-label="Your phone or email"
+              placeholder="Phone or email (optional)"
+              aria-label="Your phone or email (optional)"
               inputMode="email"
               autoComplete="email"
               className={`mt-3 h-12 w-full border-b-[1.5px] border-line bg-transparent text-[16px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none ${badContact(contact) ? "border-danger" : ""}`}
             />
           </div>
           {(error || contactError) && <p className="mt-6 text-[14px] font-medium text-danger">{error ?? contactError}</p>}
-          <button type="button" onClick={submit} disabled={sending || !!contactError || (namedSomeone && !firstName.trim())} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
+          <button type="button" onClick={submit} disabled={sending || !!contactError} className="btn btn-primary mt-8 h-14 w-full text-[16px]">
             {sending ? "Sending…" : `Send to ${name}`}
           </button>
         </div>
@@ -270,7 +274,7 @@ export function AskForm({ form }: { form: PublicForm | null }) {
   );
 }
 
-function Thanks({ form, responseId }: { form: PublicForm; responseId: string | null }) {
+function Thanks({ form, responseId, note }: { form: PublicForm; responseId: string | null; note?: string }) {
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -300,7 +304,7 @@ function Thanks({ form, responseId }: { form: PublicForm; responseId: string | n
   }
 
   return (
-    <Shell>
+    <Shell note={note}>
       <span className="cut-sm grid size-14 place-items-center bg-ink text-white">
         <Check className="size-6" strokeWidth={3} />
       </span>
@@ -348,9 +352,10 @@ function Thanks({ form, responseId }: { form: PublicForm; responseId: string | n
   );
 }
 
-function Shell({ children, top }: { children: ReactNode; top?: ReactNode }) {
+function Shell({ children, top, note }: { children: ReactNode; top?: ReactNode; note?: string }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col px-6 pt-6 pb-10">
+      {note && <p className="-mx-6 -mt-6 mb-5 bg-ink px-6 py-2.5 text-center text-[13px] font-medium text-white">{note}</p>}
       <div className="flex items-center justify-between">
         <Logo height={30} />
         <span className="eyebrow">First Dollar</span>

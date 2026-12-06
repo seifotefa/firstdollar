@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   devIndicators: { position: "bottom-right" },
+  // Live crowd demo through a Cloudflare quick tunnel: `next dev` refuses its JS to other origins
+  // (a 403 on /_next chunks, so the form never hydrates). `next start` doesn't check this.
+  allowedDevOrigins: ["*.trycloudflare.com"],
 };
 
 export default nextConfig;
