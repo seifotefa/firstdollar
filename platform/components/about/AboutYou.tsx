@@ -9,9 +9,12 @@ import { Message, Typing } from "@/components/chat/Message";
 import marcus from "@/lib/demo/marcus.profile.json";
 import seif from "@/lib/demo/seif.profile.json";
 import { INTRO, OUTRO, QUESTIONS, choiceLabel, demoAnswers } from "@/lib/onboarding/interview";
+import { loadSeifDemo } from "@/lib/demo/snapshot";
 import { nextStep } from "@/lib/pathway";
 import { useProfile, type ChatMessage } from "@/lib/profile/store";
 import type { ModelProfile } from "@/lib/profile/types";
+import { toAudience } from "@/lib/socials/audience";
+import { PLATFORM_META, findSocials, type SocialPlatform, type SocialProfile } from "@/lib/socials/types";
 
 const DEMO = marcus as ModelProfile;
 const DEMO_RESUME = "marcus-reid-resume.pdf";
@@ -39,8 +42,37 @@ export function AboutYou() {
   // Timers read the latest state through refs, not stale closures.
   const chatRef = useRef(chat);
   const profileRef = useRef(profile);
+  const demoRef = useRef(demo);
   chatRef.current = chat;
   profileRef.current = profile;
+  demoRef.current = demo;
+
+  /** Pulls each account named in the "where you post" answer, in the background (10–60 s each). */
+  const pullSocials = useCallback(
+    (found: { platform: SocialPlatform; handle: string }[]) => {
+      const landed: SocialProfile[] = [];
+      for (const { platform, handle } of found) {
+        fetch("/api/socials", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ platform, handle }),
+        })
+          .then((r) => (r.ok ? (r.json() as Promise<SocialProfile>) : null))
+          .then((social) => {
+            if (!social?.platform) return;
+            landed.push(social);
+            // Pulls land in any order, maybe after this page is gone: keep every one that landed.
+            const others = (profileRef.current.socials ?? []).filter(
+              (x) => x.source !== "demo" && !landed.some((l) => l.platform === x.platform),
+            );
+            const socials = [...others, ...landed];
+            patchProfile({ socials, audience: toAudience(socials, profileRef.current.audience), model_run: null });
+          })
+          .catch(() => undefined);
+      }
+    },
+    [patchProfile],
+  );
 
   const answered = chat.filter((m) => m.role === "user").length;
   const current = QUESTIONS[answered];
@@ -83,11 +115,18 @@ export function AboutYou() {
       setDraft("");
       setAttachment(null);
 
+      // Accounts named here get pulled now (not for the fictional persona: its handles aren't real).
+      const found = q.id === "platforms" && !demoRef.current ? findSocials(value) : [];
+      if (found.length) pullSocials(found);
+      const pulling = found.length
+        ? `Pulling your public numbers from ${found.map((f) => `${PLATFORM_META[f.platform].label} (@${f.handle})`).join(", ")}. They'll show on your profile.`
+        : null;
+
       const following = QUESTIONS[index + 1];
-      const reply = following ? [following.ack, following.ask].filter(Boolean).join("\n\n") : OUTRO;
+      const reply = following ? [pulling, following.ack, following.ask].filter(Boolean).join("\n\n") : OUTRO;
       say(next, reply, 600 + Math.min(shown.length * 3, 500));
     },
-    [attachment, patchProfile, say, setChat],
+    [attachment, patchProfile, pullSocials, say, setChat],
   );
 
   // Demo: type the persona's answers into the composer and send them.
@@ -127,8 +166,9 @@ export function AboutYou() {
     setDemo(true);
   }
 
-  /** Seif's real profile (public sources). Keeps any form, build and launch plan already here. */
-  function loadSeif() {
+  /** Seif's saved demo (every step, lib/demo/seif.demo.json); before one is saved, just his profile. */
+  async function loadSeif() {
+    if ((await loadSeifDemo()) === null) return;
     const keep = { ask: profile.ask, build: profile.build, launch: profile.launch };
     replaceProfile({ ...(structuredClone(seif) as ModelProfile), ...keep, model_run: null }, false);
     completeStep("about");
@@ -149,7 +189,7 @@ export function AboutYou() {
           demoAllowed && (
             <>
               <button type="button" onClick={loadSeif} className="btn btn-secondary btn-sm">
-                Load Seif
+                Load Seif&apos;s demo
               </button>
               <button type="button" onClick={playDemo} disabled={demo} className="btn btn-secondary btn-sm">
                 <Play className="size-3" strokeWidth={2} fill="currentColor" />

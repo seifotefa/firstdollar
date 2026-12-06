@@ -76,7 +76,8 @@ export const QUESTIONS: Question[] = [
   {
     id: "platforms",
     label: "Where you post",
-    ask: '**Where do you post, and how often?** "Nowhere yet" is a fine answer.',
+    ask: '**Where do you post, and what are your handles?** Paste your Instagram, TikTok, X, LinkedIn or GitHub links (or @handles) and I\'ll pull your public numbers. "Nowhere yet" is a fine answer.',
+    placeholder: "For example: instagram @yourhandle, github.com/you",
     apply: text("platforms"),
   },
   {

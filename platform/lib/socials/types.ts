@@ -120,3 +120,34 @@ export function parseHandle(platform: SocialPlatform, raw: string): string | nul
   value = value.replace(/^@/, "");
   return VALID[platform].test(value) ? value : null;
 }
+
+const KEYWORDS: [SocialPlatform, RegExp][] = [
+  ["instagram", /\b(instagram|insta|ig)\b/i],
+  ["tiktok", /\btik ?tok\b/i],
+  ["x", /\b(twitter|x)\b/i],
+  ["linkedin", /\blinked ?in\b/i],
+  ["github", /\bgit ?hub\b/i],
+];
+
+/**
+ * Every account named in a free-text answer ("ig @seifoai, github.com/seifotefa").
+ * Profile links are matched by host; an @handle takes the platform named next to it,
+ * else Instagram. One per platform, first one wins.
+ */
+export function findSocials(text: string): { platform: SocialPlatform; handle: string }[] {
+  const found = new Map<SocialPlatform, string>();
+  for (const part of text.split(/[\n,;]+|\s+and\s+|\s+&\s+/i)) {
+    for (const m of part.matchAll(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)*[a-z0-9-]+\.[a-z]{2,}\/[^\s,;)]+/gi)) {
+      for (const p of SOCIAL_PLATFORMS) {
+        const h = parseHandle(p, m[0]);
+        if (h && !found.has(p)) found.set(p, h);
+      }
+    }
+    const at = part.replace(/(?:https?:\/\/)?\S+\.[a-z]{2,}\/\S*/gi, "").match(/(?:^|[\s(:])@([a-z0-9._-]+)/i)?.[1]?.replace(/\.+$/, "");
+    if (!at) continue;
+    const platform = KEYWORDS.find(([, re]) => re.test(part))?.[0] ?? "instagram";
+    const h = parseHandle(platform, at);
+    if (h && !found.has(platform)) found.set(platform, h);
+  }
+  return [...found].map(([platform, handle]) => ({ platform, handle }));
+}

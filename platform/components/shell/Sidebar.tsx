@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Check, RotateCcw } from "lucide-react";
 import { STEPS, stepState, type StepState } from "@/lib/pathway";
 import { useProfile } from "@/lib/profile/store";
+import { DemoTools } from "@/components/demo/DemoTools";
 import { Logo } from "./Logo";
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -61,6 +62,7 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto space-y-2 p-3">
+        <DemoTools />
         <ProfileRow active={pathname === "/profile"} name={ready ? (profile.creator?.name ?? "") : ""} />
         {ready && demo && (
           <div className="cut-sm bg-ink p-3.5 text-[12px] leading-relaxed text-white/70">
