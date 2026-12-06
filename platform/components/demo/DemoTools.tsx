@@ -1,30 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, Upload } from "lucide-react";
-import { DEMO_TOOLS_KEY, loadSeifDemo, saveSeifDemo } from "@/lib/demo/snapshot";
+import { loadSeifDemo, saveSeifDemo } from "@/lib/demo/snapshot";
 
 const DEV = process.env.NODE_ENV !== "production";
 
 /**
- * Pitch controls in the sidebar, shown once /about?demo has been opened in this browser.
+ * Pitch controls in the sidebar, always shown: judges and teammates load the demo from any browser.
  * "Load Seif's demo" fills every step from the saved snapshot; "Save" (local dev only) writes it.
  */
 export function DemoTools() {
-  const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      if (new URLSearchParams(window.location.search).has("demo")) localStorage.setItem(DEMO_TOOLS_KEY, "1");
-      setOn(localStorage.getItem(DEMO_TOOLS_KEY) === "1");
-    } catch {
-      /* storage blocked: no demo tools */
-    }
-  }, []);
-
-  if (!on) return null;
 
   async function load() {
     setBusy(true);
