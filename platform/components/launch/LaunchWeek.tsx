@@ -140,7 +140,6 @@ function Body() {
         </div>
       ) : (
         <>
-          <Settings plan={plan} setPlan={setPlan} />
           <LeakChain plan={plan} maybes={maybeNames(profile)} />
           {writing && (
             <div className="mt-6 flex items-center gap-2 bg-hover px-4 py-3 text-[14px] font-semibold">
@@ -219,25 +218,6 @@ function Forecast({
       <p className="mt-3 text-[12px] leading-5 text-faint">
         Black bars are push days, when the model expects the most sales. Tap a day to open it. Under each day: about the chance of at least one sale by then.
       </p>
-    </div>
-  );
-}
-
-function Settings({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan) => void }) {
-  return (
-    <div className="mt-10 grid gap-4 border-y border-line py-5 sm:grid-cols-[1fr_200px]">
-      <p className="self-center text-[13px] leading-5 text-muted">
-        No store link needed: people get it by replying to your message, or by DMing you the keyword in each post.
-      </p>
-      <label className="block">
-        <span className="eyebrow">Day 1 is</span>
-        <input
-          type="date"
-          value={plan.start ?? ""}
-          onChange={(e) => setPlan({ ...plan, start: e.target.value || null })}
-          className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none focus:border-ink focus-visible:outline-none"
-        />
-      </label>
     </div>
   );
 }
