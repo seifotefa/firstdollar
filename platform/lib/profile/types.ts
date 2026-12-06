@@ -8,6 +8,7 @@
 import type { FormResponse, NetworkNode, ReferralHop } from "@/lib/ask/form";
 import type { Fact } from "./facts";
 import type { BuildDoc } from "@/lib/build/types";
+import type { AudienceBrief } from "@/lib/launch/audience";
 import type { LaunchPlan } from "@/lib/launch/plan";
 import type { ModelResult } from "@/lib/model/result";
 import type { SocialProfile } from "@/lib/socials/types";
@@ -113,6 +114,8 @@ export type ModelProfile = {
   build?: BuildDoc | null;
   /** The launch-week plan (step 5). */
   launch?: LaunchPlan | null;
+  /** Who the step 5 product is for: drafted by the assistant, confirmed by the creator. */
+  audience_brief?: AudienceBrief | null;
   /** Real results; the model blends them with its prior (worth 5 sales). */
   past_sales?: {
     count: number;
