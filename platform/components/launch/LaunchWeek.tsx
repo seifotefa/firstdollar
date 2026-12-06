@@ -3,18 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, Copy, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { buildText, creatorContext, rankedTickets } from "@/lib/build/context";
 import { formatById } from "@/lib/build/formats";
 import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleChance, maybeNames, templatePlan, withLink, type IntroTarget, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
+import { AudienceBrief } from "@/components/launch/AudienceBrief";
+import { ContentPreview } from "@/components/launch/ContentPreview";
 import { LeakChain } from "@/components/launch/Leaks";
 import type { LaunchWriteRequest, LaunchWriteResponse } from "@/lib/launch/write.server";
 import { money, pct } from "@/lib/model/format";
 import { nextStep } from "@/lib/pathway";
 import type { Ticket } from "@/lib/model/result";
 import { useProfile } from "@/lib/profile/store";
+import type { ModelProfile } from "@/lib/profile/types";
 
 export function LaunchWeek() {
   const { profile } = useProfile();
@@ -40,8 +43,15 @@ function useWriteRequest() {
     creator: creatorContext(profile),
     product_summary: buildText(profile.build?.doc) || undefined,
     tasks: plan.tasks.map(({ id, day, kind, title, who, copy }) => ({ id, day, kind, title, who, copy })),
+    audience: audienceFor(profile.audience_brief, plan.product),
     ...extra,
   });
+}
+
+/** The confirmed brief for this product, in the shape the writer reads. */
+function audienceFor(b: ModelProfile["audience_brief"], product: string): LaunchWriteRequest["audience"] {
+  if (!b?.confirmed || b.product !== product) return undefined;
+  return { who: b.who, where: b.where, pains: b.pains, words: b.words, objections: b.objections };
 }
 
 async function postWrite(req: LaunchWriteRequest): Promise<LaunchWriteResponse> {
@@ -76,6 +86,7 @@ function Body() {
   const title = profile.build?.cover.title || productName;
   const price = profile.build?.product.price ?? ticket.price ?? null;
   const setPlan = (next: LaunchPlan) => patchProfile({ launch: next });
+  const briefReady = Boolean(profile.audience_brief?.confirmed && profile.audience_brief.product === title);
 
   async function create(withAi: boolean) {
     const base = templatePlan(profile, { name: title, price });
@@ -109,12 +120,18 @@ function Body() {
 
       <Forecast ticket={ticket} start={plan?.start ?? null} selected={plan ? day : null} onSelect={setDay} />
 
+      <AudienceBrief product={title} ticket={ticket} />
+
       {!plan ? (
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
-          <button type="button" disabled={writing} onClick={() => create(true)} className="cut bg-ink p-5 text-left text-white hover:opacity-90 disabled:opacity-70">
+          <button type="button" disabled={writing || !briefReady} onClick={() => create(true)} className="cut bg-ink p-5 text-left text-white hover:opacity-90 disabled:opacity-40">
             {writing ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" strokeWidth={2} />}
             <p className="mt-4 text-[16px] font-bold">{writing ? "Writing your week…" : "Write my launch week"}</p>
-            <p className="mt-1 text-[13px] leading-5 text-white/60">Every message and post, from your interview.</p>
+            <p className="mt-1 text-[13px] leading-5 text-white/60">
+              {briefReady
+                ? "Every message, plus each post as an Instagram caption, a reel or TikTok script and an X post, written for who this is for. About 30 seconds."
+                : "Confirm who this is for first, so the posts speak to them."}
+            </p>
           </button>
           <button type="button" disabled={writing} onClick={() => create(false)} className="group shadow-frame p-5 text-left hover:bg-ink hover:text-white disabled:opacity-40">
             <Check className="size-5" strokeWidth={2} />
@@ -124,7 +141,6 @@ function Body() {
         </div>
       ) : (
         <>
-          <Settings plan={plan} setPlan={setPlan} />
           <LeakChain plan={plan} maybes={maybeNames(profile)} />
           {writing && (
             <div className="mt-6 flex items-center gap-2 bg-hover px-4 py-3 text-[14px] font-semibold">
@@ -207,34 +223,6 @@ function Forecast({
   );
 }
 
-function Settings({ plan, setPlan }: { plan: LaunchPlan; setPlan: (p: LaunchPlan) => void }) {
-  return (
-    <div className="mt-10 grid gap-4 border-y border-line py-5 sm:grid-cols-[1fr_200px]">
-      <label className="block">
-        <span className="eyebrow">Checkout link</span>
-        <input
-          value={plan.link}
-          onChange={(e) => setPlan({ ...plan, link: e.target.value })}
-          placeholder="https://stan.store/you/p/…"
-          className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
-        />
-        <span className="mt-1.5 block text-[12px] leading-5 text-muted">
-          Paste your Stan store link. Until then, messages keep a blank for it.
-        </span>
-      </label>
-      <label className="block">
-        <span className="eyebrow">Day 1 is</span>
-        <input
-          type="date"
-          value={plan.start ?? ""}
-          onChange={(e) => setPlan({ ...plan, start: e.target.value || null })}
-          className="mt-1 h-10 w-full border-b border-line bg-transparent font-mono text-[14px] outline-none focus:border-ink focus-visible:outline-none"
-        />
-      </label>
-    </div>
-  );
-}
-
 function shownDay(plan: LaunchPlan, day: number) {
   if (plan.tasks.some((t) => t.day === day)) return day;
   return plan.tasks.find((t) => !t.done)?.day ?? plan.tasks[0]?.day ?? 0;
@@ -309,12 +297,15 @@ function Day({ day, plan, ticket, setPlan }: { day: number; plan: LaunchPlan; ti
 
 function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan; onChange: (patch: Partial<LaunchTask>) => void }) {
   const makeReq = useWriteRequest();
-  const [copied, setCopied] = useState(false);
+  const { profile } = useProfile();
+  const [editText, setEditText] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [versions, setVersions] = useState<string[] | null>(null);
   const [picked, setPicked] = useState(0);
   const kind = { prep: "To do", dm: "Direct message", intro: "Intro request", post: "Post", story: "Story", followup: "Follow-up" }[task.kind];
+  const name = profile.creator?.name || "You";
+  const handle = profile.socials?.find((x) => x.platform === "instagram")?.handle || name.toLowerCase().replace(/[^a-z0-9]/g, "") || "you";
 
   async function suggest() {
     setBusy(true);
@@ -403,30 +394,23 @@ function TaskCard({ task, plan, onChange }: { task: LaunchTask; plan: LaunchPlan
             </div>
           ) : (
             <>
-              <textarea
-                value={task.copy}
-                onChange={(e) => onChange({ copy: e.target.value })}
-                aria-label={`${task.title}: text`}
-                className="field-sizing-content block min-h-[84px] w-full resize-none bg-transparent px-4 py-3 text-[14px] leading-6 outline-none focus:bg-sidebar focus-visible:outline-none"
-              />
-              <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(withLink(task.copy, plan.link));
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  }}
-                  className="btn btn-secondary btn-sm"
-                >
-                  {copied ? <Check className="size-3.5" strokeWidth={2.5} /> : <Copy className="size-3.5" strokeWidth={2.25} />}
-                  {copied ? "Copied" : "Copy"}
+              {editText ? (
+                <textarea
+                  value={task.copy}
+                  onChange={(e) => onChange({ copy: e.target.value })}
+                  aria-label={`${task.title}: text`}
+                  className="field-sizing-content block min-h-[84px] w-full resize-none bg-sidebar px-4 py-3 font-mono text-[13px] leading-6 outline-none focus-visible:outline-none"
+                />
+              ) : (
+                <ContentPreview task={task} who={{ name, handle }} onChange={(copy) => onChange({ copy })} />
+              )}
+              <div className="flex flex-wrap items-center gap-4 px-4 pt-1 pb-3">
+                <button type="button" disabled={busy} onClick={suggest} className="eyebrow inline-flex items-center gap-1.5 hover:text-ink disabled:opacity-40">
+                  {busy ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" strokeWidth={2.5} />} Other versions
                 </button>
-                <button type="button" disabled={busy} onClick={suggest} className="btn btn-secondary btn-sm">
-                  {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" strokeWidth={2.25} />} Suggestions
+                <button type="button" onClick={() => setEditText((x) => !x)} className="eyebrow hover:text-ink">
+                  {editText ? "Show preview" : "Edit the text"}
                 </button>
-                {/\[ADD:/.test(task.copy) && <span className="text-[12px] text-danger">Fill in the red parts before sending</span>}
-                {task.copy.includes("{link}") && !plan.link.trim() && <span className="text-[12px] text-muted">{"{link}"} becomes your product link</span>}
               </div>
             </>
           )}
