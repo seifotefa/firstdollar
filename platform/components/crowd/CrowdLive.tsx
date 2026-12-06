@@ -148,6 +148,7 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
       const cur = latest.current;
       if (cur.ask?.form_id !== formId) return;
       patchProfile({
+        ...(body.candidates?.length ? { candidate_products: body.candidates } : {}),
         model_run: {
           result: body.result,
           engine_ms: body.engine_ms,
@@ -202,7 +203,8 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
 
   const summary = summarise(responses);
   const best = run?.best ?? null;
-  const fastest = run?.fastest ?? null;
+  // ai leaves fastest null when the best pick is also the fastest: show that, not a loading card.
+  const fastest = run?.fastest ?? (run ? best : null);
   const ranAgo = run ? Math.max(0, Math.round((now - new Date(run.ran_at).getTime()) / 1000)) : null;
   const name = (profile.creator?.name ?? "").split(/\s+/)[0] || "them";
   const recent = responses.slice(-6).reverse();

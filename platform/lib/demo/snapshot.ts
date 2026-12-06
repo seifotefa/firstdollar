@@ -21,6 +21,14 @@ export async function loadSeifDemo(landOn = "/about"): Promise<string | null> {
   if (!res?.ok) return res?.status === 404 ? "No demo saved yet." : "Couldn't reach the server.";
   const { state, voice } = (await res.json()) as { state: unknown; voice: unknown };
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  // /crowd compares live runs with "before the crowd": make that the saved run (preloaded answers).
+  const p = (state as { profile?: { ask?: { form_id?: string } | null; model_run?: { answers?: number; best?: unknown; fastest?: unknown } | null } }).profile;
+  if (p?.ask?.form_id) {
+    const key = `firstdollar:crowd-baseline:${p.ask.form_id}`;
+    const run = p.model_run;
+    if (run) localStorage.setItem(key, JSON.stringify({ answers: run.answers ?? 0, best: run.best ?? null, fastest: run.fastest ?? run.best ?? null }));
+    else localStorage.removeItem(key);
+  }
   if (voice) localStorage.setItem(VOICE_KEY, JSON.stringify(voice));
   else localStorage.removeItem(VOICE_KEY);
   window.location.assign(landOn);
