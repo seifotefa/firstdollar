@@ -6,7 +6,7 @@ import { Check, Loader2, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { keepChoice, rankedTickets, topThree } from "@/lib/build/context";
-import { firstSaleChance, introStats, maybeNames, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
+import { introStats, launchCurve, maybeNames, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
 import { LeakChain } from "@/components/launch/Leaks";
 import { pct } from "@/lib/model/format";
 import { buildModelInput } from "@/lib/model/input";
@@ -64,8 +64,7 @@ function Body() {
 function Progress({ plan, ticket }: { plan: LaunchPlan; ticket: Ticket }) {
   const done = plan.tasks.filter((t) => t.done).length;
   const total = plan.tasks.length;
-  const chance = firstSaleChance(ticket.launch.expected_sales);
-  const week = ticket.launch.expected_sales.reduce((a, b) => a + b, 0);
+  const curve = launchCurve(ticket);
   const days = [1, 2, 3, 4, 5, 6, 7].map((d) => {
     const tasks = plan.tasks.filter((t) => t.day === d);
     return { day: d, done: tasks.filter((t) => t.done).length, total: tasks.length };
@@ -74,8 +73,8 @@ function Progress({ plan, ticket }: { plan: LaunchPlan; ticket: Ticket }) {
   return (
     <div className="mt-10 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
       <Stat label="Launch tasks done" value={`${done}/${total}`} />
-      <Stat label="Sales the model expected" value={`~${week.toFixed(1)}`} />
-      <Stat label="Chance of a first sale by day 7" value={pct(chance[chance.length - 1] ?? 0)} />
+      <Stat label={`Launch week sales, ${curve.typical ? "typical launch" : "on average"}`} value={`~${curve.week.toFixed(1)}`} />
+      <Stat label="Chance of a first sale this month" value={pct(ticket.p_at_least_one_sale)} />
       <div className="grid grid-cols-7 gap-1.5 sm:col-span-3">
         {days.map((d) => (
           <div key={d.day}>

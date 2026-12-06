@@ -3,21 +3,13 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
 import { hours, money, pct } from "@/lib/model/format";
-import type { ModelResult, Referral, Ticket } from "@/lib/model/result";
+import type { ModelResult, Referral } from "@/lib/model/result";
 import { PRODUCT_TYPES } from "@/lib/model/input";
+import { firstSaleDay, launchCurve } from "@/lib/launch/plan";
 import { HowItGotThere } from "./HowItGotThere";
 
 const typeLabel = (t: string) => PRODUCT_TYPES.find((p) => p.value === t)?.label ?? t;
 
-/** Launch day by which the expected sales add up to a ~50% chance of the first one (1 - e^-0.69). */
-function firstSaleDay(t: Ticket): number | null {
-  let cum = 0;
-  for (let i = 0; i < t.launch.expected_sales.length; i++) {
-    cum += t.launch.expected_sales[i];
-    if (cum >= 0.69) return t.launch.days[i] ?? i + 1;
-  }
-  return null;
-}
 
 /** The model's pick: what it is, how likely, and the few things that decided it. */
 export function Answer({
@@ -38,7 +30,8 @@ export function Answer({
   const ups = [...steps].filter((s) => s.value > 1).sort((a, b) => b.value - a.value).slice(0, 2);
   const down = [...steps].filter((s) => s.value < 1).sort((a, b) => a.value - b.value)[0];
   const warmShare = top.channels?.warm_share ?? 0;
-  const day = firstSaleDay(top);
+  const curve = launchCurve(top);
+  const day = firstSaleDay(curve, top.launch.days);
   const vouch = vouches[0];
 
   return (
@@ -59,7 +52,7 @@ export function Answer({
         </div>
         <dl className="mt-8 grid grid-cols-3 border-t border-white/15 pt-5">
           <Fact label="Time to make" value={hours(top.creator_hours)} />
-          <Fact label="First sale" value={day ? `Launch day ${day}` : "After week 1"} />
+          <Fact label={curve.typical ? "Typical first sale" : "First sale, on average"} value={day ? `Launch day ${day}` : "After week 1"} />
           <Fact label="Typical month" value={money(top.revenue.median)} />
         </dl>
       </div>

@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { buildText, creatorContext, rankedTickets } from "@/lib/build/context";
 import { formatById } from "@/lib/build/formats";
-import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleChance, maybeNames, templatePlan, withLink, type IntroTarget, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
+import { DAY_THEMES, PUSH_DAYS, dayDate, firstSaleDay, launchCurve, maybeNames, templatePlan, withLink, type IntroTarget, type LaunchPlan, type LaunchTask } from "@/lib/launch/plan";
 import { AudienceBrief } from "@/components/launch/AudienceBrief";
 import { ContentPreview } from "@/components/launch/ContentPreview";
 import { LeakChain } from "@/components/launch/Leaks";
@@ -169,7 +169,7 @@ function Body() {
   );
 }
 
-/** The model's launch curve: expected sales per day and the running chance of a first sale. */
+/** The model's launch curve as a typical launch (see launchCurve), plus the model's own chance of a first sale this month. */
 function Forecast({
   ticket,
   start,
@@ -181,25 +181,27 @@ function Forecast({
   selected: number | null;
   onSelect: (day: number) => void;
 }) {
-  const es = ticket.launch.expected_sales;
-  const chance = firstSaleChance(es);
+  const curve = launchCurve(ticket);
+  const es = curve.daily;
   const max = Math.max(...es, 0.01);
-  const firstDay = chance.findIndex((c) => c >= 0.5);
-  const week = es.reduce((a, b) => a + b, 0);
+  const firstDay = firstSaleDay(curve, ticket.launch.days);
   return (
     <div className="mt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="text-[18px] font-bold">
-          {firstDay >= 0 ? (
+          {firstDay != null ? (
             <>
-              Your first sale most likely comes by <span className="underline decoration-2 underline-offset-4">day {ticket.launch.days[firstDay]}</span>
+              {curve.label}, the first sale comes by <span className="underline decoration-2 underline-offset-4">day {firstDay}</span>
             </>
           ) : (
-            "The first sale is likely after launch week"
+            `${curve.label}, the first sale comes after launch week`
           )}
         </p>
-        <p className="font-mono text-[12px] text-muted">about {week.toFixed(1)} sales expected this week</p>
+        <p className="font-mono text-[12px] text-muted">
+          {curve.label}: about {curve.week.toFixed(1)} sales this week
+        </p>
       </div>
+      <p className="mt-1 font-mono text-[12px] text-muted">Chance of a first sale this month: {pct(ticket.p_at_least_one_sale)}</p>
       <div className="mt-5 grid grid-cols-7 gap-1.5">
         {es.map((e, i) => {
           const day = ticket.launch.days[i] ?? i + 1;
@@ -208,16 +210,16 @@ function Forecast({
           return (
             <button key={day} type="button" onClick={() => onSelect(day)} className="flex flex-col text-left" aria-pressed={on}>
               <div className={`flex h-28 items-end ${on ? "bg-hover" : "bg-sidebar"}`}>
-                <div className={`w-full ${push ? "bg-ink" : "bg-faint"}`} style={{ height: `${Math.max(4, (e / max) * 100)}%` }} title={`${e.toFixed(2)} expected sales`} />
+                <div className={`w-full ${push ? "bg-ink" : "bg-faint"}`} style={{ height: `${Math.max(4, (e / max) * 100)}%` }} title={`${curve.label}: ${e.toFixed(1)} sales`} />
               </div>
               <p className={`mt-2 font-mono text-[11px] ${on || push ? "font-bold text-ink" : "text-muted"}`}>Day {day}</p>
-              <p className="font-mono text-[10px] text-faint">{dayDate(start, day) ?? `${pct(chance[i])}`}</p>
+              <p className="font-mono text-[10px] text-faint">{dayDate(start, day) ?? `${e.toFixed(1)} sales`}</p>
             </button>
           );
         })}
       </div>
       <p className="mt-3 text-[12px] leading-5 text-faint">
-        Black bars are push days. Under each day: chance of a sale by then.
+        Black bars are push days. Bar height: sales that day, {curve.typical ? "in a typical launch" : "on average"}.
       </p>
     </div>
   );
@@ -271,7 +273,8 @@ function Day({ day, plan, ticket, setPlan }: { day: number; plan: LaunchPlan; ti
   const theme = DAY_THEMES[day];
   const push = PUSH_DAYS.includes(day);
   const i = ticket.launch.days.indexOf(day);
-  const expected = i >= 0 ? ticket.launch.expected_sales[i] : null;
+  const curve = launchCurve(ticket);
+  const expected = i >= 0 ? curve.daily[i] ?? null : null;
   const date = dayDate(plan.start, day);
   const allDone = tasks.every((t) => t.done);
   const update = (id: string, patch: Partial<LaunchTask>) => setPlan({ ...plan, tasks: plan.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
@@ -283,7 +286,7 @@ function Day({ day, plan, ticket, setPlan }: { day: number; plan: LaunchPlan; ti
         <h2 className={`display text-[28px] leading-none ${allDone ? "text-faint" : ""}`}>{theme.title}</h2>
         {push && <span className="eyebrow bg-ink px-1.5 py-0.5 text-[10px] text-white">Push day</span>}
         {date && <span className="font-mono text-[12px] text-muted">{date}</span>}
-        {expected != null && <span className="ml-auto font-mono text-[12px] text-muted">~{expected.toFixed(1)} sales expected</span>}
+        {expected != null && <span className="ml-auto font-mono text-[12px] text-muted">{curve.label}: ~{expected.toFixed(1)} sales</span>}
       </div>
       <p className="mt-2 text-[14px] text-muted">{theme.why}</p>
       <ul className="mt-4 space-y-3">

@@ -6,6 +6,7 @@
 
 import { summarise } from "@/lib/ask/form";
 import { reachTarget } from "@/lib/ask/questions";
+import type { Ticket } from "@/lib/model/result";
 import type { ModelProfile } from "@/lib/profile/types";
 
 export type TaskKind = "prep" | "dm" | "intro" | "post" | "story" | "followup";
@@ -199,13 +200,37 @@ export function introStats(plan: LaunchPlan) {
   return { rows, named: sum("named"), introduced: sum("introduced"), bought: sum("bought"), asked: rows.filter((r) => r.asked).length };
 }
 
-/** About the chance of at least one sale by the end of each day (Poisson on expected sales). */
-export function firstSaleChance(expected: number[]): number[] {
+/**
+ * The launch curve to show. The model's per-day expected_sales are means over 10,000 runs, and
+ * for a creator with volatile reach a few huge runs pull them far above a normal launch. Scaling
+ * each day by revenue median / mean gives a typical launch with the same front-loaded shape.
+ * Without a usable median and mean, the means are shown as they are, labelled "on average".
+ */
+export type LaunchCurve = { daily: number[]; week: number; typical: boolean; label: string };
+
+export function launchCurve(t: Pick<Ticket, "launch" | "revenue">): LaunchCurve {
+  const es = t.launch.expected_sales;
+  const median = t.revenue?.median ?? 0;
+  const mean = t.revenue?.mean ?? 0;
+  const typical = median > 0 && mean > 0;
+  const scale = typical ? median / mean : 1;
+  const round1 = (x: number) => Math.round(x * 10) / 10;
+  return {
+    daily: es.map((e) => round1(e * scale)),
+    week: round1(es.reduce((a, b) => a + b, 0) * scale),
+    typical,
+    label: typical ? "In a typical launch" : "On average",
+  };
+}
+
+/** Launch day on which the shown curve adds up to one sale, or null if it doesn't in launch week. */
+export function firstSaleDay(curve: LaunchCurve, days: number[]): number | null {
   let cum = 0;
-  return expected.map((e) => {
-    cum += e;
-    return 1 - Math.exp(-cum);
-  });
+  for (let i = 0; i < curve.daily.length; i++) {
+    cum += curve.daily[i];
+    if (cum >= 1) return days[i] ?? i + 1;
+  }
+  return null;
 }
 
 /** First names of people who said maybe, on the form. */
