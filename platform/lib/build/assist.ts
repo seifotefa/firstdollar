@@ -18,6 +18,7 @@ export type AssistAction =
   | "custom" // the creator's own instruction
   | "questions" // ask the creator what this section needs from them
   | "draft" // write the section from the creator's answers only
+  | "autofill" // write an empty section from what the creator already said (interview, profile, the section's note)
   | "review" // a hard editor's notes on the section
   | "outline" // section structure for the whole product
   | "options"; // three alternatives for a title, subtitle or section heading
@@ -58,6 +59,8 @@ export type AssistRequest = {
   /** What to suggest alternatives for, with its current text (options). */
   field?: "title" | "subtitle" | "heading";
   current?: string;
+  /** The section's writer's note (what it's for), for autofill. */
+  note?: string;
   /** Questions and the creator's answers, for draft. */
   answers?: { q: string; a: string }[];
 };
