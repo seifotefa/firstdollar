@@ -6,7 +6,8 @@
 // (d) same inputs -> same output (LLM cache + seed 42)
 // (e) works with no platform audience data (manual numbers from the chat)
 // (f) questionnaire: <= 4 questions, consent required, first names only
-// (g) recommendTop3 on the Marcus fixture: exactly 3, sorted by time to first dollar, diverse, deterministic
+// (g) recommendTop3 on the Marcus fixture: exactly 3, in the model's rank order, deterministic; bestPick is the model's
+//     #1 that fits; on Marcus's own candidates best = Banker Program, fastest = Meal Prep; fastestPick null at 2 h/week
 // (h) voice: agent.config.json tools == client tool handlers; voice:sync --dry-run bodies are well formed
 // (i) voice: scripted voice-free run through the tool handlers builds a profile /run accepts, then 3 picks
 // (j) voice: quote verification catches a doctored quote
@@ -145,7 +146,7 @@ await test("(f) questionnaire: <= 4 questions, consent required, first names onl
   }
 });
 
-await test("(g) recommendTop3: exactly 3, sorted, diverse, deterministic (Marcus fixture, seed 42)", async () => {
+await test("(g) recommendTop3: exactly 3, model order, best and fastest picks, deterministic (Marcus fixture, seed 42)", async () => {
   const example = await fetchExample();
   const strip = (r: RecommendResult) => JSON.stringify(r);
   const a = await recommendTop3(example);
@@ -155,23 +156,41 @@ await test("(g) recommendTop3: exactly 3, sorted, diverse, deterministic (Marcus
   const qualified = a.products.filter((p) => !p.note);
   for (let i = 1; i < qualified.length; i++) {
     const [x, y] = [qualified[i - 1], qualified[i]];
-    assert.ok(
-      x.timeToFirstDollarDays < y.timeToFirstDollarDays || (x.timeToFirstDollarDays === y.timeToFirstDollarDays && x.pFirstSale >= y.pFirstSale),
-      `not sorted: ${x.product.name} before ${y.product.name}`,
-    );
+    assert.ok(x.ticket.rank < y.ticket.rank, `not in model order: ${x.product.name} (#${x.ticket.rank}) before ${y.product.name} (#${y.ticket.rank})`);
   }
   for (const p of qualified) assert.ok(p.pFirstSale >= 0.5 && p.ticket.within_time_budget && p.ticket.feasible, `${p.product.name} not eligible`);
   const firstFill = a.products.findIndex((p) => p.note);
   if (firstFill >= 0) assert.ok(a.products.slice(firstFill).every((p) => p.note), "fills must come after qualified picks");
-  const kinds = a.products.map((p) => `${p.ticket.type}|${p.ticket.target_segment ?? "all segments"}`);
-  assert.equal(new Set(kinds).size, kinds.length, `duplicate type+segment: ${kinds.join(", ")}`);
   for (const p of a.products) {
+    assert.ok(Number.isFinite(p.timeToFirstDollarDays) && p.timeToFirstDollarDays > 0, `${p.product.name}: no timeToFirstDollarDays`);
     assert.ok(p.why.length >= 2 && p.why.length <= 3, `${p.product.name}: ${p.why.length} reasons`);
     assert.ok(a.modelResult.tickets.some((t) => t.name === p.product.name), `${p.product.name} is not a model ticket`);
   }
+
+  // bestPick: the model's #1 among the tickets that fit the hours.
+  const fits = a.modelResult.tickets.filter((t) => t.feasible && t.within_time_budget).sort((x, y) => x.rank - y.rank);
+  assert.equal(a.bestPick?.product.name, fits[0]?.name, "bestPick is not the model's #1 that fits the hours");
+  const fastest = a.fastestPick ?? a.bestPick!;
+  for (const p of qualified) assert.ok(p.timeToFirstDollarDays >= fastest.timeToFirstDollarDays, `${p.product.name} is faster than the fastest pick`);
+  if (a.fastestPick) assert.notEqual(a.fastestPick.product.name, a.bestPick?.product.name, "fastestPick repeats bestPick");
+
   assert.equal(strip(a), strip(b), "not deterministic");
   assert.equal(a.modelResult.seed, 42);
+
+  // Marcus's own candidates (the platform demo path): the named best and fastest picks.
+  const own = await recommendTop3(example, { candidates: "profile" });
+  assert.equal(own.bestPick?.product.name, "The 4-Hour Banker Program");
+  assert.equal(own.fastestPick?.product.name, "45-Minute Family Meal Prep system");
+  assert.ok(own.fastestPick!.timeToFirstDollarDays < own.bestPick!.timeToFirstDollarDays, "fastestPick is not faster than bestPick");
+
+  // Synthetic case: at 2 hours a week the Banker Program no longer fits, so the model's #1 that fits
+  // (Meal Prep) is also the fastest pick, and fastestPick must be null.
+  const tight = await recommendTop3({ ...example, constraints: { ...example.constraints, hours_per_week: 2 } }, { candidates: "profile" });
+  assert.equal(tight.bestPick?.product.name, "45-Minute Family Meal Prep system", `2 h/week bestPick: ${tight.bestPick?.product.name}`);
+  assert.equal(tight.fastestPick, null, `2 h/week fastestPick should be null, got ${tight.fastestPick?.product.name}`);
+
   console.log(`       ${a.products.map((p) => `#${p.rank} "${p.product.name}" ${p.timeToFirstDollarDays}d ${Math.round(p.pFirstSale * 100)}%`).join(" | ")}`);
+  console.log(`       own candidates: best "${own.bestPick?.product.name}", fastest "${own.fastestPick?.product.name}"; at 2 h/week best "${tight.bestPick?.product.name}", fastest null`);
 });
 
 // ---------- voice ----------
