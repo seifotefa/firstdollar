@@ -97,7 +97,19 @@ export type ModelProfile = {
   /** Product ideas the creator typed on step 3, when no candidates were generated. */
   product_ideas?: { name: string; type: string; price: number | null }[];
   /** The last model run (step 3). */
-  model_run?: { result: ModelResult; engine_ms: number; ran_at: string; top3?: TopPick[]; note?: string | null } | null;
+  model_run?: {
+    result: ModelResult;
+    engine_ms: number;
+    ran_at: string;
+    top3?: TopPick[];
+    note?: string | null;
+    /** The model's #1 that fits the hours. */
+    best?: TopPick | null;
+    /** The pick with the fewest days to a first dollar; null when it is the best pick. */
+    fastest?: TopPick | null;
+    /** The product the creator chose on step 3 (same shape as the voice tool choose_product). */
+    chosen?: { rank: number; name: string } | null;
+  } | null;
   /** The product being written on step 4. */
   build?: BuildDoc | null;
   /** The launch-week plan (step 5). */
@@ -120,7 +132,7 @@ export type ModelProfile = {
   [key: string]: unknown;
 };
 
-/** One of the 3 quickest products (ai's recommendTop3, via POST /api/recommend). Numbers come from the model. */
+/** One of the model's 3 best products (ai's recommendTop3, via POST /api/recommend). Numbers come from the model. */
 export type TopPick = {
   rank: 1 | 2 | 3;
   name: string;

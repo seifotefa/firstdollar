@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Check, Loader2, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
-import { rankedTickets } from "@/lib/build/context";
+import { keepChoice, rankedTickets, topThree } from "@/lib/build/context";
 import { firstSaleChance, introStats, maybeNames, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
 import { LeakChain } from "@/components/launch/Leaks";
 import { pct } from "@/lib/model/format";
@@ -243,7 +243,8 @@ function Results({ ticket }: { ticket: Ticket }) {
       if (!res.ok) throw new Error(body.problems?.length ? body.problems.join(" ") : (body.error ?? "The model didn't run."));
       const top = [...body.result.tickets].sort((a: Ticket, b: Ticket) => a.rank - b.rank)[0] as Ticket;
       const ref = body.result.referral as { r?: number; observed?: { reshare_p?: { mean: number } } | null } | null | undefined;
-      patchProfile({ past_sales, launch_referral: observed, model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString() } });
+      const chosen = keepChoice(profile.model_run?.chosen, topThree(body.result));
+      patchProfile({ past_sales, launch_referral: observed, model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString(), chosen } });
       setAfter({
         name: top.name,
         p: top.p_at_least_one_sale,

@@ -5,13 +5,13 @@ import { PRODUCT_TYPES } from "@/lib/model/input";
 import type { TopPick } from "@/lib/profile/types";
 
 const typeLabel = (t: string) => PRODUCT_TYPES.find((p) => p.value === t)?.label ?? t;
-const days = (d: number) => (d < 1 ? "under a day" : `about ${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}`);
+const days = (d: number) => (d < 1 ? "under 1" : `about ${Math.round(d)}`);
 
-/** The three quickest paths to a first dollar (ai's recommendTop3), fastest first. */
+/** The model's three best products (ai's recommendTop3), in the model's order. */
 export function TopThree({ picks, note }: { picks: TopPick[]; note: string | null }) {
   return (
     <div className="animate-rise">
-      <p className="eyebrow mb-5">Your three quickest first products</p>
+      <p className="eyebrow mb-5">Your best first products</p>
       <ol className="grid gap-4">
         {picks.map((p) => (
           <li key={p.name} className="shadow-frame px-5 py-5 sm:px-6">
@@ -24,7 +24,7 @@ export function TopThree({ picks, note }: { picks: TopPick[]; note: string | nul
               </p>
             </div>
             <p className="mt-2 text-[15px] font-semibold">
-              First dollar in {days(p.time_to_first_dollar_days)}
+              Days to first dollar: {days(p.time_to_first_dollar_days)}
               {p.slow ? " (slow start)" : ""} · {pct(p.p_first_sale)} chance of a sale in 30 days
             </p>
             {p.note && <p className="mt-1 text-[14px] text-muted">Note: {p.note}</p>}

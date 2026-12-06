@@ -1,5 +1,6 @@
-// recommendTop3: generate candidates, run the model, return the 3 quickest, genuinely different paths
-// to a first dollar. recommendOne is a thin wrapper kept until platform migrates.
+// recommendTop3: generate candidates, run the model, return its 3 best products in the model's order,
+// plus the best pick and the fastest first dollar so the creator can choose.
+// recommendOne is a thin wrapper kept until platform migrates.
 import { runModel } from "../model";
 import { type CandidateProduct, type ModelResult, type Profile, type ProfileInput, ProfileSchema, type Ticket } from "../types";
 import { generateCandidates, scoreFit } from "./candidates";
@@ -24,7 +25,16 @@ export type RecommendedProduct = {
   note?: string;
 };
 
-export type RecommendResult = { products: RecommendedProduct[]; modelResult: ModelResult; profile: Profile; note?: string };
+export type RecommendResult = {
+  products: RecommendedProduct[];
+  /** The model's #1 among the products that fit the hours; null if none fits. */
+  bestPick: RecommendedProduct | null;
+  /** The eligible pick with the fewest days to a first dollar; null when it is the same product as bestPick. */
+  fastestPick: RecommendedProduct | null;
+  modelResult: ModelResult;
+  profile: Profile;
+  note?: string;
+};
 
 /** @deprecated use RecommendResult (recommendTop3). Kept until platform migrates. */
 export type Recommendation = {
@@ -190,9 +200,6 @@ async function runCandidates(input: ProfileInput, opts: { candidates?: "generate
 
 type Scored = { t: Ticket; timing: ReturnType<typeof timeToFirstDollar> };
 
-const sameKind = (a: Ticket, b: Ticket) =>
-  a.type === b.type && (a.target_segment ?? "all segments") === (b.target_segment ?? "all segments");
-
 function fillNote(t: Ticket): string {
   const reasons: string[] = [];
   if (!t.within_time_budget) reasons.push(t.budget_flag ? `over your weekly hours (${t.budget_flag.replace(/^over budget: /, "")})` : "over your weekly hours");
@@ -201,10 +208,11 @@ function fillNote(t: Ticket): string {
 }
 
 /**
- * The 3 quickest, genuinely different products. Eligible = feasible, within the hours budget and
- * ≥50% chance of a first sale; sorted by time to first dollar, ties by higher chance. No two picks
- * share both type and target segment. Short of 3, the best remaining real tickets (by chance of a
- * first sale) fill in with a plain-language note. Never pads with invented products.
+ * The model's 3 best products. Eligible = feasible, within the hours budget and ≥50% chance of a
+ * first sale; kept in the model's own rank order. Short of 3, the best remaining real tickets (by
+ * chance of a first sale) fill in with a plain-language note. Never pads with invented products.
+ * bestPick is the model's #1 that fits the hours; fastestPick is the eligible pick with the fewest
+ * days to a first dollar (ties by model rank), or null when that is the best pick itself.
  */
 export async function recommendTop3(input: ProfileInput, opts: { candidates?: "generate" | "profile" } = {}): Promise<RecommendResult> {
   const { profile, result } = await runCandidates(input, opts);
@@ -214,18 +222,18 @@ export async function recommendTop3(input: ProfileInput, opts: { candidates?: "g
 
   const eligible = scored
     .filter((s) => s.t.within_time_budget && s.t.p_at_least_one_sale >= MIN_P_FIRST_SALE)
-    .sort((a, b) => a.timing.days - b.timing.days || b.t.p_at_least_one_sale - a.t.p_at_least_one_sale);
+    .sort((a, b) => a.t.rank - b.t.rank);
 
   const picks: (Scored & { fill: boolean })[] = [];
   const add = (s: Scored, fill: boolean) => {
-    if (picks.length >= 3 || picks.some((p) => p.t === s.t || sameKind(p.t, s.t))) return;
+    if (picks.length >= 3 || picks.some((p) => p.t === s.t)) return;
     picks.push({ ...s, fill });
   };
   for (const s of eligible) add(s, false);
   const rest = scored.filter((s) => !picks.some((p) => p.t === s.t)).sort((a, b) => b.t.p_at_least_one_sale - a.t.p_at_least_one_sale);
   for (const s of rest) add(s, true);
 
-  const products: RecommendedProduct[] = picks.map((s, i) => {
+  const toProduct = (s: Scored & { fill: boolean }, i: number): RecommendedProduct => {
     const product = profile.candidate_products.find((c) => c.name === s.t.name) ?? (s.t as unknown as CandidateProduct);
     return {
       rank: (i + 1) as 1 | 2 | 3,
@@ -239,14 +247,22 @@ export async function recommendTop3(input: ProfileInput, opts: { candidates?: "g
       ...(s.timing.slow ? { slow: true } : {}),
       ...(s.fill ? { note: fillNote(s.t) } : {}),
     };
-  });
+  };
+  const products: RecommendedProduct[] = picks.map(toProduct);
+
+  const best = [...scored].filter((s) => s.t.within_time_budget).sort((a, b) => a.t.rank - b.t.rank)[0];
+  const bestPick = best ? (products.find((p) => p.ticket === best.t) ?? toProduct({ ...best, fill: best.t.p_at_least_one_sale < MIN_P_FIRST_SALE }, 0)) : null;
+  const fastest = products
+    .filter((p) => !p.note)
+    .reduce<RecommendedProduct | null>((f, p) => (!f || p.timeToFirstDollarDays < f.timeToFirstDollarDays ? p : f), null);
+  const fastestPick = fastest && fastest.ticket !== bestPick?.ticket ? fastest : null;
 
   const fills = picks.filter((p) => p.fill).length;
   let note: string | undefined;
   if (fills === picks.length) note = `None of your options reaches a 50% chance of a first sale within your ${result.hours_budget_30_days} hours this month. These have the best chance.`;
   else if (fills) note = `Only ${picks.length - fills} product${picks.length - fills === 1 ? "" : "s"} fully fit your hours with a 50% chance of a first sale; the rest are marked.`;
-  if (picks.length < 3) note = `${note ? `${note} ` : ""}Only ${picks.length} genuinely different option${picks.length === 1 ? "" : "s"} came out of the model.`;
-  return { products, modelResult: result, profile, ...(note ? { note } : {}) };
+  if (picks.length < 3) note = `${note ? `${note} ` : ""}Only ${picks.length} option${picks.length === 1 ? "" : "s"} came out of the model.`;
+  return { products, bestPick, fastestPick, modelResult: result, profile, ...(note ? { note } : {}) };
 }
 
 /** @deprecated thin wrapper over recommendTop3 (returns its #1). */
