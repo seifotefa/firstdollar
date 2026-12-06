@@ -1,8 +1,8 @@
 "use client";
 
-import { launchCurve } from "@/lib/launch/plan";
 import { money, pct } from "@/lib/model/format";
 import type { Referral, Ticket } from "@/lib/model/result";
+import type { ExpectedLine } from "@/lib/track/expected";
 import type { AfterLaunch, AfterLaunchOption } from "@/lib/track/types";
 
 const W = 640;
@@ -21,11 +21,13 @@ const niceMax = (v: number) => {
   return Math.ceil(v / (step / 2)) * (step / 2);
 };
 
-/** Cumulative sales by day: a typical launch (see launchCurve) and the model's range, the real line on top. */
-export function ActualVsExpected({ ticket, actual }: { ticket: Ticket; actual: (number | null)[] }) {
-  const curve = launchCurve(ticket);
-  const kind = curve.typical ? "typical launch" : "on average";
-  const expected = [0, ...cumulative(ticket.launch.expected_sales.map((e) => e * curve.scale))];
+/**
+ * Cumulative sales by day: the model's expectation (given the views once there are numbers,
+ * else a typical launch; see expectedLine) and its range, the real line on top.
+ */
+export function ActualVsExpected({ ticket, line, actual }: { ticket: Ticket; line: ExpectedLine; actual: (number | null)[] }) {
+  const kind = line.kind;
+  const expected = [0, ...cumulative(line.daily)];
   const days = expected.map((_, i) => i);
   // fan_chart is cumulative revenue by day over the 30 days; its spread in sales gives the range.
   const fan = ticket.fan_chart;
@@ -63,7 +65,8 @@ export function ActualVsExpected({ ticket, actual }: { ticket: Ticket; actual: (
         </p>
       </div>
       <p className="mt-2 text-[14px] text-muted">
-        Cumulative sales through launch week. The line is yours; the dashed line is the model&apos;s {curve.typical ? "typical launch" : "average launch"}.
+        Cumulative sales through launch week. The line is yours; the dashed line is what the model expected{" "}
+        {line.givenViews ? "from the views you entered and the contacts you messaged" : line.kind === "typical launch" ? "in a typical launch" : "on average"}.
       </p>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="img" aria-label="Cumulative sales by launch day, actual against the model's expectation">
         {ticks.map((t) => (
@@ -88,7 +91,7 @@ export function ActualVsExpected({ ticket, actual }: { ticket: Ticket; actual: (
       </svg>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-muted">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-[3px] w-5 bg-ink" /> Your sales</span>
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-5 border-t-[1.5px] border-dashed border-ink" /> Model, {kind}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-5 border-t-[1.5px] border-dashed border-ink" /> {line.label}</span>
         {bandPts && <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-5 bg-hover" /> Model 80% range</span>}
       </div>
     </section>

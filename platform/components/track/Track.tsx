@@ -6,7 +6,7 @@ import { Check, Play, Square } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
 import { rankedTickets } from "@/lib/build/context";
-import { dayDate, introStats, launchCurve, maybeNames, templatePlan, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
+import { dayDate, introStats, maybeNames, templatePlan, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
 import { LeakChain } from "@/components/launch/Leaks";
 import { pct } from "@/lib/model/format";
 import { buildModelInput } from "@/lib/model/input";
@@ -17,6 +17,7 @@ import type { ModelProfile } from "@/lib/profile/types";
 import { DEMO_SCENARIOS, scenarioDays, scenariosFrom, weekForecast, type DemoScenario } from "@/lib/track/demo";
 import { applyToModel, launchTotals, plannedDms, toModel } from "@/lib/track/toModel";
 import { emptyTrack, readTrack, type AfterLaunch, type TrackDay, type TrackState } from "@/lib/track/types";
+import { expectedLine, type ExpectedLine } from "@/lib/track/expected";
 import { useLiveRun } from "@/lib/track/useLiveRun";
 import { ActualVsExpected, NextThirty, SharingChain } from "./Charts";
 import { VerdictCard } from "./Verdict";
@@ -96,6 +97,7 @@ function Body() {
 
   const live = run.result?.tickets.find((t) => t.name === ticket.name) ?? ticket;
   const verdict = (run.result?.after_launch as AfterLaunch | null | undefined) ?? null;
+  const line = expectedLine(live, verdict, track.days);
   const referral = (run.result?.referral as Referral | null | undefined) ?? null;
   const setPlan = (next: LaunchPlan) => patchProfile({ launch: next });
 
@@ -114,12 +116,12 @@ function Body() {
         setTrack={(next) => patchProfile({ track: next })}
         setHops={(rows) => patchProfile({ launch_referral: rows })}
       />
-      <ActualVsExpected ticket={live} actual={track.days.map((d) => d.sales)} />
+      <ActualVsExpected ticket={live} line={line} actual={track.days.map((d) => d.sales)} />
       {verdict && <NextThirty verdict={verdict} />}
       {referral && <SharingChain referral={referral} product={ticket.name} />}
       <LeakChain plan={plan} maybes={maybeNames(profile)} />
       <Intros plan={plan} setPlan={setPlan} />
-      <Progress plan={plan} ticket={live} />
+      <Progress plan={plan} ticket={live} line={line} />
     </div>
   );
 }
@@ -207,11 +209,10 @@ function DemoPlayer({ week, scenarios, ticket, profile }: { week: DemoWeek; scen
   );
 }
 
-/** Launch week at a glance: tasks done, sales in a typical launch (see launchCurve), and the model's chance of a first sale. */
-function Progress({ plan, ticket }: { plan: LaunchPlan; ticket: Ticket }) {
+/** Launch week at a glance: tasks done, the model's expected sales (see expectedLine), and its chance of a first sale. */
+function Progress({ plan, ticket, line }: { plan: LaunchPlan; ticket: Ticket; line: ExpectedLine }) {
   const done = plan.tasks.filter((t) => t.done).length;
   const total = plan.tasks.length;
-  const curve = launchCurve(ticket);
   const days = [1, 2, 3, 4, 5, 6, 7].map((d) => {
     const tasks = plan.tasks.filter((t) => t.day === d);
     return { day: d, done: tasks.filter((t) => t.done).length, total: tasks.length };
@@ -220,7 +221,7 @@ function Progress({ plan, ticket }: { plan: LaunchPlan; ticket: Ticket }) {
   return (
     <div className="mt-10 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
       <Stat label="Launch tasks done" value={`${done}/${total}`} />
-      <Stat label={`Launch week sales, ${curve.typical ? "typical launch" : "on average"}`} value={`~${curve.week.toFixed(1)}`} />
+      <Stat label={`Launch week sales, ${line.kind}`} value={`~${line.total.toFixed(1)}`} />
       <Stat label="Chance of a first sale in 30 days" value={pct(ticket.p_at_least_one_sale)} />
       <div className="grid grid-cols-7 gap-1.5 sm:col-span-3">
         {days.map((d) => (
