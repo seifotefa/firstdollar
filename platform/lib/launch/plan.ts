@@ -206,7 +206,15 @@ export function introStats(plan: LaunchPlan) {
  * each day by revenue median / mean gives a typical launch with the same front-loaded shape.
  * Without a usable median and mean, the means are shown as they are, labelled "on average".
  */
-export type LaunchCurve = { daily: number[]; week: number; typical: boolean; label: string };
+export type LaunchCurve = {
+  /** Sales per day, scaled and rounded to one decimal. */
+  daily: number[];
+  week: number;
+  /** median / mean, or 1 when falling back to the means. */
+  scale: number;
+  typical: boolean;
+  label: string;
+};
 
 export function launchCurve(t: Pick<Ticket, "launch" | "revenue">): LaunchCurve {
   const es = t.launch.expected_sales;
@@ -218,6 +226,7 @@ export function launchCurve(t: Pick<Ticket, "launch" | "revenue">): LaunchCurve 
   return {
     daily: es.map((e) => round1(e * scale)),
     week: round1(es.reduce((a, b) => a + b, 0) * scale),
+    scale,
     typical,
     label: typical ? "In a typical launch" : "On average",
   };
