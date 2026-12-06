@@ -1,20 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Check, Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, Play, Square } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
-import { keepChoice, rankedTickets, topThree } from "@/lib/build/context";
-import { firstSaleChance, introStats, maybeNames, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
+import { rankedTickets } from "@/lib/build/context";
+import { dayDate, introStats, maybeNames, templatePlan, type IntroTarget, type LaunchPlan } from "@/lib/launch/plan";
 import { LeakChain } from "@/components/launch/Leaks";
 import { pct } from "@/lib/model/format";
 import { buildModelInput } from "@/lib/model/input";
-import type { Ticket } from "@/lib/model/result";
-import { cleanObserved, type ReferralHop } from "@/lib/ask/form";
+import type { Referral, Ticket } from "@/lib/model/result";
+import type { ReferralHop } from "@/lib/ask/form";
 import { useProfile } from "@/lib/profile/store";
+import type { ModelProfile } from "@/lib/profile/types";
+import { DEMO_SCENARIOS, scenarioDays, scenariosFrom, weekForecast, type DemoScenario } from "@/lib/track/demo";
+import { applyToModel, launchTotals, plannedDms, toModel } from "@/lib/track/toModel";
+import { emptyTrack, readTrack, type AfterLaunch, type TrackDay, type TrackState } from "@/lib/track/types";
+import { useLiveRun } from "@/lib/track/useLiveRun";
+import { ActualVsExpected, NextThirty, SharingChain } from "./Charts";
+import { VerdictCard } from "./Verdict";
 
-/** Step 6: what came of launch week, and the real numbers back into the model. */
+/** Step 6: what came of launch week, with the model re-run live on the real numbers. */
 export function Track() {
   return (
     <div className="flex h-full flex-col">
@@ -28,43 +35,182 @@ export function Track() {
   );
 }
 
-function Body() {
-  const { profile, patchProfile } = useProfile();
+/** The ticket Track follows: the product being built, else the model's first pick. */
+function useTicket(profile: ModelProfile): Ticket | undefined {
   const tickets = useMemo(() => rankedTickets(profile), [profile]);
   const productName = profile.build?.product.name ?? tickets[0]?.name;
-  const ticket: Ticket | undefined = tickets.find((t) => t.name === productName) ?? tickets[0];
-  const plan = profile.launch ?? null;
+  return tickets.find((t) => t.name === productName) ?? tickets[0];
+}
 
-  if (!ticket || !plan) {
+function Body() {
+  const { profile, patchProfile, demo: persona } = useProfile();
+  const ticket = useTicket(profile);
+  const plan = profile.launch ?? null;
+  const track = useMemo(() => readTrack(profile.track), [profile.track]);
+
+  // The profile the model reads, with what Track knows added. Re-run whenever it changes.
+  const model = useMemo(() => {
+    if (!ticket || !plan) return null;
+    const base = buildModelInput(profile).profile;
+    const wn = base.warm_network as { reachable_contacts?: number } | null | undefined;
+    const fields = toModel({
+      track,
+      hops: profile.launch_referral,
+      product: { name: ticket.name, price: ticket.price },
+      reachable: wn?.reachable_contacts,
+      plannedDms: plannedDms(plan.tasks),
+    });
+    return { input: applyToModel(base, fields), fields };
+  }, [profile, ticket, plan, track]);
+  const run = useLiveRun(model?.input ?? null);
+
+  const [demo, setDemo] = useState(false);
+  // Like /about?demo: the scripted launch week is for the pitch only.
+  useEffect(() => setDemo(new URLSearchParams(window.location.search).has("demo")), []);
+  // Owned here, not by DemoPlayer: the first click on a profile without a plan seeds one, which swaps
+  // the empty state for the page; the week keeps playing because Body stays mounted.
+  const week = useDemoWeek(profile, patchProfile);
+  // Marcus (the demo persona) keeps his fixed weeks; anyone else gets weeks from the model's forecast for this product.
+  const scenarios = useMemo(() => {
+    if (persona || !ticket) return DEMO_SCENARIOS;
+    const wn = buildModelInput(profile).profile.warm_network as { reachable_contacts?: number } | null | undefined;
+    const f = weekForecast(ticket, wn?.reachable_contacts);
+    return f ? scenariosFrom(f) : DEMO_SCENARIOS;
+  }, [persona, ticket, profile]);
+
+  if (!ticket || !plan || !model) {
     return (
       <div className="grid h-full place-items-center px-6 text-center">
         <div>
           <p className="text-[24px] font-semibold tracking-[-0.03em]">Start your launch week first</p>
           <Link href="/launch" className="btn btn-primary mt-6">Go to launch week</Link>
+          {demo && ticket && (
+            <div className="mx-auto mt-8 max-w-[560px] text-left">
+              <DemoPlayer week={week} scenarios={scenarios} ticket={ticket} profile={profile} />
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
+  const live = run.result?.tickets.find((t) => t.name === ticket.name) ?? ticket;
+  const verdict = (run.result?.after_launch as AfterLaunch | null | undefined) ?? null;
+  const referral = (run.result?.referral as Referral | null | undefined) ?? null;
   const setPlan = (next: LaunchPlan) => patchProfile({ launch: next });
 
   return (
     <div className="mx-auto w-full max-w-[860px] px-6 pt-12 pb-24">
       <p className="eyebrow">Tracking</p>
       <h1 className="display mt-3 text-[40px] leading-[0.95] sm:text-[52px]">{profile.build?.cover.title || plan.product}</h1>
+      {demo && <DemoPlayer week={week} scenarios={scenarios} ticket={live} profile={profile} />}
+      <VerdictCard verdict={verdict} hasNumbers={launchTotals(track).days > 0} run={run} />
+      <Results
+        plan={plan}
+        track={track}
+        hops={profile.launch_referral ?? null}
+        suggested={suggestedHops(profile, plan)}
+        notes={model.fields.notes}
+        setTrack={(next) => patchProfile({ track: next })}
+        setHops={(rows) => patchProfile({ launch_referral: rows })}
+      />
+      <ActualVsExpected ticket={live} actual={track.days.map((d) => d.sales)} />
+      {verdict && <NextThirty verdict={verdict} />}
+      {referral && <SharingChain referral={referral} product={ticket.name} />}
       <LeakChain plan={plan} maybes={maybeNames(profile)} />
       <Intros plan={plan} setPlan={setPlan} />
-      <Progress plan={plan} ticket={ticket} />
-      <Results ticket={ticket} />
+      <Progress plan={plan} ticket={live} />
     </div>
   );
 }
 
-/** Launch week at a glance: tasks done, and where the model expected sales to be by now. */
+type DemoWeek = {
+  state: { id: DemoScenario["id"]; day: number } | null;
+  playing: boolean;
+  play: (s: DemoScenario, ticket: Ticket) => void;
+  stop: () => void;
+};
+
+/**
+ * Demo mode: a scripted launch week, one day every 1.5 s, so the verdict
+ * moves live. Seeds the launch plan first if there is none (the plan "Start
+ * from the checklist" makes); fills the hop table on the last day.
+ */
+function useDemoWeek(profile: ModelProfile, patchProfile: (p: Partial<ModelProfile>) => void): DemoWeek {
+  const latest = useRef(profile);
+  latest.current = profile;
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [state, setState] = useState<DemoWeek["state"]>(null);
+  useEffect(() => () => {
+    if (timer.current) clearInterval(timer.current);
+  }, []);
+
+  const halt = () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  };
+  const play = (s: DemoScenario, ticket: Ticket) => {
+    halt();
+    const p = latest.current;
+    // As LaunchWeek's "Start from the checklist".
+    const launch = p.launch ?? templatePlan(p, { name: p.build?.cover.title || ticket.name, price: p.build?.product.price ?? ticket.price ?? null });
+    patchProfile({ launch, track: emptyTrack(), launch_referral: null });
+    const full = scenarioDays(s, ticket.launch.expected_sales);
+    let day = 0;
+    setState({ id: s.id, day: 0 });
+    timer.current = setInterval(() => {
+      day += 1;
+      const now = latest.current;
+      const days: TrackDay[] = full.map((d, i) => (i < day ? d : { views: null, sales: null }));
+      patchProfile({
+        track: { ...readTrack(now.track), days },
+        launch: now.launch ? { ...now.launch, tasks: now.launch.tasks.map((t) => (t.day <= day ? { ...t, done: true } : t)) } : now.launch,
+        ...(day >= 7 ? { launch_referral: s.hops } : {}),
+      });
+      setState({ id: s.id, day });
+      if (day >= 7) halt();
+    }, 1500);
+  };
+  const stop = () => {
+    halt();
+    setState(null);
+  };
+  return { state, playing: state != null && state.day < 7, play, stop };
+}
+
+/** The demo's buttons. The numbers are made up, whoever's profile is loaded; a fictional persona says so. */
+function DemoPlayer({ week, scenarios, ticket, profile }: { week: DemoWeek; scenarios: DemoScenario[]; ticket: Ticket; profile: ModelProfile }) {
+  const { state, playing, play, stop } = week;
+  const name = profile.creator?.name;
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-2 bg-sidebar px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <span className="eyebrow mr-1 text-[10px]">
+        Demo numbers{name ? ` · ${name}` : ""}
+        {profile.fictional ? " (fictional)" : ""}
+      </span>
+      {scenarios.map((s) => (
+        <button key={s.id} type="button" onClick={() => play(s, ticket)} disabled={playing} className="btn btn-secondary btn-sm">
+          <Play className="size-3.5" /> Play launch week: {s.label.toLowerCase()}
+        </button>
+      ))}
+      {playing && (
+        <button type="button" onClick={stop} className="btn btn-secondary btn-sm">
+          <Square className="size-3.5" /> Stop
+        </button>
+      )}
+      {state && (
+        <span className="ml-auto font-mono text-[11px] text-muted">
+          {scenarios.find((s) => s.id === state.id)?.label}: {state.day ? `day ${state.day} of 7` : "starting"}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Launch week at a glance: tasks done, what the model expected, and its chance of a first sale. */
 function Progress({ plan, ticket }: { plan: LaunchPlan; ticket: Ticket }) {
   const done = plan.tasks.filter((t) => t.done).length;
   const total = plan.tasks.length;
-  const chance = firstSaleChance(ticket.launch.expected_sales);
   const week = ticket.launch.expected_sales.reduce((a, b) => a + b, 0);
   const days = [1, 2, 3, 4, 5, 6, 7].map((d) => {
     const tasks = plan.tasks.filter((t) => t.day === d);
@@ -75,7 +221,7 @@ function Progress({ plan, ticket }: { plan: LaunchPlan; ticket: Ticket }) {
     <div className="mt-10 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
       <Stat label="Launch tasks done" value={`${done}/${total}`} />
       <Stat label="Sales the model expected" value={`~${week.toFixed(1)}`} />
-      <Stat label="Chance of a first sale by day 7" value={pct(chance[chance.length - 1] ?? 0)} />
+      <Stat label="Chance of a first sale in 30 days" value={pct(ticket.p_at_least_one_sale)} />
       <div className="grid grid-cols-7 gap-1.5 sm:col-span-3">
         {days.map((d) => (
           <div key={d.day}>
@@ -176,114 +322,99 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
   );
 }
 
-type HopRow = { sent: string; opened: string; bought: string; reshared: string };
 const HOP_KEYS = ["sent", "opened", "bought", "reshared"] as const;
-const HOP_LABELS: Record<(typeof HOP_KEYS)[number], string> = { sent: "Sent", opened: "Opened", bought: "Bought", reshared: "Passed on" };
+type HopKey = (typeof HOP_KEYS)[number];
+const HOP_LABELS: Record<HopKey, string> = { sent: "Sent", opened: "Opened", bought: "Bought", reshared: "Passed on" };
 const HOP_NAMES = ["You → your people", "Their people", "One more hop"];
+type HopText = Record<HopKey, string>;
 const asText = (n: number | undefined) => (n ? String(n) : "");
-const whole = (v: string) => Math.max(0, Math.round(Number(v) || 0));
 
-/** Suggested launch-week numbers per hop, from what the platform already knows. */
-function suggestedHops(profile: ReturnType<typeof useProfile>["profile"], plan: LaunchPlan | null): HopRow[] {
-  if (profile.launch_referral?.length) {
-    const rows = profile.launch_referral.map((h) => ({ sent: asText(h.sent), opened: asText(h.opened), bought: asText(h.bought), reshared: asText(h.reshared) }));
-    while (rows.length < 3) rows.push({ sent: "", opened: "", bought: "", reshared: "" });
-    return rows.slice(0, 3);
-  }
+/** Seif's suggested hop numbers from what the platform already knows: shown as hints until the creator types. */
+function suggestedHops(profile: ModelProfile, plan: LaunchPlan): HopText[] {
   const wn = buildModelInput(profile).profile.warm_network as { referral?: { opted_in_contacts?: number } | null } | undefined;
-  const stats = plan ? introStats(plan) : null;
+  const stats = introStats(plan);
   return [
-    { sent: asText(wn?.referral?.opted_in_contacts), opened: "", bought: "", reshared: asText(stats?.asked) },
-    { sent: asText(stats?.introduced), opened: asText(stats?.introduced), bought: asText(stats?.bought), reshared: "" },
+    { sent: asText(wn?.referral?.opted_in_contacts), opened: "", bought: "", reshared: asText(stats.asked) },
+    { sent: asText(stats.introduced), opened: asText(stats.introduced), bought: asText(stats.bought), reshared: "" },
     { sent: "", opened: "", bought: "", reshared: "" },
   ];
 }
 
-/** Real numbers back into the model: it blends them with its prior (worth 5 sales). */
-function Results({ ticket }: { ticket: Ticket }) {
-  const { profile, patchProfile, completeStep, completed } = useProfile();
-  const [sales, setSales] = useState(String(profile.past_sales?.count ?? ""));
-  const [viewers, setViewers] = useState(String(profile.past_sales?.viewers || ""));
-  const [hops, setHops] = useState<HopRow[]>(() => suggestedHops(profile, profile.launch ?? null));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [after, setAfter] = useState<{ name: string; p: number; before: number; same: boolean; chain: string | null } | null>(null);
+const toNumber = (raw: string): number | null => {
+  const digits = raw.replace(/[^\d]/g, "");
+  return digits === "" ? null : Number(digits);
+};
 
-  const setHop = (i: number, key: (typeof HOP_KEYS)[number], v: string) =>
-    setHops((all) => all.map((h, j) => (j === i ? { ...h, [key]: v.replace(/[^\d]/g, "") } : h)));
-
-  async function update() {
-    const total = Math.max(0, Math.round(Number(sales) || 0));
-    const observed: ReferralHop[] | null = cleanObserved(
-      hops.map((h, i) => ({ hop: i + 1, sent: whole(h.sent), opened: whole(h.opened), bought: whole(h.bought), reshared: whole(h.reshared) })),
-    );
-    const warmBought = observed?.[0]?.bought ?? 0;
-    const chainBought = (observed ?? []).slice(1).reduce((s, h) => s + h.bought, 0);
-    if (warmBought + chainBought > total) {
-      setError(`Sales through your people (${warmBought + chainBought}) are more than your total sales (${total}).`);
-      return;
-    }
-    // Hop 2+ buyers are the referral chain's: they go in referral_observed, not in the per-view or direct-message evidence.
-    const count = total - chainBought;
-    const asked = observed?.[0]?.sent ?? 0;
-    const seen = Math.max(count - warmBought, Math.round(Number(viewers) || 0));
-    const hasWarm = !!buildModelInput(profile).profile.warm_network;
-    const past_sales = {
-      count,
-      viewers: seen,
-      avg_price: ticket.price ?? null,
-      ...(hasWarm && asked ? { warm_count: Math.min(warmBought, count), warm_asked: asked } : {}),
-    };
-    setBusy(true);
-    setError(null);
-    try {
-      const input = buildModelInput({ ...profile, past_sales, launch_referral: observed }).profile;
-      const res = await fetch("/api/model/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.problems?.length ? body.problems.join(" ") : (body.error ?? "The model didn't run."));
-      const top = [...body.result.tickets].sort((a: Ticket, b: Ticket) => a.rank - b.rank)[0] as Ticket;
-      const ref = body.result.referral as { r?: number; observed?: { reshare_p?: { mean: number } } | null } | null | undefined;
-      const chosen = keepChoice(profile.model_run?.chosen, topThree(body.result));
-      patchProfile({ past_sales, launch_referral: observed, model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString(), chosen } });
-      setAfter({
-        name: top.name,
-        p: top.p_at_least_one_sale,
-        before: ticket.p_at_least_one_sale,
-        same: top.name === ticket.name,
-        chain:
-          ref?.observed?.reshare_p && observed
-            ? `About ${pct(ref.observed.reshare_p.mean)} of people who open it pass it on (the model guessed 10%).`
-            : null,
-      });
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
+/** The real numbers: daily views and sales, and Seif's hop table. Every change re-runs the model. */
+function Results({
+  plan,
+  track,
+  hops,
+  suggested,
+  notes,
+  setTrack,
+  setHops,
+}: {
+  plan: LaunchPlan;
+  track: TrackState;
+  hops: ReferralHop[] | null;
+  suggested: HopText[];
+  notes: string[];
+  setTrack: (t: TrackState) => void;
+  setHops: (rows: ReferralHop[] | null) => void;
+}) {
+  const { completeStep, completed } = useProfile();
+  const totals = launchTotals(track);
+  const rows: ReferralHop[] = [0, 1, 2].map((i) => hops?.[i] ?? { hop: i + 1, sent: 0, opened: 0, bought: 0, reshared: 0 });
+  const setDay = (i: number, key: keyof TrackDay, raw: string) =>
+    setTrack({ ...track, days: track.days.map((d, j) => (j === i ? { ...d, [key]: toNumber(raw) } : d)) });
+  const setHop = (i: number, key: HopKey, raw: string) => {
+    const next = rows.map((h, j) => (j === i ? { ...h, hop: j + 1, [key]: toNumber(raw) ?? 0 } : { ...h, hop: j + 1 }));
+    setHops(next.some((h) => h.sent || h.opened || h.bought || h.reshared) ? next : null);
+  };
+  const cell =
+    "h-10 w-full min-w-0 border-b border-white/30 bg-transparent text-center font-mono text-[15px] tabular-nums outline-none placeholder:text-white/25 focus:border-white";
 
   return (
-    <div className="mt-16 cut bg-ink px-6 pt-6 pb-7 text-white sm:px-8">
+    <div className="mt-10 cut bg-ink px-5 pt-6 pb-7 text-white sm:px-8">
       <p className="eyebrow text-white/50">After launch week</p>
       <h2 className="display mt-3 text-[30px] leading-none sm:text-[36px]">How did it go?</h2>
-      <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-white/70">
-        Your numbers replace the model&apos;s guesses.
-      </p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:items-end">
-        <label className="block">
-          <span className="eyebrow text-white/50">Sales</span>
-          <input value={sales} onChange={(e) => setSales(e.target.value)} inputMode="numeric" placeholder="0" className="mt-1 h-11 w-full border-b border-white/30 bg-transparent font-mono text-[20px] outline-none placeholder:text-white/30 focus:border-white" />
-        </label>
-        <label className="block">
-          <span className="eyebrow text-white/50">People who saw it (if you know)</span>
-          <input value={viewers} onChange={(e) => setViewers(e.target.value)} inputMode="numeric" placeholder="e.g. 120" className="mt-1 h-11 w-full border-b border-white/30 bg-transparent font-mono text-[20px] outline-none placeholder:text-white/30 focus:border-white" />
-        </label>
+      <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-white/70">Your numbers replace the model&apos;s guesses. The verdict above updates as you type.</p>
+
+      <p className="eyebrow mt-7 text-white/50">Each day: views of your launch posts, and every sale</p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[520px] border-collapse">
+          <thead>
+            <tr>
+              <th className="w-[72px]" />
+              {track.days.map((_, i) => (
+                <th key={i} className="eyebrow px-1 pb-1 text-center text-[10px] font-normal text-white/50">
+                  Day {i + 1}
+                  {dayDate(plan.start, i + 1) && <span className="block normal-case tracking-normal text-white/35">{dayDate(plan.start, i + 1)}</span>}
+                </th>
+              ))}
+              <th className="eyebrow px-1 pb-1 text-right text-[10px] font-normal text-white/50">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(["views", "sales"] as const).map((key) => (
+              <tr key={key}>
+                <th scope="row" className="eyebrow pr-2 text-left text-[10px] font-normal text-white/50">{key === "views" ? "Views" : "Sales"}</th>
+                {track.days.map((d, i) => (
+                  <td key={i} className="px-1">
+                    <input aria-label={`Day ${i + 1} ${key}`} value={d[key] ?? ""} onChange={(e) => setDay(i, key, e.target.value)} inputMode="numeric" placeholder="·" className={cell} />
+                  </td>
+                ))}
+                <td className="px-1 text-right font-mono text-[15px] font-bold tabular-nums">{(key === "views" ? totals.views : totals.sales).toLocaleString("en")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+
       <div className="mt-8">
         <p className="eyebrow text-white/50">Through your people, hop by hop</p>
-        <p className="mt-2 max-w-[560px] text-[13px] leading-5 text-white/60">
-          Hop 1: people you messaged. Hop 2: who they sent it to.
-        </p>
+        <p className="mt-2 max-w-[560px] text-[13px] leading-5 text-white/60">Hop 1: people you messaged. Hop 2: who they sent it to.</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-left">
             <thead>
@@ -295,16 +426,16 @@ function Results({ ticket }: { ticket: Ticket }) {
               </tr>
             </thead>
             <tbody>
-              {hops.map((h, i) => (
+              {rows.map((h, i) => (
                 <tr key={i}>
                   <td className="py-1 pr-3 text-[13px] whitespace-nowrap text-white/80">{HOP_NAMES[i]}</td>
                   {HOP_KEYS.map((k) => (
                     <td key={k} className="py-1 pr-3">
                       <input
-                        value={h[k]}
+                        value={asText(h[k])}
                         onChange={(e) => setHop(i, k, e.target.value)}
                         inputMode="numeric"
-                        placeholder="0"
+                        placeholder={suggested[i]?.[k] || "0"}
                         aria-label={`${HOP_NAMES[i]}: ${HOP_LABELS[k]}`}
                         className="h-9 w-full border-b border-white/30 bg-transparent font-mono text-[16px] outline-none placeholder:text-white/30 focus:border-white"
                       />
@@ -316,24 +447,14 @@ function Results({ ticket }: { ticket: Ticket }) {
           </table>
         </div>
       </div>
-      <button type="button" disabled={busy || sales === ""} onClick={update} className="btn mt-6 h-11 bg-white px-5 text-ink hover:bg-white/90">
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" strokeWidth={2.25} />} Update the model
-      </button>
-      {after && (
-        <p className="mt-6 animate-rise text-[15px] leading-6">
-          {after.same ? (
-            <>
-              With your numbers: <strong>{pct(after.p)}</strong> chance of a sale in the next 30 days for {after.name} (was {pct(after.before)}).
-            </>
-          ) : (
-            <>
-              With your numbers, <strong>{after.name}</strong> is now first ({pct(after.p)}).
-            </>
-          )}
-          {after.chain && <span className="mt-2 block text-white/70">{after.chain}</span>}
-        </p>
+
+      {notes.length > 0 && (
+        <ul className="mt-4 space-y-1 text-[13px] leading-5 text-[#ff8a9b]">
+          {notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
       )}
-      {error && <p className="mt-4 text-[14px] text-[#ff8a9b]">{error}</p>}
       <button
         type="button"
         onClick={() => completeStep("track")}
