@@ -66,6 +66,7 @@ export async function createForm(
   questions: Question[] | null,
   reachTarget: string | null = null,
   pitch: Pitch | null = null,
+  demo = false,
 ): Promise<{ form: PublicForm; secret: string }> {
   const first = creatorFirstName.trim().split(/\s+/)[0]?.slice(0, 40) || "Your friend";
   const formId = id(6);
@@ -85,6 +86,7 @@ export async function createForm(
     reach_target: reachTarget,
     pitch,
     passes: [],
+    ...(demo ? { demo: true } : {}),
   };
   await serial(() => write(form));
   return { form: publicForm(form), secret: form.secret };
@@ -98,6 +100,7 @@ const publicForm = (form: StoredForm): PublicForm => ({
   degree: form.degree ?? 1,
   referrer_name: form.referrer_name ?? null,
   reach_target: form.reach_target ?? null,
+  demo: form.demo === true,
 });
 
 export async function getPublicForm(formId: string): Promise<PublicForm | null> {
@@ -177,6 +180,7 @@ export async function passOn(
       reach_target: form.reach_target ?? null,
       pitch: form.pitch ?? null,
       passes: [],
+      ...(form.demo ? { demo: true } : {}),
     };
     await write(child);
     form.passes = [...(form.passes ?? []), { response_id: responseId, form_id: childId }];

@@ -15,7 +15,8 @@ export async function POST(req: Request) {
   const started = performance.now();
   let res: Response;
   try {
-    res = await fetch(`${MODEL_API_URL}/run?seed=42&rank_by=p_sale`, {
+    // ai_assisted=1: step 4 builds the product with AI, so the model counts AI-drafted hours.
+    res = await fetch(`${MODEL_API_URL}/run?seed=42&rank_by=p_sale&ai_assisted=1`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,

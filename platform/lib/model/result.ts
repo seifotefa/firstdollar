@@ -28,6 +28,10 @@ export type Ticket = {
   notes?: string[] | string | null;
   resimulated?: boolean;
   channels?: { promo_impressions: number; social_expected_sales: number; warm_expected_sales: number; warm_share: number };
+  /** Sales the model expects from messaging the creator's own contacts (the after-launch verdict's forecast). */
+  outreach_expected_sales?: number;
+  /** Bookings the creator's hours allow in 30 days, for meeting products; null otherwise. */
+  capacity?: number | null;
   reach?: { centre: number; p10: number; p50: number; p90: number; source: string };
   launch: { days: number[]; expected_sales: number[]; cart_close_day: number | null };
   drivers: {

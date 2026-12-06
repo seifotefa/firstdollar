@@ -10,8 +10,11 @@ import { num } from "@/lib/model/format";
 import { buildModelInput, PRODUCT_TYPES, type ProductIdea } from "@/lib/model/input";
 import type { ModelResult } from "@/lib/model/result";
 import { nextStep } from "@/lib/pathway";
+import { keepChoice } from "@/lib/build/context";
 import { useProfile } from "@/lib/profile/store";
+import type { TopPick } from "@/lib/profile/types";
 import { Answer } from "./Answer";
+import { PickChoice } from "./PickChoice";
 import { TopThree } from "./TopThree";
 import { RunView, STAGES } from "./RunView";
 
@@ -46,6 +49,27 @@ function Engine() {
   const results = useRef<HTMLDivElement>(null);
 
   const top3 = run?.top3 ?? [];
+  // Runs saved before best/fastest existed (or by the voice path) only have top3, already in model order.
+  const best = run?.best ?? top3.find((p) => !p.note) ?? top3[0] ?? null;
+  const fastest = useMemo(() => {
+    if (run?.fastest !== undefined) return run.fastest;
+    const f = top3.filter((p) => !p.note).reduce<TopPick | null>((a, p) => (!a || p.time_to_first_dollar_days < a.time_to_first_dollar_days ? p : a), null);
+    return f && f.name !== best?.name ? f : null;
+  }, [run?.fastest, top3, best?.name]);
+  const chosenName = run?.chosen?.name ?? best?.name;
+
+  function choose(pick: TopPick) {
+    if (!run) return;
+    const draft = profile.build;
+    const switching = draft && draft.product.name !== pick.name;
+    if (switching && !window.confirm(`You've started writing ${draft.product.name}. Switch to ${pick.name}? Its draft and launch plan will be cleared.`)) return;
+    patchProfile({
+      model_run: { ...run, chosen: { rank: pick.rank, name: pick.name } },
+      ...(switching ? { build: null, launch: null } : {}),
+    });
+    completeStep("product");
+    router.push(nextStep("product")!.href);
+  }
   // Generated ideas exist only in the result: fall back to its ticket order.
   const inputOrder = useMemo(() => {
     const own = ((input.profile.candidate_products as { name: string }[]) ?? []).map((c) => c.name);
@@ -71,13 +95,30 @@ function Engine() {
       setResult(body.result);
       setEngineMs(body.engine_ms);
       patchProfile({
-        model_run: { result: body.result, engine_ms: body.engine_ms, ran_at: new Date().toISOString(), top3: body.top3, note: body.note },
+        model_run: {
+          result: body.result,
+          engine_ms: body.engine_ms,
+          ran_at: new Date().toISOString(),
+          top3: body.top3,
+          note: body.note,
+          best: body.best ?? null,
+          fastest: body.fastest ?? null,
+          chosen: keepChoice(profile.model_run?.chosen, body.top3 ?? []),
+        },
       });
       setPhase({ kind: "replay", stage: 0 });
     } catch {
       setPhase({ kind: "error", message: "Couldn't reach the app server." });
     }
   }
+
+  // A newer run landed from elsewhere (the live /crowd page in another tab): show it.
+  useEffect(() => {
+    if (!run || phase.kind !== "answer") return;
+    setResult(run.result);
+    setEngineMs(run.engine_ms);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run?.ran_at]);
 
   // Inputs changed after a run: the old answer no longer applies.
   useEffect(() => {
@@ -106,7 +147,7 @@ function Engine() {
   return (
     <div className="mx-auto w-full max-w-[820px] px-6 pt-12 pb-24">
       <h1 className="display text-[44px] leading-[0.95] sm:text-[56px]">What should you sell first?</h1>
-      <p className="mt-4 text-[15px] text-muted">Every idea, simulated 10,000 times. The three quickest to a first dollar.</p>
+      <p className="mt-4 text-[15px] text-muted">Every idea, simulated 10,000 times. The model's best picks, and how soon each gets you a first sale.</p>
 
       <dl className="mt-10 grid grid-cols-2 border-y border-line sm:grid-cols-4">
         <Tile label="Followers" value={a?.followers ? num(a.followers) : "None yet"} />
@@ -145,15 +186,24 @@ function Engine() {
 
         {hasResult && phase.kind === "answer" && (
           <>
+            {best && fastest && (
+              <div className="mb-14">
+                <PickChoice best={best} fastest={fastest} selected={chosenName ?? best.name} onChoose={choose} />
+              </div>
+            )}
             {top3.length > 0 && <TopThree picks={top3} note={run?.note ?? null} />}
-            <p className="eyebrow mt-14 mb-5">Why #1</p>
-            <Answer result={result} vouches={vouches} pick={top3[0]?.name} />
+            <p className="eyebrow mt-14 mb-5">{chosenName && chosenName !== best?.name ? "Why this pick" : "Why #1"}</p>
+            <Answer result={result} vouches={vouches} pick={chosenName} />
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => {
-                  completeStep("product");
-                  router.push(nextStep("product")!.href);
+                  const pick = top3.find((p) => p.name === chosenName) ?? best;
+                  if (pick) choose(pick);
+                  else {
+                    completeStep("product");
+                    router.push(nextStep("product")!.href);
+                  }
                 }}
                 className="btn btn-primary h-12 px-6 text-[15px]"
               >
