@@ -2,17 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Pencil, Play, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { ArrowRight, Pencil, Play, Plus, RotateCcw, Trash2, Users, X } from "lucide-react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { StepGate } from "@/components/step/StepGate";
-import { summarise } from "@/lib/ask/form";
-import { num } from "@/lib/model/format";
+import { summarise, type FormResponse, type NetworkNode } from "@/lib/ask/form";
+import { money, num, pct } from "@/lib/model/format";
 import { buildModelInput, PRODUCT_TYPES, type ProductIdea } from "@/lib/model/input";
 import type { ModelResult } from "@/lib/model/result";
 import { nextStep } from "@/lib/pathway";
 import { keepChoice } from "@/lib/build/context";
 import { useProfile } from "@/lib/profile/store";
-import type { TopPick } from "@/lib/profile/types";
+import type { ModelProfile, TopPick } from "@/lib/profile/types";
 import { Answer } from "./Answer";
 import { PickChoice } from "./PickChoice";
 import { TopThree } from "./TopThree";
@@ -78,14 +78,55 @@ function Engine() {
   const vouches = summarise(profile.ask?.responses ?? []).vouches.filter((v) => v.public);
   const calls = Boolean(profile.constraints?.calls);
 
-  async function start() {
+  // ---- the room's answers: polled while this step is open, used only when the presenter reruns ----
+  const ask = profile.ask ?? null;
+  const [roomCount, setRoomCount] = useState<number | null>(null);
+  const [compare, setCompare] = useState<{ before: TopPick | null; answers: number } | null>(null);
+  async function fetchRoom() {
+    if (!ask?.form_id) return null;
+    const res = await fetch(`/api/forms/${ask.form_id}/responses`, { headers: { "x-form-secret": ask.secret }, cache: "no-store" });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { opens: number; responses: FormResponse[] };
+    const net = await fetch(`/api/forms/${ask.form_id}/network`, { headers: { "x-form-secret": ask.secret }, cache: "no-store" });
+    const network = net.ok ? ((await net.json()) as { nodes: NetworkNode[] }).nodes : (ask.network ?? []);
+    return { ...ask, responses: body.responses, opens: body.opens, network };
+  }
+  useEffect(() => {
+    if (!ask?.form_id) return;
+    let stopped = false;
+    const poll = async () => {
+      const next = await fetchRoom().catch(() => null);
+      if (!stopped && next) setRoomCount(next.responses.length);
+    };
+    void poll();
+    const t = setInterval(poll, 5000);
+    return () => {
+      stopped = true;
+      clearInterval(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ask?.form_id, ask?.secret]);
+  const ranWith = run?.answers ?? ask?.responses?.length ?? 0;
+  const fresh = roomCount != null ? Math.max(0, roomCount - ranWith) : 0;
+
+  /** Pulls the latest answers from the server, then reruns the model on them, keeping the old pick to compare. */
+  async function rerunWithRoom() {
+    const next = await fetchRoom().catch(() => null);
+    if (!next) return start();
+    setCompare({ before: best, answers: ranWith });
+    const p = { ...profile, ask: next };
+    patchProfile({ ask: next });
+    return start(p);
+  }
+
+  async function start(p: ModelProfile = profile) {
     setPhase({ kind: "running", since: performance.now() });
     try {
       // One run: ai's recommendTop3 (POST /api/recommend) returns the 3 picks and the model output.
       const res = await fetch("/api/recommend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profile),
+        body: JSON.stringify(p),
       });
       const body = await res.json();
       if (!res.ok) {
@@ -101,11 +142,12 @@ function Engine() {
           result: body.result,
           engine_ms: body.engine_ms,
           ran_at: new Date().toISOString(),
+          answers: p.ask?.responses?.length ?? 0,
           top3: body.top3,
           note: body.note,
           best: body.best ?? null,
           fastest: body.fastest ?? null,
-          chosen: keepChoice(profile.model_run?.chosen, body.top3 ?? []),
+          chosen: keepChoice(p.model_run?.chosen, body.top3 ?? []),
         },
       });
       setPhase({ kind: "replay", stage: 0 });
@@ -168,7 +210,7 @@ function Engine() {
 
       <div ref={results} className="scroll-mt-6 pt-10">
         {phase.kind === "setup" && (
-          <button type="button" onClick={start} disabled={input.missing.length > 0} className="btn btn-primary h-14 px-7 text-[16px]">
+          <button type="button" onClick={() => void start()} disabled={input.missing.length > 0} className="btn btn-primary h-14 px-7 text-[16px]">
             <Play className="size-4" strokeWidth={2.5} fill="currentColor" />
             Run the model
           </button>
@@ -180,7 +222,7 @@ function Engine() {
           <div className="shadow-frame px-5 py-4">
             <p className="text-[15px] font-bold">{phase.message}</p>
             {phase.problems?.length ? <p className="mt-1 font-mono text-[12px] text-muted">{phase.problems.join(" · ")}</p> : null}
-            <button type="button" onClick={start} className="btn btn-secondary btn-sm mt-4">
+            <button type="button" onClick={() => void start()} className="btn btn-secondary btn-sm mt-4">
               <RotateCcw className="size-3.5" strokeWidth={2.25} /> Try again
             </button>
           </div>
@@ -188,6 +230,15 @@ function Engine() {
 
         {hasResult && phase.kind === "answer" && (
           <>
+            {ask && (
+              <RoomBlock
+                compare={compare}
+                best={best}
+                ranWith={ranWith}
+                fresh={fresh}
+                onRerun={() => void rerunWithRoom()}
+              />
+            )}
             {best && fastest && (
               <div className="mb-14">
                 <PickChoice best={best} fastest={fastest} selected={chosenName ?? best.name} onChoose={choose} />
@@ -215,7 +266,7 @@ function Engine() {
               <button type="button" onClick={() => setPhase({ kind: "replay", stage: 0 })} className="btn btn-secondary btn-sm h-12 px-4">
                 <Play className="size-3.5" strokeWidth={2.25} /> Watch again
               </button>
-              <button type="button" onClick={start} className="btn btn-secondary btn-sm h-12 px-4">
+              <button type="button" onClick={() => void start()} className="btn btn-secondary btn-sm h-12 px-4">
                 <RotateCcw className="size-3.5" strokeWidth={2.25} /> Run again
               </button>
             </div>
@@ -245,6 +296,61 @@ function Engine() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Rerun with the room's answers: how many answers the shown run used, how many new ones
+ * are waiting on the server, and after a rerun, the pick before the room next to the pick now.
+ */
+function RoomBlock({
+  compare,
+  best,
+  ranWith,
+  fresh,
+  onRerun,
+}: {
+  compare: { before: TopPick | null; answers: number } | null;
+  best: TopPick | null;
+  ranWith: number;
+  fresh: number;
+  onRerun: () => void;
+}) {
+  const before = compare?.before ?? null;
+  const changed = Boolean(before && best && before.name !== best.name);
+  return (
+    <div className="mb-14 shadow-frame px-5 py-5">
+      {compare && before && best ? (
+        <>
+          <p className="eyebrow">{changed ? "The room changed the pick" : "The room agreed"}</p>
+          <div className="mt-4 grid gap-6 sm:grid-cols-2">
+            <div>
+              <p className="text-[13px] text-muted">Before the room · {compare.answers} answers</p>
+              <p className="mt-1 text-[17px] font-bold leading-snug">{before.name}</p>
+              <p className="mt-1 font-mono text-[13px] text-muted tabular-nums">
+                {pct(before.p_first_sale)} chance · {money(before.expected_revenue_30d)} first month
+              </p>
+            </div>
+            <div>
+              <p className="text-[13px] text-muted">With the room · {ranWith} answers</p>
+              <p className="mt-1 text-[17px] font-bold leading-snug">{best.name}</p>
+              <p className="mt-1 font-mono text-[13px] tabular-nums">
+                {pct(best.p_first_sale)} chance · {money(best.expected_revenue_30d)} first month
+              </p>
+            </div>
+          </div>
+        </>
+      ) : (
+        <p className="text-[15px]">
+          This pick used <span className="font-bold">{ranWith} answers</span>.{" "}
+          {fresh > 0 ? `${fresh} new from the room.` : "No new answers yet."}
+        </p>
+      )}
+      <button type="button" onClick={onRerun} disabled={fresh === 0} className="btn btn-primary mt-5 h-12 px-6 text-[15px] disabled:opacity-50">
+        <Users className="size-4" strokeWidth={2.5} />
+        {fresh > 0 ? `Rerun with the room's answers (${fresh} new)` : "Rerun with the room's answers"}
+      </button>
     </div>
   );
 }
