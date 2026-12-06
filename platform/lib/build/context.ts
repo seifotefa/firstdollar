@@ -1,5 +1,5 @@
 import { summarise } from "@/lib/ask/form";
-import type { Ticket } from "@/lib/model/result";
+import type { ModelResult, Ticket } from "@/lib/model/result";
 import type { ModelProfile } from "@/lib/profile/types";
 import type { AssistCreator } from "./assist";
 import type { BuildProduct } from "./types";
@@ -26,6 +26,26 @@ export function rankedTickets(p: ModelProfile): Ticket[] {
   const chosen = p.model_run?.chosen?.name;
   const at = (t: Ticket) => (t.name === chosen ? 0 : t.rank);
   return [...(p.model_run?.result.tickets ?? [])].sort((a, b) => at(a) - at(b));
+}
+
+type Choice = { rank: number; name: string };
+
+/**
+ * The top 3 of a raw model run, picked as ai's recommendTop3 picks them: tickets that are feasible,
+ * fit the hours and have at least a 50% chance of a first sale, in the model's order, then the
+ * rest by chance of a sale. For runs that don't go through /api/recommend (Track).
+ */
+export function topThree(result: ModelResult): Choice[] {
+  const feasible = result.tickets.filter((t) => t.feasible);
+  const eligible = feasible.filter((t) => t.within_time_budget && t.p_at_least_one_sale >= 0.5).sort((a, b) => a.rank - b.rank);
+  const rest = feasible.filter((t) => !eligible.includes(t)).sort((a, b) => b.p_at_least_one_sale - a.p_at_least_one_sale);
+  return [...eligible, ...rest].slice(0, 3).map((t, i) => ({ rank: i + 1, name: t.name }));
+}
+
+/** After a rerun, keep the creator's choice if it is still in the new top 3 (at its new rank); otherwise null (best pick). */
+export function keepChoice(chosen: Choice | null | undefined, top3: Choice[]): Choice | null {
+  const hit = chosen ? top3.find((p) => p.name === chosen.name) : undefined;
+  return hit ? { rank: hit.rank, name: hit.name } : null;
 }
 
 export const toBuildProduct = (t: Ticket): BuildProduct => ({

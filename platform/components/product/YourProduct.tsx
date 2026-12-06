@@ -10,6 +10,7 @@ import { num } from "@/lib/model/format";
 import { buildModelInput, PRODUCT_TYPES, type ProductIdea } from "@/lib/model/input";
 import type { ModelResult } from "@/lib/model/result";
 import { nextStep } from "@/lib/pathway";
+import { keepChoice } from "@/lib/build/context";
 import { useProfile } from "@/lib/profile/store";
 import type { TopPick } from "@/lib/profile/types";
 import { Answer } from "./Answer";
@@ -102,7 +103,7 @@ function Engine() {
           note: body.note,
           best: body.best ?? null,
           fastest: body.fastest ?? null,
-          chosen: null,
+          chosen: keepChoice(profile.model_run?.chosen, body.top3 ?? []),
         },
       });
       setPhase({ kind: "replay", stage: 0 });
