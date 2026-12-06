@@ -218,7 +218,10 @@ export function CrowdLive({ baseUrl }: { baseUrl: string | null }) {
           <p className="eyebrow">Scan to help {name} pick</p>
           <div className="mt-4 aspect-square w-full max-w-[440px] bg-white p-3 shadow-frame [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           <p className="mt-4 font-mono text-[15px] break-all">{url || "Making the link…"}</p>
-          {!baseUrl && <p className="mt-2 text-[13px] text-danger">PUBLIC_BASE_URL is not set: phones can&apos;t open a localhost link.</p>}
+          {/* Only a localhost link needs PUBLIC_BASE_URL; a deployed origin (Railway) is already public. */}
+          {!baseUrl && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:|\/|$)/.test(base) && (
+            <p className="mt-2 text-[13px] text-danger">PUBLIC_BASE_URL is not set: phones can&apos;t open a localhost link.</p>
+          )}
           {formError && <p className="mt-2 text-[13px] text-danger">{formError}</p>}
           {ask && !ask.demo && (
             <p className="mt-3 text-[13px] text-muted">
