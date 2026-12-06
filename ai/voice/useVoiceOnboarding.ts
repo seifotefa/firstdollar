@@ -184,12 +184,25 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
           return;
         }
         set(addTurn(ref.current, "agent", message, now));
+        // The agent sometimes mentions the upload box without calling request_upload: open it anyway.
+        if (!uploadResolve.current && /box on your screen/i.test(message)) void uploadFallback.current(message);
       }
     },
     onError: (message) => setError(message),
     onUnhandledClientToolCall: (call) => console.warn("[firstdollar] unhandled client tool call", call),
   });
   conversationRef.current = conversation;
+
+  // Runs request_upload on the agent's behalf, then hands it what was read and nudges it to reply.
+  const uploadFallback = useRef(async (_said: string) => {});
+  uploadFallback.current = async (said: string) => {
+    const kind: UploadKind = /insights|screenshot/i.test(said) ? "insights_screenshots" : /linkedin/i.test(said) ? "linkedin_pdf" : "resume";
+    const result = await tools.request_upload({ kind });
+    if (result.startsWith("No upload")) return;
+    conversationRef.current?.sendContextualUpdate(`[context, do not read aloud] The creator uploaded their ${kind.replace(/_/g, " ")}. ${result}`);
+    sendTextRef.current("Done, I uploaded it.");
+  };
+  const sendTextRef = useRef<(text: string) => void>(() => {});
 
   /** Start (or resume) the conversation. Voice asks for the mic; if denied, falls back to text. */
   const start = useCallback(
@@ -272,6 +285,7 @@ export function useVoiceOnboarding(opts: VoiceOnboardingOptions = {}) {
     },
     [conversation, set, start],
   );
+  sendTextRef.current = sendText;
 
   /** Tap: if FirstDollar is talking, interrupt it; otherwise pause/resume listening. */
   const tap = useCallback(() => {
