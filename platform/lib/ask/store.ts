@@ -318,3 +318,36 @@ export async function cloneForms(forms: unknown[]): Promise<Map<string, { id: st
   }
   return map;
 }
+
+// ---------- the stage form: one live demo form shared by every demo load ----------
+
+/** Not a .json file, so it can never be read as a form. */
+const STAGE_FILE = path.join(DIR, "stage.pointer");
+let stageLock: Promise<{ id: string; secret: string }> | null = null;
+
+/**
+ * The one form the live demo uses all day: every "Load Seif's demo" (any browser) points at it
+ * and /qr sends phones to it, so answers from tests and both judging rounds pile up in one place.
+ * Made once from the snapshot's forms (the sample answers), then kept on the volume.
+ */
+export function stageForm(forms: unknown[], rootId: string): Promise<{ id: string; secret: string }> {
+  const run = async () => {
+    try {
+      const ptr = JSON.parse(await fs.readFile(STAGE_FILE, "utf8")) as { id: string; secret: string };
+      const form = await read(ptr.id);
+      if (form && form.secret === ptr.secret) return ptr;
+    } catch {
+      /* no stage form yet */
+    }
+    const map = await cloneForms(forms);
+    const root = map.get(rootId);
+    if (!root) throw new Error("The demo snapshot has no form to copy.");
+    await fs.mkdir(DIR, { recursive: true });
+    await fs.writeFile(STAGE_FILE, JSON.stringify(root));
+    return root;
+  };
+  // One at a time, so two loads at once can't make two stage forms.
+  const next = (stageLock ?? Promise.resolve()).catch(() => undefined).then(run);
+  stageLock = next;
+  return next;
+}
